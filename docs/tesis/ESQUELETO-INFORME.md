@@ -360,5 +360,6 @@ Mientras sigan así, describir lo que pasó sin presentarlo como decisión tomad
   abierta: no hay referencia humana revisada ni medida de acuerdo.
 - [Qué concluir de la evaluación final](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md) y la regla de pedido crítico no
   se discutieron en equipo.
-- El título ([D13](../gestion/MAPA-DECISIONES.md#d13--título-definitivo)) y la forma de convertir los capítulos a PDF
-  con la carátula no están definidos.
+- El título ([D13](../gestion/MAPA-DECISIONES.md#d13--título-definitivo)) y la carátula con el logo no están definidos.
+  La conversión a PDF y a Word se hace con [`exportar.py`](exportar.py), que por ahora arma una portada mínima y no
+  dibuja las figuras Mermaid si falta `mermaid-cli`.
