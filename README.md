@@ -75,9 +75,6 @@ bitacora_tesis/
 │   │   └── adr/                         # Decisiones de arquitectura duraderas (0001…0009)
 │   ├── evaluacion/
 │   │   ├── METRICAS.md            # Fórmulas de tiempos, márgenes de anticipación y falsas alarmas
-│   │   ├── PROTOCOLO-EXPERIMENTAL.md # Propuesta de protocolo del 2026-10-17 (#33), con nota de D08
-│   │   ├── COMPARACION-CANDIDATOS-DESARROLLO.md # Comparación de candidatos que sostuvo el ADR 0001
-│   │   ├── PROPUESTA-CONFIGURACION-DETECTOR.md  # Propuesta del 2026-11-05, superada por el ADR 0002
 │   │   └── CONCLUSIONES-EVALUACION-FINAL.md     # Qué concluir de la evaluación final
 │   └── tesis/
 │       ├── README.md              # Índice y estado de los capítulos

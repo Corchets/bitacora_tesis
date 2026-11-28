@@ -44,7 +44,7 @@ El WER se mide contra el guion y hubo palabras cambiadas al hablar: puede estar 
 
 ### 8.2.2. Con audio sintético
 
-Zipformer dio un WER de 4,35–5,00 % y Whisper, de 17,39 % sobre TTS ([comparación](../evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#asr-sobre-audio-tts)). Con voz real, Zipformer resultó malo y se retiró: **el resultado con TTS no predijo el comportamiento con voz real**.
+Zipformer dio un WER de 4,35–5,00 % y Whisper, de 17,39 % sobre TTS ([comparación](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#asr-sobre-audio-tts)). Con voz real, Zipformer resultó malo y se retiró: **el resultado con TTS no predijo el comportamiento con voz real**.
 
 ## 8.3. Comparación de detectores
 
@@ -74,7 +74,7 @@ Ver [H08](../hallazgos/H08-tito-evita-falsas-alarmas-por-punto-ciego.md).
 
 | Candidato | Resultado | Fuente |
 |---|---|---|
-| Reglas | 23/29 · 14/24 sobre los 53 antecedentes | [Comparación](../evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#tabla-maestra-de-detectores) |
+| Reglas | 23/29 · 14/24 sobre los 53 antecedentes | [Comparación](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#tabla-maestra-de-detectores) |
 | Qwen3.5 con prompt `tarea`, 97 de corpus v2 | 9B 40/46 · 10/51; 4B 39/46 · 8/51; 2B 22/46 · 6/51; 0.8B 40/46 · 46/51 | Corridas de [9B](../../experiments/slm-directo/corridas/2026-10-23_115920_linux-9b-v1v2-cv2-nb32/), [4B](../../experiments/slm-directo/corridas/2026-10-23_144554_linux-4b-v1v2-cv2-nb32/), [2B](../../experiments/slm-directo/corridas/2026-10-21_201039_m1-2b-v1v2-nb32/) y [0.8B](../../experiments/slm-directo/corridas/2026-10-23_153722_linux-0.8b-v1v2-nb32/) |
 | Qwen3.5 con prompt `v2`, mismos casos | 9B 31/46 · 7/51; 4B 14/46 · 0/51 | Ídem. Se escribió mirando los 53 y no generalizó |
 | bge-reranker-v2-m3 | 4/10 · 1/10 | [#123](https://github.com/Corchets/bitacora_tesis/issues/123) |

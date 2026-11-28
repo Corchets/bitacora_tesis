@@ -4,7 +4,7 @@
 > [evaluación final](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/analisis.md) (Mateo,
 > 2026-11-19, `c-consejos-corte-riesgo`, una sola vez), de la
 > [comparación con las fichas de Luciano](../../experiments/slm-directo/analisis/2026-11-20-detector-vs-luciano/README.md)
-> y de la [latencia en el A56](../../experiments/slm-directo/corridas/2026-11-11_a56-latencia-172/README.md).
+> y de la latencia en el [iPhone](../../experiments/slm-directo/corridas/2026-11-20_iphone-15-pro-max-latencia/README.md) y en el [A56](../../experiments/slm-directo/corridas/2026-11-11_a56-latencia-172/README.md).
 
 **En una oración:** el detector avisa a tiempo en dos de cada tres estafas que nunca vio, en un teléfono, pero se guía
 más por el tema y por quién llama que por lo que efectivamente le piden a la persona.
@@ -26,7 +26,10 @@ más por el tema y por quién llama que por lo que efectivamente le piden a la p
 - **Avisa las 33 coreanas,** temprano: en la línea 6, de mediana. Son llamadas muy largas (113 líneas de mediana) y
   dos de cada tres no entrarían enteras en el contexto, pero como el detector corta en el primer aviso, ninguna llegó
   al tope (§Contexto).
-- **Corre en un Samsung A56 sin internet:** primer aviso en 3,7 s.
+- **Corre en un teléfono sin internet:** con la configuración evaluada, en un iPhone 15 Pro Max tarda 0,79 s por línea
+  con GPU y 2,01 s con CPU; el primer aviso llega en 0,72 s, y en 3,22 s con el motivo
+  ([corrida](../../experiments/slm-directo/corridas/2026-11-20_iphone-15-pro-max-latencia/README.md)). En un Samsung
+  A56 solo se midió con el prompt anterior (`c-premisa-corte-riesgo`): 3,74 s por línea, con CPU.
 - **Protocolo limpio:** test reservado, regla escrita antes y una sola corrida.
 
 ## Qué ve y por qué

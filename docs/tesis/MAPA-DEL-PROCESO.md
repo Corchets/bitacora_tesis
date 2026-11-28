@@ -67,7 +67,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   da lo mismo.
 - **Dejó:** 23/29 estafas y 14/24 falsas alarmas en los 53; 65/75 y 51/75 en los 150; p95 de 18 ms. Avisan por
   palabra suelta, sin distinguir mención de pedido. Es la referencia simple que se corre también en la evaluación final.
-- **Registro:** CAP-07 (RNF-03), CAP-08, [comparación de candidatos](../evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md).
+- **Registro:** CAP-07 (RNF-03), CAP-08, [alternativas del ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md#alternativas-consideradas).
 
 ### E2. Escalera Qwen 3.5: ¿más grande es mejor? (2026-10-14)
 
@@ -104,7 +104,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   [`asr-local/corridas/`](../../experiments/asr-local/corridas/) del mismo día.
 - **Dejó:** el recorrido anda; con el 2B en estéreo el detector queda atrasado respecto del audio. Son una o dos
   llamadas TTS: muestran el mecanismo, no rendimiento.
-- **Registro:** CAP-07 §7.4, [comparación de candidatos](../evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md).
+- **Registro:** CAP-07 §7.4, [alternativas del ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md#alternativas-consideradas).
 
 ### E5. Corpus v2 y prompt v2: el primer sobreajuste (2026-10-21 → 2026-10-23)
 
@@ -193,7 +193,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
 - **Dejó:** v3 sube a 64/75 con 35/75 falsas alarmas, y la causa era el orden de los campos. v4 con roles da 55/75 ·
   13/75, y da lo mismo caso por caso cada vez que se repitió. v5 no supera a v4.
   Entre 14 condiciones, el caso explica el 82 % de la variación y la condición el 2 %.
-- **Registro:** [propuesta de configuración](../evaluacion/PROPUESTA-CONFIGURACION-DETECTOR.md),
+- **Registro:** [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md),
   [H06](../hallazgos/H06-v4-avisa-mas-tarde-y-cita-mejor.md) (superado por H10),
   [fallas y corpus](../../experiments/slm-directo/casos/FALLAS-Y-CORPUS-2026-11-05.md).
 
@@ -426,7 +426,7 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 | Qué | Dónde |
 |---|---|
 | Configuración final | [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md) con [0006](../ingenieria/adr/0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md), [0007](../ingenieria/adr/0007-consulta-al-cerrar-cada-turno-de-otra.md), [0008](../ingenieria/adr/0008-prompt-del-detector-c-consejos.md) y [0009](../ingenieria/adr/0009-en-el-telefono-el-modelo-genera-solo-el-numero.md); prompt [`tarea_c_consejos.txt`](../../experiments/slm-directo/prompts/tarea_c_consejos.txt) con [`salida_json_c.txt`](../../experiments/slm-directo/prompts/salida_json_c.txt); ASR en el [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md) |
-| Evaluación final | [análisis](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/analisis.md), [cómo se preparó](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/README.md), [lectura de los fallos](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md), [protocolo](../evaluacion/PROTOCOLO-EXPERIMENTAL.md) y [métricas](../evaluacion/METRICAS.md). La lectura de los fallos con texto (`LECTURA-FALLOS-TEST-RESERVADO.html`) quedó fuera de Git, en la copia de Mateo |
+| Evaluación final | [análisis](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/analisis.md), [cómo se preparó](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/README.md), [lectura de los fallos](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md), [ficha de D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) y [métricas](../evaluacion/METRICAS.md). La lectura de los fallos con texto (`LECTURA-FALLOS-TEST-RESERVADO.html`) quedó fuera de Git, en la copia de Mateo |
 | Conjunto de desarrollo | [`casos/`](../../experiments/slm-directo/casos/README.md) (`texto/` y `referencia/`, partición `desarrollo`), [listas](../../experiments/slm-directo/casos/listas/alcance-140.txt) (`alcance-140`, `desarrollo-150`), [manifiesto](../../experiments/slm-directo/casos/MANIFIESTO-DESARROLLO.md) y [catálogo de conversaciones](../../experiments/slm-directo/casos/CATALOGO-CONVERSACIONES.md) |
 | Test reservado | `casos/` con partición `test_reservado` (`CV2-T-*`), [legítimas entrantes de test](../../experiments/slm-directo/casos/legitimas-entrantes-test.jsonl), [alcance anotado a ciegas](../../experiments/slm-directo/casos/TEST-ALCANCE.md) |
 | Conjuntos externos | [`casos/externo/`](../../experiments/slm-directo/casos/externo/README.md) y su [relevamiento](../corpus/RELEVAMIENTO-CORPUS-EXTERNO.md) |

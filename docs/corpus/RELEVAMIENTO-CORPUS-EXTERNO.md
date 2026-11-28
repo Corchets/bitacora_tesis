@@ -382,7 +382,7 @@ mismo que hizo PIX Scam BR con sus líneas de base (§3.3). Con 50 a 80 conversa
 detecta solo atajos gruesos, y conviene declararla como límite.
 
 **Quién ve qué.** Quien desarrolló el detector no ve las conversaciones ni la referencia antes
-de la corrida ([protocolo, ceguera previa](../evaluacion/PROTOCOLO-EXPERIMENTAL.md)). La custodia
+de la corrida ([protocolo, ceguera previa](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md)). La custodia
 adapta, marca, prueba la fuga, congela y corre.
 
 ## 6. Reproducibilidad
