@@ -3,7 +3,7 @@
 Uso: python3 -I filtrar_korccvi.py <KorCCVi>/Multimodal/data/transcripts/vishing <salida.json>
 KorCCVi: github.com/selfcontrol7/Korean_Voice_Phishing_Detection, commit 93b5b07a9a73b20d2e686f82e5115ba850e21b9c.
 La salida es intermedia y no se versiona: contiene fragmentos del texto original.
-La decisión por llamada está en docs/corpus/FILTRO-KORCCVI.csv.
+La decisión por llamada está en casos/externo/procedencia/FILTRO-KORCCVI.csv.
 Solo marca candidatos por palabra clave; la decisión es de lectura humana.
 """
 import json, os, re, sys

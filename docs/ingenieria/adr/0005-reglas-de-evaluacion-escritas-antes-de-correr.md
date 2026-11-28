@@ -61,4 +61,4 @@ Para comparar y elegir configuraciones aplicamos estas reglas:
 - [#143](https://github.com/Corchets/bitacora_tesis/issues/143): reglas de elección y de adopción, escritas antes de
   correr.
 - [`FUENTES.md`](../../../experiments/slm-directo/corridas/2026-11-06_puntaje-token-2/FUENTES.md), §2, §4 y §5.
-- [Método del corpus, §9](../../corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).
+- [Método del corpus, §9](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).

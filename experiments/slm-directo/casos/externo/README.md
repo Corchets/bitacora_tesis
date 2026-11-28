@@ -12,12 +12,14 @@ Están fuera de `casos/texto/` para no entrar en desarrollo. Procedencia, criter
 | `legitimas-reales/set-zona-gris/` | 42 | 2293 | 42 `legitima_dificil` (Medicare), no cuentan como FA | CallCenterEN, CC BY-NC 4.0 |
 
 Cada carpeta tiene `texto/EXT-NNN.txt`, `referencia/EXT-NNN.json`, `roles-protegida.json` y
-`correspondencia.json`.
+`correspondencia.json`. Cómo se armaron está en [`procedencia/`](procedencia/): los manifiestos que
+`conjuntos.py` comprueba, el filtro de KorCCVi, los prompts de traducción y pre-marcado, y las fichas
+coreanas de Luciano.
 
 - **Inglés:** copia exacta del set local; los textos coinciden con `MANIFIESTO-TEXTO.json`. Solo 2 de
   los 16 son entrantes: el resto queda fuera del alcance de #151 y se informa aparte.
 - **Coreano:** es el set congelado completo. Los 68 archivos coinciden con su
-  [manifiesto](../../../../docs/corpus/MANIFIESTO-144-SET-COREANO-2026-11-11.json).
+  [manifiesto](procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json).
 
 > **Aviso: 24 de las 33 referencias de coreano no tienen ficha.** KO-10 a KO-33 llevan un pre-marcado
 > de IA (`gpt-6.1-sol`), ajustado con los criterios de Luciano y aprobado por él como lista, sin leer

@@ -1,7 +1,7 @@
 # Prompts del set de legítimas reales (2026-11-18)
 
 Prompts con que se armó el set de llamadas salientes reales de CallCenterEN. Ver
-[FUENTES-LEGITIMAS-REALES.md §8](../investigacion/FUENTES-LEGITIMAS-REALES.md#8-set-armado-el-2026-11-18).
+[FUENTES-LEGITIMAS-REALES.md §8](../../../../../docs/investigacion/FUENTES-LEGITIMAS-REALES.md#8-set-armado-el-2026-11-18).
 Modelo de los subagentes: Claude Sonnet 5.5, coordinados por una sesión de Claude Code con Opus 5.5, que no
 leyó las llamadas y validó las salidas con scripts. Cada subagente leyó este archivo y recibió la lista de
 alias de su lote. No vieron prompts del detector, resultados ni otros casos del repo.

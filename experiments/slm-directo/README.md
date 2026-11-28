@@ -79,7 +79,7 @@ Formato y reglas en [casos/README.md](casos/README.md); qué hay, dónde y con q
 [catálogo de conversaciones](casos/CATALOGO-CONVERSACIONES.md). Cinco grupos:
 
 - **`piloto_escrito`:** versión escrita de los 7 pares del
-  [piloto](../../docs/corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto).
+  [piloto](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto).
   Sirve también como insumo para preparar las fichas de grabación de
   [#39](https://github.com/Corchets/bitacora_tesis/issues/39).
 - **`trampa`:** lo que pide #50: pedidos indirectos, menciones legítimas parecidas,
@@ -151,7 +151,8 @@ python visor.py corridas/<una> corridas/<otra> --abrir
 > **Nota del 2026-11-21:** el panel de lectura de casos, los formularios ciegos de #145, el panel general y la
 > comparación de corridas de 150 eran herramientas para leer resultados, no evidencia. Salieron del repo con sus
 > tests y quedan en el tag [`archivo/pre-informe`](https://github.com/Corchets/bitacora_tesis/tree/archivo/pre-informe/experiments/slm-directo/analisis/tablero).
-> El resultado de la revisión ciega de #145 está en [REVISION-CIEGA-145.md](../../docs/corpus/REVISION-CIEGA-145.md).
+> Las respuestas de la revisión ciega de #145 y su comparación con el detector están en
+> [`analisis/2026-11-20-detector-vs-luciano/`](analisis/2026-11-20-detector-vs-luciano/README.md).
 > Para comparar dos corridas sigue el [visor](#el-visor).
 
 ### Paso a paso, sin el script

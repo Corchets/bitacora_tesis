@@ -368,7 +368,7 @@ las decisiones metodológicas clave del proyecto**:
 - **[D08 — Congelar protocolo experimental](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental):**
   Los umbrales (ej. 0.50) y la ventana móvil de 3 opiniones provienen del spike #29 y no constituyen la política
   temporal congelada. La UI no reemplaza la evaluación con particiones sin fuga de información
-  ([METODO-CREACION-CORPUS.md §9](../corpus/METODO-CREACION-CORPUS.md#9-división-de-datos)).
+  ([METODO-CREACION-CORPUS.md §9](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#9-división-de-datos)).
 - **[D09 — Elegir ASR y detector](../gestion/MAPA-DECISIONES.md#d09--elegir-asr-y-detector):**
   Ni RoBERTuito ni la cascada con Llama 3.2 1B representan la selección final de la tesis. En los ensayos provisorios
   la cascada no mejoró al encoder solo ([CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md](CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md)).

@@ -129,14 +129,14 @@ negativos legítimos diseñados por el equipo. Estos negativos no son llamadas r
 las fuentes. El catálogo por sí solo no determina cuántas conversaciones se grabarán: la selección inicial
 acordada en [D06](../gestion/MAPA-DECISIONES.md#d06--definir-corpus-y-piloto) comprende 14
 conversaciones y hasta seis repeticiones dirigidas. Su producción y resguardo siguen el
-[método del corpus §6](../corpus/METODO-CREACION-CORPUS.md#6-piloto); eso no fija el tamaño final
+[método del corpus §6](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#6-piloto); eso no fija el tamaño final
 ni valida la anotación o la evaluación.
 
 El 2026-10-04 se recuperó selectivamente el [PR #38](https://github.com/Corchets/bitacora_tesis/pull/38)
 (cabeza `c0e25fc9d32ac487f7b0390bd2ab12573ba89126`) para el alcance actual de
 [#26](https://github.com/Corchets/bitacora_tesis/issues/26). Las fuentes UFECI refuerzan dos
 escenarios en el catálogo; los fundamentos y límites de las correspondencias con etiquetas
-viven en el [manual](../corpus/MANUAL-ANOTACION.md#fundamentos-y-límites-del-vocabulario).
+viven en el [manual](../corpus/MANUAL-ANOTACION.md#de-dónde-salen).
 No se importa la tipología como otra taxonomía ni se agregan cuotas de modalidades o etiquetas.
 Las citas no cotejadas de Ferreira y Jones y las referencias dudosas del borrador no se adoptan;
 la revisión de otra persona del equipo y la validación con el piloto siguen pendientes.
@@ -166,7 +166,7 @@ Se leyeron documentación y metadatos; no se descargaron audios ni conversacione
 **Qué queda vigente.** En las fuentes verificadas no se identificó un corpus que reúna
 conversaciones fraudulentas y legítimas comparables del dominio argentino y las referencias
 temporales necesarias para esta evaluación. Esto acota el hallazgo a lo revisado; no afirma
-ausencia universal. El [corpus propio](../corpus/METODO-CREACION-CORPUS.md) sigue siendo la
+ausencia universal. El [corpus propio](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md) sigue siendo la
 selección vigente; la matriz no altera su método ni demuestra que alguno de estos datasets sea
 apto para sustituirlo.
 

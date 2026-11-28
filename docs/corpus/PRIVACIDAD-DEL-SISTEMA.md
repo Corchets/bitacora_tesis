@@ -49,7 +49,7 @@ El diseño adopta los siguientes requisitos:
 Para el producto conceptual, la finalidad es la prevención inmediata del fraude; ASR y detector se
 ejecutan localmente, el contenido no sale del dispositivo y los buffers se destruyen al terminar la
 llamada. Para el corpus piloto sí existe una grabación temporal y consentida: la gobernanza se
-documenta en el [método del corpus](METODO-CREACION-CORPUS.md#resguardo-y-consentimiento-del-piloto)
+documenta en el [método del corpus](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#resguardo-y-consentimiento-del-piloto)
 
 La inferencia local, el descarte en RAM y la ausencia de cesión son salvaguardas de diseño; no
 prueban por sí solas el cumplimiento integral de la Ley 25.326. Para el corpus se debe solicitar

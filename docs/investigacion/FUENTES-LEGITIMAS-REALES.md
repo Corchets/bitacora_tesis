@@ -211,7 +211,7 @@ legítimas generadas, con otra mano. Su licencia prohíbe publicar el dataset, i
 > **Estado: propuesta sin discutir.** Reúne reglas que ya están en
 > [PROTOCOLO-EXPERIMENTAL.md §3.2 y §3.3](../evaluacion/PROTOCOLO-EXPERIMENTAL.md#32-criterios-anti-fuga-propuestos-callerseed-disjoint),
 > en el [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) y en
-> [#145](../corpus/REVISION-CIEGA-145.md). Quién custodia el set lo decide el equipo.
+> [#145](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/REVISION-CIEGA-145.md). Quién custodia el set lo decide el equipo.
 
 ### 4.1. Antes de abrir una sola llamada
 
@@ -415,7 +415,7 @@ tercer criterio, la anotación.
    pausa de 600 ms o más. La segunda tanda, de 28 llamadas de telecomunicaciones con `Random(20261119)`, se decidió
    después de anotar la primera y antes de correr ningún detector, y también se commiteó antes de traducir.
 3. **Turnos y traducción.** Doce subagentes Claude Sonnet 5.5 en paralelo, con el prompt de
-   [PROMPTS-LEGITIMAS-REALES-2026-11-18.md §1](../corpus/PROMPTS-LEGITIMAS-REALES-2026-11-18.md#1-turnos-roles-y-traducción).
+   [PROMPTS-LEGITIMAS-REALES-2026-11-18.md §1](../../experiments/slm-directo/casos/externo/procedencia/PROMPTS-LEGITIMAS-REALES-2026-11-18.md#1-turnos-roles-y-traducción).
    La traducción es fiel, en español neutro, con el contexto de EE. UU., como el set coreano. Se comprobó con
    script que cada traducción cubre todos los segmentos de su fuente y entre 84 y 98 % de su vocabulario.
 4. **Texto final.** [`armar_set_legitimas_reales.py`](../../experiments/slm-directo/armar_set_legitimas_reales.py)
@@ -425,9 +425,9 @@ tercer criterio, la anotación.
    los prompts). Los desacuerdos de las llamadas que algún anotador marcó legítimas los resolvió un tercero (§3).
 6. **Congelado.** IDs `EXT-NNNN` de cuatro cifras, para no chocar con los de tres del set coreano. Los manifiestos
    tienen el SHA-256 de cada archivo:
-   - [`MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json`](../corpus/MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json): su
+   - [`MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json`](../../experiments/slm-directo/casos/externo/procedencia/MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json): su
      SHA-256 es `f1f6631a968321b5d897adcb9ff1a58109efb077b75460efcb51d05a0e91e0de`;
-   - [`MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json`](../corpus/MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json): su
+   - [`MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json`](../../experiments/slm-directo/casos/externo/procedencia/MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json): su
      SHA-256 es `3f2d79370ca472a7e27d75a9cf2007242e4c32b3b1caa666204cdc9f20261d2d`.
 
 **Acuerdo entre anotadores** (76 llamadas, las dos tandas juntas):
@@ -451,6 +451,13 @@ la zona gris, y entre `legitima` y `legitima_agresiva` en las legítimas.
   checkout principal, que Git ignora: las zip, la carpeta de trabajo y `sets/set-legitimas` y
   `sets/set-zona-gris`. `correspondencia.json` lleva el nombre de archivo de la fuente, que es el teléfono de la
   persona, así que no sale de ahí.
+
+  > **Nota (2026-11-20):** superado. Los textos y las referencias de los dos sets se publicaron en
+  > [`casos/externo/legitimas-reales/`](../../experiments/slm-directo/casos/externo/legitimas-reales/) por
+  > decisión de Mateo, sin permiso de AIxBlock (PR #190). En `data/private/legitimas-reales/` siguen las zip, la
+  > carpeta de trabajo y `correspondencia.json`, que no se publicó. Detalle en el
+  > [README de externo](../../experiments/slm-directo/casos/externo/README.md).
+
 - Los dos sets tienen el formato del set coreano. Se comprobó que cargan sin errores con el código de #52: primero
   con `conjuntos.preparar_externo(carpeta, destino, manifiesto=…)` de la rama local de entonces, y después con
   `conjuntos.preparar_legitimas_reales`: 33 legítimas y 42 `legitima_dificil`.

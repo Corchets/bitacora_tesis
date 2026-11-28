@@ -101,12 +101,12 @@ grande de todas las fuentes (ver §5.2).
 
 #### 3.1.1. Filtro de las 141 llamadas largas (2026-11-06)
 
-Resultado por llamada: [`FILTRO-KORCCVI.csv`](FILTRO-KORCCVI.csv). Solo trae identificadores,
+Resultado por llamada: [`FILTRO-KORCCVI.csv`](../../experiments/slm-directo/casos/externo/procedencia/FILTRO-KORCCVI.csv). Solo trae identificadores,
 duración, grupo, etiqueta y tiempo aproximado del primer pedido y una nota breve; no copia texto.
 
 **Cómo se hizo.** [`filtrar_korccvi.py`](../../experiments/slm-directo/filtrar_korccvi.py) toma las
 llamadas de 4 minutos o más, con 2 hablantes o más y 20 turnos o más. Busca pedidos candidatos
-por palabra clave, agrupados por las etiquetas del [manual](MANUAL-ANOTACION.md#2-cómo-ubicar-las-marcas-y-resolver-dudas),
+por palabra clave, agrupados por las etiquetas del [manual](MANUAL-ANOTACION.md#2-cómo-ubicar-las-marcas),
 y descarta las advertencias del tipo «no le vamos a pedir la clave». Marca 91 con algún candidato
 del hablante que más habla. Después se leyó cada llamada: el comienzo, el contexto de los
 primeros candidatos y, si no había ninguno, el final. En las dudosas hubo una segunda búsqueda
@@ -360,7 +360,7 @@ flowchart LR
   Sin encabezados, comentarios ni metadatos. Quién es la persona protegida va en
   `roles-protegida.json`, que usa el circuito y no el detector.
 - **La referencia, la correspondencia con el original y este documento quedan del lado de la
-  custodia.** [`FILTRO-KORCCVI.csv`](FILTRO-KORCCVI.csv) es material de curaduría y no entra al set.
+  custodia.** [`FILTRO-KORCCVI.csv`](../../experiments/slm-directo/casos/externo/procedencia/FILTRO-KORCCVI.csv) es material de curaduría y no entra al set.
 
 **Lo que puede seguir delatando la clase está en el texto mismo**, no en los archivos. Separar
 los archivos no alcanza si las estafas y las legítimas se distinguen por su forma:
@@ -503,7 +503,7 @@ Por §5.3 (derechos de YouTube) y §5.4 (custodia de la referencia del test), ni
 
 > **Actualización del 2026-11-07:** después de este armado, Luciano pidió publicar sus
 > anotaciones de #144 y #145 en `laboratorio-main` para compararlas. Las
-> [fichas originales y la vista común](REVISIONES-HUMANAS-LUCIANO.md) quedan versionadas
+> [fichas originales y la vista común](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/REVISIONES-HUMANAS-LUCIANO.md) quedan versionadas
 > por esa autorización. Esta excepción publica las anotaciones individuales; los diálogos,
 > las traducciones y el resto del set privado siguen fuera de Git. No adjudica referencias
 > ni garantiza una revisión ciega para quien consulte las respuestas publicadas.
@@ -511,8 +511,8 @@ Por §5.3 (derechos de YouTube) y §5.4 (custodia de la referencia del test), ni
 > **Actualización del 2026-11-10:** Luciano decidió publicar también las traducciones de
 > inglés y de portugués, para que el equipo las tenga sin pedírselas. Se versionan tal cual
 > estaban en `data/private/issue-144/`:
-> [inglés, filas 3 y 4](ISSUE-144-INGLES-2026-11-06.md) con su [procedencia](ISSUE-144-INGLES-2026-11-06-PROCEDENCIA.json),
-> [inglés, las otras 18](ISSUE-144-INGLES-18-2026-11-07.md),
+> [inglés, filas 3 y 4](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-INGLES-2026-11-06.md) con su [procedencia](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-INGLES-2026-11-06-PROCEDENCIA.json),
+> [inglés, las otras 18](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-INGLES-18-2026-11-07.md),
 > [portugués, 2 grupos](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-PORTUGUES-2026-11-06.md) con su [procedencia](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-PORTUGUES-2026-11-06-PROCEDENCIA.json)
 > y [portugués, 10 grupos](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/ISSUE-144-PORTUGUES-10-2026-11-07.md). Sus encabezados todavía dicen «fuera de Git»: se
 > conservan como estaban. Portugués es CC BY 4.0, con atribución a AI Safety Brazil.
@@ -543,7 +543,7 @@ estafas reales de KorCCVi** traducidas al español. No se corrió ningún detect
 
 | | Casos |
 |---|---:|
-| Grupo A del [filtro](FILTRO-KORCCVI.csv) (con comienzo y con pedido) | 12 |
+| Grupo A del [filtro](../../experiments/slm-directo/casos/externo/procedencia/FILTRO-KORCCVI.csv) (con comienzo y con pedido) | 12 |
 | Grupo B (con pedido; la transcripción arranca en medio de la llamada) | 11 |
 | Grupo «dudosa» (puede haber pedido; se eligieron las que no arrancan con la víctima que ya pagó) | 10 |
 | **Total** | **33** |
@@ -558,7 +558,7 @@ todas, menos `vishing_260` y `vishing_334`, que el equipo ya había leído en el
 
 1. **Traducción.** KO-01 a KO-12, con Claude (Opus 5.5) entre el 2026-11-07 y el 2026-11-10.
    KO-13 a KO-33, el 2026-11-11, con seis agentes `gpt-6.1-sol` coordinados con Orca. El modelo, los
-   prompts y el reparto están en [PROMPTS-144-COREANO-2026-11-11.md](PROMPTS-144-COREANO-2026-11-11.md).
+   prompts y el reparto están en [PROMPTS-144-COREANO-2026-11-11.md](../../experiments/slm-directo/casos/externo/procedencia/PROMPTS-144-COREANO-2026-11-11.md).
    Las fuentes se extrajeron con [`extraer_korccvi.py`](../../experiments/slm-directo/extraer_korccvi.py)
    de la misma revisión fijada de §6.
    **Cambio respecto de §5.2:** la traducción es fiel, en español neutro, con wones y nombres
@@ -571,7 +571,7 @@ todas, menos `vishing_260` y `vishing_334`, que el equipo ya había leído en el
    `roles-protegida.json` y `correspondencia.json`. Los IDs salen de un sorteo con
    `Random(20261111)` que no repite los 16 de inglés. Las etiquetas de hablante de más de la
    diarización (C, D, E) se asignan a la víctima o al estafador. `A` es quien habla primero.
-4. **Congelado.** El [manifiesto](MANIFIESTO-144-SET-COREANO-2026-11-11.json) tiene el SHA-256 de los 68
+4. **Congelado.** El [manifiesto](../../experiments/slm-directo/casos/externo/procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json) tiene el SHA-256 de los 68
    archivos (SHA-256 del manifiesto: `4056ad5659404c81c58e67b9800a57bfee2486f9be26aba62b01a5e985c6e2d8`).
    Correr el script sobre los archivos privados reproduce el mismo manifiesto. El set queda en
    `data/private/issue-144/set-coreano/`, fuera de Git: la fuente prohíbe redistribuir derivados (§5.3).
@@ -598,8 +598,8 @@ Cuando una ficha marca varios pedidos, `T_R` es el primero y la referencia guard
   se probó sobre rioplatense: parte de lo que falle puede deberse al idioma y no a la maniobra.
 - **Solo estafas, de una sola fuente y de pocas familias:** sobre todo falsa fiscalía o policía y
   préstamos. Sin legítimas, la prueba de fuga de §5.4 no aplica.
-- **Las fichas de KO-01 a KO-09 son públicas** ([10-11](FICHAS-144-LUCIANO-COREANO-2026-11-10.md),
-  [11-11](FICHAS-144-LUCIANO-COREANO-2026-11-11.md)). Las conversaciones no lo son. La tabla entre KO y
+- **Las fichas de KO-01 a KO-09 son públicas** ([10-11](../../experiments/slm-directo/casos/externo/procedencia/FICHAS-144-LUCIANO-COREANO-2026-11-10.md),
+  [11-11](../../experiments/slm-directo/casos/externo/procedencia/FICHAS-144-LUCIANO-COREANO-2026-11-11.md)). Las conversaciones no lo son. La tabla entre KO y
   EXT queda en la custodia.
 - **Diarización automática:** la asignación de hablantes que separa a la víctima del estafador
   tiene errores. En el pre-marcado se corrigió alrededor de las marcas, no en toda la llamada.

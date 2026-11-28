@@ -53,9 +53,9 @@ como `desarrollo`.
 - **Las huellas del test se comprueban antes de armarlo:**
   - cada `CV2-T`, contra [`MANIFIESTO-CORPUS-V2.json`](../../casos/MANIFIESTO-CORPUS-V2.json);
   - el JSONL de las 56 y `alcance-reserva.json`, contra su SHA-256;
-  - cada archivo del externo, contra [`MANIFIESTO-144-SET-COREANO-2026-11-11.json`](../../../../docs/corpus/MANIFIESTO-144-SET-COREANO-2026-11-11.json);
-  - cada archivo de las legítimas reales, contra [`MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json`](../../../../docs/corpus/MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json)
-    y [`MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json`](../../../../docs/corpus/MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json).
+  - cada archivo del externo, contra [`MANIFIESTO-144-SET-COREANO-2026-11-11.json`](../../casos/externo/procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json);
+  - cada archivo de las legítimas reales, contra [`MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json`](../../casos/externo/procedencia/MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json)
+    y [`MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json`](../../casos/externo/procedencia/MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json).
 - **Los roles del test:**
   - los `CV2-T`, de `alcance-reserva.json`, anotado a ciegas;
   - las `ENT-T`, del campo `protegida` del JSONL.

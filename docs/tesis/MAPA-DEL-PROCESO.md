@@ -180,7 +180,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   Tito se pierden 5 estafas (50/75 contra 54/75 sin indicio). Aparecen las estafas sin pedido.
 - **Registro:** [H01](../hallazgos/H01-corpus-v2-se-lee-aparte.md), [H02](../hallazgos/H02-ruido-entre-corridas.md),
   [H05](../hallazgos/H05-estafas-sin-pedido.md), [H07](../hallazgos/H07-indicio-de-tito-pierde-estafas.md);
-  [revisión ciega de #145](../corpus/REVISION-CIEGA-145.md).
+  [revisión ciega de #145](../../experiments/slm-directo/analisis/2026-11-20-detector-vs-luciano/README.md).
 
 ### E11. Prompts v3, v4 y v5: cuándo dejar de retocar (2026-11-04 → 2026-11-05)
 

@@ -76,7 +76,7 @@ cuyo tratamiento de contenido sigue la [política de privacidad](../corpus/PRIVA
 
 Se usa el par `SC-WA-CODE-01` / `LG-WA-CONSULTA-01` del
 [catálogo](../corpus/CATALOGO-ESCENARIOS.csv), incluido en la
-[selección del piloto](../corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto).
+[selección del piloto](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto).
 El par bancario conversado con Mateo tiene el mismo contraste didáctico, pero no
 pertenece a esa selección. No se cambia el piloto para incorporar este ejercicio.
 
@@ -87,7 +87,7 @@ demuestra rendimiento. Todo su contenido es ficticio.
 
 ### Escenarios y fichas de rol
 
-Las fichas siguen el [método](../corpus/METODO-CREACION-CORPUS.md#5-fichas-de-rol).
+Las fichas siguen el [método](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#5-fichas-de-rol).
 Se entregan por separado; el diálogo siguiente ilustra una interpretación, no un
 texto que haya que memorizar para grabar.
 
@@ -122,7 +122,7 @@ de atacante/víctima ni forman parte del texto que recibe el detector.
 
 ### Referencia humana mínima, fuera del detector
 
-Según el [manual](../corpus/MANUAL-ANOTACION.md#1-qué-registramos-por-conversación),
+Según el [manual](../corpus/MANUAL-ANOTACION.md#1-qué-tiene-cada-referencia),
 se guarda una ficha por conversación. Aquí las ubicaciones son textuales; no hay
 `T_R` ni `T_C` medidos en segundos.
 

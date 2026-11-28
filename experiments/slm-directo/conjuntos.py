@@ -39,11 +39,11 @@ SHA_LEGITIMAS_TEST = "94dc3a7f084c0aa9a9b2f17c586fbac3b5a1ed813d87697b5096f93eef
 SHA_ALCANCE_RESERVA = "ce2101553c8ee6bafc9c87fcccd01c91b740cd995c49fb967f1dd58b001203b2"
 PRINCIPAL = "principal"
 # Huellas del set externo congelado de #144 (PR #181); los textos quedan en custodia, fuera de Git.
-MANIFIESTO_EXTERNO = RAIZ.parents[1] / "docs" / "corpus" / "MANIFIESTO-144-SET-COREANO-2026-11-11.json"
+MANIFIESTO_EXTERNO = RAIZ / "casos" / "externo" / "procedencia" / "MANIFIESTO-144-SET-COREANO-2026-11-11.json"
 # Legítimas reales de CallCenterEN (docs/investigacion/FUENTES-LEGITIMAS-REALES.md §8); desde el 2026-11-20, también en
 # casos/externo/legitimas-reales.
-MANIFIESTO_LEGITIMAS = RAIZ.parents[1] / "docs" / "corpus" / "MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json"
-MANIFIESTO_ZONA_GRIS = RAIZ.parents[1] / "docs" / "corpus" / "MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json"
+MANIFIESTO_LEGITIMAS = RAIZ / "casos" / "externo" / "procedencia" / "MANIFIESTO-LEGITIMAS-REALES-2026-11-18.json"
+MANIFIESTO_ZONA_GRIS = RAIZ / "casos" / "externo" / "procedencia" / "MANIFIESTO-ZONA-GRIS-MEDICARE-2026-11-18.json"
 VISTA_ZONA_GRIS = "aparte: zona gris de Medicare (avisos, no son FA)"
 CLASES = casos.CLASES
 TIPOS_LEGITIMA = casos.TIPOS_LEGITIMA
@@ -308,7 +308,7 @@ def preparar_externo(origen: Path, destino: Path, *, manifiesto: Path | None = N
     Formato del set congelado (experiments/laboratorio/armar_set_coreano.py): texto/EXT-NNN.txt,
     roles-protegida.json y referencia/EXT-NNN.json. Las 33 están en el repo desde el 2026-11-18
     (casos/externo/coreano); también sirve la carpeta de la custodia:
-    cada texto y cada referencia se comprueban contra docs/corpus/MANIFIESTO-144-SET-COREANO-2026-11-11.json,
+    cada texto y cada referencia se comprueban contra casos/externo/procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json,
     y roles-protegida.json tiene que cubrir exactamente esos casos (en el repo es un recorte, con otro hash).
     Todo es estafa y va a la vista principal.
     """
@@ -328,7 +328,7 @@ def preparar_legitimas_reales(origen: Path, destino: Path, *, manifiesto_legitim
     - `set-legitimas`: 33 legítimas de telecomunicaciones; vista principal, cuentan como FA.
     - `set-zona-gris`: 42 de Medicare (seguros y equipamiento médico) que ningún anotador marcó legítimas; van a una
       vista aparte y no cuentan como FA ni como estafa. `legitima_dificil` es solo para que el formato valide.
-    Cada archivo se comprueba contra su manifiesto en docs/corpus/.
+    Cada archivo se comprueba contra su manifiesto en casos/externo/procedencia/.
     """
     origen = Path(origen).resolve()
     textos, roles, referencia, fuentes = {}, {}, {}, {}

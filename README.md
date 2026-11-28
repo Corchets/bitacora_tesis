@@ -66,16 +66,9 @@ bitacora_tesis/
 │   │   └── GUIA-CORRIDA-LABORATORIO.md # Antecedente: corrida del spike #29
 │   ├── corpus/
 │   │   ├── PRIVACIDAD-DEL-SISTEMA.md    # Privacidad por diseño on-device, Ley 25.326 y permisos Android
-│   │   ├── METODO-CREACION-CORPUS.md    # Método previsto en octubre (fichas de rol, semillas, piloto)
 │   │   ├── CATALOGO-ESCENARIOS.csv      # Inventario estructurado de semillas de fraude y control
-│   │   ├── MANUAL-ANOTACION.md          # Referencia humana y reglas de anotación
-│   │   ├── RELEVAMIENTO-CORPUS-EXTERNO.md # Fuentes externas y armado del set coreano (#144)
-│   │   ├── FILTRO-KORCCVI.csv           # Decisión por llamada del filtro de KorCCVi (#144)
-│   │   ├── MANIFIESTO-*.json            # Huellas de los conjuntos externos congelados
-│   │   ├── PROMPTS-*.md                 # Prompts de traducción y armado de los externos
-│   │   ├── FICHAS-144-*.md, ISSUE-144-INGLES-*  # Fichas y lecturas de Luciano de los externos
-│   │   ├── REVISION-CIEGA-145.md, REVISIONES-HUMANAS-LUCIANO.md # Revisión humana de #145 y sus capturas
-│   │   └── KIT-PRIMER-PAR.md            # Kit de grabación del primer par (#39)
+│   │   ├── MANUAL-ANOTACION.md          # Reglas con que se marcaron las referencias (T_R, T_C, REQUEST_*)
+│   │   └── RELEVAMIENTO-CORPUS-EXTERNO.md # Fuentes externas y armado del set coreano (#144)
 │   ├── ingenieria/
 │   │   ├── ALTERNATIVAS-CAPTURA-AUDIO.md # Comparación replay vs VoIP vs altavoz vs telefonía
 │   │   ├── ARQUITECTURA.md              # Arquitectura conceptual de septiembre a noviembre (con notas)
@@ -99,6 +92,7 @@ bitacora_tesis/
 │   ├── voip/                      # Llamada en vivo: ASR por canal, detector y panel de la demo
 │   └── slm-directo/               # Detector: SLM local sobre texto incremental (#50)
 │       ├── casos/                 # Corpus de desarrollo, test reservado, externos y catálogo de conversaciones
+│       │   └── externo/procedencia/ # Manifiestos, filtro, prompts y fichas de los conjuntos externos
 │       ├── prompts/               # Textos de los prompts y sus diferencias
 │       ├── corridas/              # Una carpeta por corrida, con manifiesto y resultados
 │       ├── analisis/              # Análisis que cruzan corridas

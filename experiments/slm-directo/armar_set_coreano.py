@@ -3,7 +3,7 @@
 Uso: python3 -I armar_set_coreano.py <data/private/issue-144> <salida>
 Lee las tres traducciones privadas, las fichas de Luciano (KO-01 a KO-09) y la propuesta de
 marcas confirmada (tanda3/premarcado/PROPUESTA.json, KO-10 a KO-33). Nada de eso se versiona;
-el manifiesto que genera está en docs/corpus/MANIFIESTO-144-SET-COREANO-2026-11-11.json.
+el manifiesto que genera está en casos/externo/procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json.
 Una línea por segmento de la fuente. Se quitan las notas de traducción y los huecos;
 los marcadores de anonimización se reemplazan por datos ficticios fijos por caso.
 """
