@@ -6,7 +6,6 @@
 - **Evidencia:** [análisis del 2026-11-06](../../experiments/slm-directo/analisis/2026-11-06-tito-compuerta-sensible/README.md), reproducible con `revisar.py`.
 - **Afecta a:**
   - la decisión del filtro en [#51](https://github.com/Corchets/bitacora_tesis/issues/51);
-  - el riesgo [R25](../gestion/REGISTRO-RIESGOS.md);
   - la [propuesta de configuración](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROPUESTA-CONFIGURACION-DETECTOR.md#decisión-1-el-filtro-tito);
   - los capítulos [5](../tesis/CAP-05-DISENO-Y-ARQUITECTURA.md#551-detector), [8](../tesis/CAP-08-RESULTADOS-EXPERIMENTALES.md#831-matriz-101-10-modelos-en-20-conversaciones), [9](../tesis/CAP-09-DISCUSION.md) y [11](../tesis/CAP-11-CONCLUSIONES.md#112-hipótesis-respaldadas-o-no).
 

@@ -135,7 +135,7 @@ Eso **no** quiere decir “van a entender una llamada de estafa argentina”. En
 | Whisper tiny/base | Multilingüe; **incluye** español | No es el contrato streaming |
 | PlanTL BNE | Español de rastreo web de **España** | No entra al recorte v0 |
 
-Formulación correcta: *están hechos para español; no identificamos en las fichas un WER de llamadas argentinas.* El piloto lo mide. Eso es el riesgo [R06](../gestion/REGISTRO-RIESGOS.md).
+Formulación correcta: *están hechos para español; no identificamos en las fichas un WER de llamadas argentinas.* El piloto lo mide. Eso es el riesgo [R06](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md).
 
 Un LLM local no entra en el núcleo: el [deep research](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/deep-research-report-00.md) lo descarta para cuatro meses y el mapa ya lo deja fuera.
 

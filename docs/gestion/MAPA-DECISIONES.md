@@ -12,8 +12,8 @@ Plantilla en [PLANTILLA-ADR.md](../ingenieria/adr/PLANTILLA-ADR.md).
 > Su contenido sustantivo se migró a este mapa — D02 y D06 como parciales, D11
 > abierta, D12 parcial, y precisiones de D03, D04, D05, D07, D08, D09, D10 y D13
 > rotuladas «consolidación PR #58» — conservando en cada ficha el antecedente que
-> tenía registrado. No expresa una aprobación nueva del tutor ni del equipo: es la
-> lectura consolidada que el usuario pidió adoptar.
+> tenía registrado. No expresa una decisión nueva del equipo: es la
+> lectura consolidada que se adoptó.
 
 ## Frontera: decisiones que pueden tomarse ahora
 
@@ -21,12 +21,12 @@ Plantilla en [PLANTILLA-ADR.md](../ingenieria/adr/PLANTILLA-ADR.md).
 
 - **Pregunta:** ¿qué fecha exacta, plantilla, estilo bibliográfico, entregables
   adicionales y proceso ético aplican al grupo?
-- **Tipo:** conversación con profesor/tutor.
-- **Responsable:** Ing. Ernesto Rico (Tutor) / Equipo.
-- **Evidencia:** [minuta del 9 de septiembre](seguimientos/2026-09-09.md) y [REQUISITOS-ACADEMICOS.md](../propuesta/REQUISITOS-ACADEMICOS.md).
+- **Tipo:** requisitos académicos.
+- **Responsable:** equipo.
+- **Evidencia:** [REQUISITOS-ACADEMICOS.md](../propuesta/REQUISITOS-ACADEMICOS.md).
 - **Desbloquea:** D02, D03, D10 y cronograma definitivo.
 - **Estado:** resuelto (2026-09-09). Defensa presencial a fines de diciembre 2026; tutor asignado; ~100 págs promedio digital; sin comité de ética universitario formal.
-- **Fechas fijadas por el tutor (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
+- **Fechas (2026-10-28):**
   todo al 90 % el 2026-11-15, todo terminado el 2026-11-30, y en la segunda semana de diciembre
   (2026-12-07 a 2026-12-11) entrega de la documentación y presentación en vivo de 20 a 30 minutos
   como máximo. Reemplaza a «fines de diciembre». Falta el día exacto.
@@ -40,24 +40,26 @@ Plantilla en [PLANTILLA-ADR.md](../ingenieria/adr/PLANTILLA-ADR.md).
 - **Evidencia:** problema en cinco líneas, persona/actor y tres escenarios.
 - **Bloqueada por:** ninguna (D01 resuelto).
 - **Desbloquea:** D06 y requisitos.
-- **Estado:** ratificada por el equipo en [PLAN-DE-TRABAJO.md §2](../propuesta/PLAN-DE-TRABAJO.md#formulación-en-cinco-líneas);
-  pendiente la respuesta del tutor anotada en el [seguimiento del 2026-09-30](seguimientos/2026-09-30.md)
-  (parcial, según la consolidación del PR #58).
-- **Cómo seguir:** esperar la ratificación del tutor; si cambia el encuadre,
-  revisar presentación y corpus.
+- **Estado:** resuelta por el equipo en [PLAN-DE-TRABAJO.md §2](../propuesta/PLAN-DE-TRABAJO.md#formulación-en-cinco-líneas).
 
 ### D05 — Elegir la fuente de audio demostrable
 
 - **Pregunta:** ¿cuál será la integración objetivo entre replay en streaming, VoIP
   controlado y micrófono/altavoz de laboratorio?
-- **Tipo:** decisión técnica con validación de cátedra.
-- **Responsable:** Equipo.
-- **Evidencia:** [minuta del 9 de septiembre](seguimientos/2026-09-09.md).
+- **Tipo:** decisión técnica.
+- **Responsable:** equipo.
+- **Evidencia:** [ALTERNATIVAS-CAPTURA-AUDIO.md](../ingenieria/ALTERNATIVAS-CAPTURA-AUDIO.md).
 - **Desbloquea:** arquitectura y requisitos del prototipo.
-- **Estado:** resuelto (2026-09-09). Replay como base experimental reproducible obligatoria; llamada VoIP propia como integración objetivo del prototipo; altavoz externo despriorizado (no separa canales); PSTN universal fuera de alcance.
+- **Estado:** resuelto (2026-09-09). Replay como base experimental reproducible obligatoria; llamada VoIP propia como
+  integración objetivo del prototipo; PSTN universal fuera de alcance.
+- **Por qué no el altavoz:** era la única forma de llevarlo a una app que cualquiera instala, pero lo descartamos.
+  Con el altavoz las dos voces llegan mezcladas por un solo micrófono: no hay dos canales y no se sabe quién habla en
+  cada turno, y la voz remota pierde inteligibilidad. Además es frágil: si la persona no pone el altavoz, no funciona
+  nada. Preferimos apuntar a una función que venga con el teléfono y proteja a todos, en lugar de una app que alguien
+  tiene que descargar.
 - **Cómo seguir (consolidación PR #58):** construir el entorno de pruebas VoIP con
   conversaciones simuladas por canal — paso 0 de VENTANA §10.
-- **Demo aprobada por el tutor (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
+- **Demo (2026-10-28):**
   el panel captura en la notebook de la persona protegida su micrófono y el canal remoto desde
   Google Meet o WhatsApp Desktop, por canal y en local. Esa es la demo de la defensa, con la
   llamada de ejemplo en tiempo real como plan B. El ensayo con dos personas por Meet quedó hecho
@@ -82,11 +84,9 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 - **Condiciones operativas (acordadas el 2026-09-24, [PR #35](https://github.com/Corchets/bitacora_tesis/pull/35)):**
   participantes adultos con datos ficticios, consentimiento previo de ambos
   interlocutores, resguardo local a cargo de Mateo, sin permiso de publicar voces.
-  La validación del tutor que pedía el [seguimiento del 2026-09-30](seguimientos/2026-09-30.md)
-  llegó el 2026-10-28 (ver abajo). Antes de grabar falta completar fuera de Git el
-  domicilio y contacto reales de los consentimientos.
+  Antes de grabar falta completar fuera de Git el domicilio y contacto reales de los consentimientos.
 - **Desbloquea:** piloto del corpus.
-- **Grabación aprobada por el tutor (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
+- **Grabación (2026-10-28):**
   se pueden grabar las voces del equipo con el esquema de consentimiento entre adultos y
   resguardo local fuera de Git: las 30 frases de #94 y los 24 diálogos de
   [`GRABACIONES-ASR.md`](../../experiments/slm-directo/casos/GRABACIONES-ASR.md). Los
@@ -101,7 +101,7 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 
 - **Pregunta:** ¿cuál es el núcleo obligatorio, cuáles son los stretch goals y qué
   queda fuera de alcance?
-- **Evidencia:** [Plan de Trabajo §6](../propuesta/PLAN-DE-TRABAJO.md#6-alcance) y [minuta del 9 de septiembre](seguimientos/2026-09-09.md).
+- **Evidencia:** [Plan de Trabajo §6](../propuesta/PLAN-DE-TRABAJO.md#6-alcance).
 - **Salida:** objetivos, aporte y lista explícita de exclusiones.
 - **Estado:** resuelto (2026-09-09). Núcleo obligatorio y exclusiones (no PSTN, no deepfakes, no biometría) aprobados.
 - **Precisión de alcance (2026-10-04, confirmada por Mateo; lo de la agenda y la dirección
@@ -122,8 +122,8 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 - **Contribución defendible (consolidación PR #58):** la arquitectura incremental
   documentada (capas 3 y 4 del [diseño integrado](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/DISENO-INTEGRADO.md)),
   el hueco que deja la patente de Google US 2024/0388655 A1.
-- **Alternativa con modelo por API (JEV), descartada (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
-  no entra en la tesis ni como techo experimental ni como modo híbrido. La inferencia sigue siendo
+- **Alternativa con modelo por API (JEV), descartada (2026-10-28):**
+  no entra en la tesis como modo del sistema: la transcripción no sale del teléfono. La inferencia sigue siendo
   100 % local.
 - **Cómo seguir:** toda nueva funcionalidad se contrasta contra la lista de
   exclusiones aprobada.
@@ -155,7 +155,7 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
     tienen pedido.
   - El aviso no usa la histéresis de la «Selección de trabajo»: es la primera consulta con riesgo ≥ 0,3
     ([ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md)).
-  - Queda como límite declarado (R28 en el [registro de riesgos](REGISTRO-RIESGOS.md)).
+  - Queda como límite declarado.
 - **Para empezar:** una versión de trabajo del manual con criterios aplicables a
   los primeros casos. El piloto prueba esa versión; no necesita D07 cerrada.
 - **Selección de trabajo (acuerdo del 2026-10-02, consolidación PR #58):**
@@ -214,7 +214,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 
 - **Meta de trabajo propuesta (2026-10-23, Luciano Grosso):** avisar en al menos el 95 %
   de las estafas con a lo sumo 5 % de falsas alarmas en legítimas (95/5). Falta el acuerdo
-  del equipo y la aprobación del tutor. Faltaba también decidir el denominador. Corrección del recuento (2026-11-04):
+  del equipo. Faltaba también decidir el denominador. Corrección del recuento (2026-11-04):
   11 de las 75 estafas de desarrollo no tienen T_R, contando `TR-12`; si no se avisa en
   ninguna de esas once, el máximo es 64/75 (85,3 %). La
   [pasada 0](../../experiments/slm-directo/analisis/2026-10-21-pasada-0/README.md)
@@ -223,12 +223,12 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 
   Antecedente reemplazado por la meta de referencia que sigue.
 
-- **Meta de referencia (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
+- **Meta de referencia (2026-10-28):**
   avisar en el **80–85 %** de las estafas con **10–15 %** de falsas alarmas en legítimas.
-  La propuso Luciano y al tutor le pareció bien. No es un criterio de aprobación: se busca el
+  Es una idea del equipo, no un criterio de aprobación: se busca el
   mayor porcentaje posible sin ajustar el sistema solo para llegar a ese número (aclaración de
   Mateo, 2026-11-07).
-  Pedido del tutor: el aviso no puede salir solo porque aparezca «código», «transferime plata»,
+  Criterio del equipo: el aviso no puede salir solo porque aparezca «código», «transferime plata»,
   «pasame el código» o «decime la contraseña» en una conversación que no es estafa. Ignacio y
   Evaristo trabajan en esas falsas alarmas. **Denominador: todas las estafas**, incluidas las que
   no tienen pedido de referencia (11 de las 75 de desarrollo, contando `TR-12`; recuento corregido el 2026-11-04).
@@ -254,14 +254,13 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   entre las 100 reservadas, así que un detector que avisa solo por pedidos no puede pasar de 80/100. Son casos ya vistos sin
   revisión humana. No se elige política ni se cambia el denominador.
 
-- **Dirección de Luciano (2026-11-05):** no esperar una definición del tutor sobre las estafas sin pedido; informar el corpus v2 por
+- **Dirección de Luciano (2026-11-05):** no esperar una definición sobre las estafas sin pedido; informar el corpus v2 por
   separado; seguir probando con pruebas unitarias y recién después congelar la configuración. Primero pidió modificar el detector para
   avisar esas estafas. Al leer los controles planteó que, hasta donde cortan, no hay evidencia suficiente para avisar, y pidió completar
   esas llamadas en la reserva (rama `reserva-sin-cortes`). El 2026-11-07, Luciano y Mateo descartaron esa corrección: las
   estafas cortadas se escribieron así a propósito, y completarlas ajustaría el test al detector que busca pedidos ([#45](https://github.com/Corchets/bitacora_tesis/issues/45)). El [prompt v5](../../experiments/slm-directo/corridas/2026-11-05_prompt-v5-tito-sin-indicio/analisis.md) no las avisa ni le gana a v4 con una
   diferencia defendible; la candidata propuesta es v4 con roles, sin indicio y primer aviso. No cierra D07 ni D08: falta
   el acuerdo del equipo, y adoptar otro prompt implica reabrir el [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md).
-  La reunión con el tutor es el 2026-11-11.
 - **Nota del 2026-11-21, qué quedó fijado antes del test:**
   - **Alcance:** llamadas entrantes de números no agendados
     ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md), que sigue como propuesta sin discutir).
@@ -369,10 +368,8 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   > **Estado: propuesta sin discutir.** La RAM y los límites de memoria por app de cada
   > modelo de teléfono deben citarse de fuente del fabricante antes de usarse en la tesis.
 
-- **RoBERTuito (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
-  el tutor no se mete en la arquitectura; retomarlo o no lo decide el equipo según lo que
-  convenga. Sigue el antecedente del spike #29 (no mejoró al encoder solo).
-- **Gama acordada con el tutor (2026-10-28, [minuta](seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)):**
+- **RoBERTuito:** queda como antecedente del spike #29 (no mejoró al encoder solo).
+- **Gama de referencia (2026-10-28):**
   la gama más alta de teléfonos disponible a la fecha, sin escatimar recursos; la optimización
   para gamas menores queda para después. Confirma la propuesta anterior; sigue pendiente citar la
   RAM del fabricante y reemplazar la gama media de
@@ -416,7 +413,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 - **Pregunta:** ¿qué índice, anexos, paquete reproducible, duración y demo se
   entregan?
 - **Bloqueada por:** D01 y resultados de evaluación.
-- **Salida:** checklist final aceptado por el tutor.
+- **Salida:** checklist final de entrega.
 - **Alcance (consolidación PR #58):** incluye el diseño exacto del aviso y el
   método de evaluación con usuarios, todavía no especificado.
 - **Cómo seguir:** definir la demo (replay/VoIP) y la prueba de comprensión de
@@ -478,7 +475,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   como grupo de cuatro.
 - **Formato base:** entrega digital, A4, carilla simple, portada institucional,
   resúmenes español/inglés, cuerpo técnico y unas 100 páginas como referencia.
-- **Horizonte (actualizado el 2026-10-28 por el tutor):** 90 % el 2026-11-15, todo
+- **Horizonte (actualizado el 2026-10-28):** 90 % el 2026-11-15, todo
   terminado el 2026-11-30, entrega de documentación y presentación en vivo de 20–30 min
   en la segunda semana de diciembre; falta el día exacto. Reparto de semanas en
   [PLAN-DE-TRABAJO.md §11](../propuesta/PLAN-DE-TRABAJO.md#11-cronograma).

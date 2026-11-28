@@ -47,7 +47,7 @@ Los umbrales de latencia y memoria son criterios internos del proyecto ([prefact
 
 **Privacidad.** La inferencia es estrictamente local. El diseño del producto prevé descartar audio y transcripción al terminar la llamada, y conservar solo metadatos de seguridad ([privacidad del sistema](../corpus/PRIVACIDAD-DEL-SISTEMA.md)). El prototipo de laboratorio sí guarda las llamadas para poder medirlas, en una carpeta fuera de Git y con consentimiento.
 
-**Ética.** La UNSTA no exige comité formal de ética para este proyecto ([minuta del 2026-09-09](../gestion/seguimientos/2026-09-09.md)). Se trabaja con participantes adultos del equipo o familiares, con consentimiento previo, datos ficticios y sin permiso de publicar las voces. El tutor aprobó grabar con este esquema el 2026-10-28.
+**Ética.** La UNSTA no exige comité formal de ética para este proyecto ([minuta del 2026-09-09](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/seguimientos/2026-09-09.md)). Se trabaja con participantes adultos del equipo o familiares, con consentimiento previo, datos ficticios y sin permiso de publicar las voces. El tutor aprobó grabar con este esquema el 2026-10-28.
 
 ## 3.5. Criterios de aceptación
 

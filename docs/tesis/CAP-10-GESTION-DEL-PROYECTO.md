@@ -4,7 +4,7 @@
 
 ## 10.1. Modelo de proceso y planificación
 
-El trabajo se organizó por hitos de resultado, sin fijar de antemano una arquitectura. GitHub Issues es el único backlog, cada tarea parte de un issue con definición de terminado, y cada semana queda registrada en una [bitácora](../gestion/bitacora/README.md) con el artefacto generado. Las decisiones viven en un [mapa](../gestion/MAPA-DECISIONES.md), y las duraderas, en un ADR.
+El trabajo se organizó por hitos de resultado, sin fijar de antemano una arquitectura. GitHub Issues es el único backlog, cada tarea parte de un issue con definición de terminado, y cada semana queda registrada en una [bitácora](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/bitacora/README.md) con el artefacto generado. Las decisiones viven en un [mapa](../gestion/MAPA-DECISIONES.md), y las duraderas, en un ADR.
 
 | Hito | Resultado | Situación al 2026-11-03 |
 |---|---|---|
@@ -38,7 +38,7 @@ Fechas del tutor: **todo al 90 % el 2026-11-15**, todo terminado el 2026-11-30, 
 
 ## 10.3. Riesgos y mitigaciones
 
-La matriz completa está en el [registro de riesgos](../gestion/REGISTRO-RIESGOS.md). Los más relevantes hoy:
+La matriz completa está en el [registro de riesgos](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md). Los más relevantes hoy:
 
 | ID | Riesgo | Estado |
 |---|---|---|

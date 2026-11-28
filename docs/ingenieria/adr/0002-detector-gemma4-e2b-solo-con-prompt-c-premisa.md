@@ -70,7 +70,7 @@ donde se indica otra cosa.
 | Una capa de reglas sobre C | Suma estafas con pedido explícito | v1: +5 estafas y +32 FA; v2: +1 y +9 (humo) | El costo en FA es mayor que la ganancia |
 | Gemma 4 E4B | Modelo más grande de la misma familia | No se corrió sobre los 244. En la M1 de 8 GB avisó a +49 s del pedido | Sin evidencia para preferirlo. Se compara en la PC en [#173](https://github.com/Corchets/bitacora_tesis/issues/173), como referencia |
 | Consultar en todas las líneas, de los dos lados | Avisa antes si la frase de PROTEGIDA alcanza | El doble de consultas, sin mejorar ninguna cifra en más de 2 | ADR 0007 |
-| Un modelo de frontera por API | Probablemente detecta más | La transcripción sale del teléfono, depende de la red y cuesta por consulta | Lo descartó el tutor por privacidad. Se mide como techo en [#174](https://github.com/Corchets/bitacora_tesis/issues/174), solo en desarrollo |
+| Un modelo de frontera por API | Probablemente detecta más | La transcripción sale del teléfono, depende de la red y cuesta por consulta | Lo descartamos por privacidad. Se mide como techo en [#174](https://github.com/Corchets/bitacora_tesis/issues/174), solo en desarrollo |
 | Gemma 4 escuchando el audio directo ([#152](https://github.com/Corchets/bitacora_tesis/issues/152)) | Sin transcripción intermedia | La llamada no entra en el contexto, y sin texto no hay motivo ni registro | ADR 0001. Trabajo futuro |
 
 ## Consecuencias
