@@ -6,7 +6,7 @@ Uso:
     python3 -I armar_set_legitimas_reales.py armar <trabajo> <salida> <manifiesto legítimas> <manifiesto zona gris>
 
 <trabajo> es la carpeta privada de seleccionar_legitimas_reales.py, con `traduccion/CAND-NN.json` de los
-subagentes (docs/corpus/PROMPTS-LEGITIMAS-REALES-2026-11-18.md §1).
+subagentes (casos/externo/procedencia/PROMPTS-LEGITIMAS-REALES-2026-11-18.md §1).
 
 `anotacion` valida las traducciones de una tanda, deja fuera las que no son conversación o son entrantes, arma
 el texto final (una línea por turno, `A` es quien habla primero, marcadores reemplazados por datos ficticios

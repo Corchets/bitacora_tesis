@@ -18,7 +18,7 @@ No se compara el mismo detector sobre texto manual y sobre ASR (E1, [#54](https:
 
 ## 4.2. Construcción del corpus y muestreo
 
-El [método del corpus](../corpus/METODO-CREACION-CORPUS.md) parte de una modalidad identificada en fuentes oficiales o académicas, diseña una situación ficticia y le da una contraparte legítima comparable. Los participantes reciben fichas de rol que orientan sin imponer frases.
+El [método del corpus](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md) parte de una modalidad identificada en fuentes oficiales o académicas, diseña una situación ficticia y le da una contraparte legítima comparable. Los participantes reciben fichas de rol que orientan sin imponer frases.
 
 El material disponible es el siguiente:
 

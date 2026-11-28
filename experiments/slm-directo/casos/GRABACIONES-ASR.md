@@ -47,8 +47,8 @@ los prefijos ni los metadatos. Una clase no determina el tono: también hay urge
 y pedidos de dinero legítimos. Conservá el ID del caso para vincular cada toma con el guion.
 
 El audio, los consentimientos y cualquier dato identificable quedan fuera de Git. El
-[kit del primer par](../../../docs/corpus/KIT-PRIMER-PAR.md) y el
-[método del corpus](../../../docs/corpus/METODO-CREACION-CORPUS.md) contienen el procedimiento.
+[kit del primer par](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/KIT-PRIMER-PAR.md) y el
+[método del corpus](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md) contienen el procedimiento.
 Si improvisás o cambiás una frase, la referencia para ASR debe transcribir lo realmente
 grabado: no se compara contra el guion como si fuera una transcripción exacta.
 Las marcas por línea no se convierten a segundos; los tiempos se anotan sobre el audio.

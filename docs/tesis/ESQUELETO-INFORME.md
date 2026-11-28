@@ -198,7 +198,7 @@ Una tabla por categoría, con estas columnas: qué es, para qué se usó y por q
 [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md),
 [diseño del corpus v2](../../experiments/slm-directo/casos/DISENO-CORPUS-V2.md),
 [ADR 0004](../ingenieria/adr/0004-legitimas-entrantes-nuevas-y-test-aparte.md),
-[manual de anotación](../corpus/MANUAL-ANOTACION.md), [revisión ciega](../corpus/REVISION-CIEGA-145.md),
+[manual de anotación](../corpus/MANUAL-ANOTACION.md), [revisión ciega](../../experiments/slm-directo/analisis/2026-11-20-detector-vs-luciano/README.md),
 [conjuntos externos](../../experiments/slm-directo/casos/externo/README.md), [métricas](../evaluacion/METRICAS.md),
 [H02](../hallazgos/H02-ruido-entre-corridas.md), [H13](../hallazgos/H13-la-misma-configuracion-corrida-de-otro-modo.md),
 [CAP-04](CAP-04-METODOLOGIA.md) y [CAP-07](CAP-07-VERIFICACION-Y-PRUEBAS.md) como borradores (desactualizados).

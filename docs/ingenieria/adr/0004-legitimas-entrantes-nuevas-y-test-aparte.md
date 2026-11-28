@@ -69,4 +69,4 @@ legítimas nuevas de test. Aparte se informan las 100 legítimas viejas de la re
 - [`alcance-desarrollo.json`](../../../experiments/slm-directo/casos/alcance-desarrollo.json): regla y conteo de
   desarrollo. La anotación de la reserva va por #45.
 - [Diseño de corpus_v2](../../../experiments/slm-directo/casos/DISENO-CORPUS-V2.md) y
-  [método del corpus, §9](../../corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).
+  [método del corpus, §9](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).

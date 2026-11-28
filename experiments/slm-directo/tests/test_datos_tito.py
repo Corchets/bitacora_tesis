@@ -356,7 +356,7 @@ def revision_trazable(total=2):
     return {
         "revisores": ["Lucía Ferraro", "Marco Benítez"],
         "originales_conservados": True,
-        "originales_referencia": "docs/corpus/PLANILLA-REVISION-TOMAS.csv",
+        "originales_referencia": "revision/originales.csv",
         "desacuerdos": [{"caso": "M1", "punto": "alcance del pedido",
                          "posturas": ["amplia", "restringida"]}],
         "adjudicaciones": [{"caso": "M1", "decision": "restringida",

@@ -32,10 +32,10 @@ FUERA_DE_DESARROLLO = [
     ("Legítimas de test de #45", "56",
      "`casos/legitimas-entrantes-test.jsonl`",
      "no está en formato de casos: `conjuntos.py preparar --reserva <raíz del repo>` la arma para la evaluación final"),
-    ("Lecturas del corpus externo real de #144", "—",
-     "`docs/corpus/ISSUE-144-*` y `docs/corpus/FICHAS-144-*` "
+    ("Procedencia de los sets externos", "—",
+     "[`casos/externo/procedencia/`](externo/procedencia/): manifiestos, filtro de KorCCVi, prompts y fichas "
      "([relevamiento](../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md))",
-     "lecturas y fichas, no casos; lo que se corrió está en `casos/externo/`"),
+     "no son casos; lo que se corrió está en `casos/externo/`"),
     ("Sets externos", "124",
      "[`casos/externo/`](externo/README.md): 33 estafas coreanas (#144), 16 de inglés, "
      "33 legítimas reales y 42 de zona gris de CallCenterEN",

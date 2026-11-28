@@ -5,7 +5,7 @@ traducción (`data/private/issue-144/ISSUE-144-COREANO-TRADUCCION-2026-11-07.md`
 `3ad485248470658f1c70c7bbf407cd1131eb439b67d0724f1376aa557be93c1a` con las fichas completas).
 Se copian solo las fichas, sin cambiar el texto. **La traducción y las transcripciones no se
 publican:** la fuente pide no redistribuir derivados de las grabaciones del FSS (ver el
-[relevamiento](RELEVAMIENTO-CORPUS-EXTERNO.md)).
+[relevamiento](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md)).
 
 | Caso | Fuente | SHA-256 de la transcripción | Segmentos |
 |---|---|---|---|

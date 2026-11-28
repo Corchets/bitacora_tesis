@@ -5,7 +5,7 @@ traducción (`data/private/issue-144/ISSUE-144-COREANO-TRADUCCION-2-2026-11-10.m
 `9a6c3e814db3f84b1ed3c61eba90870cf8adab5ed38886e96d2f2872f73d8ac4` con las fichas completas).
 Se copian solo las fichas, sin cambiar el texto. **La traducción y las transcripciones no se
 publican:** la fuente pide no redistribuir derivados de las grabaciones del FSS (ver el
-[relevamiento](RELEVAMIENTO-CORPUS-EXTERNO.md)). La primera tanda (KO-01 y KO-02) está en
+[relevamiento](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md)). La primera tanda (KO-01 y KO-02) está en
 [FICHAS-144-LUCIANO-COREANO-2026-11-10.md](FICHAS-144-LUCIANO-COREANO-2026-11-10.md).
 
 La traducción la hizo Claude (Opus 5.5) el 2026-11-10, con los mismos criterios que la primera
@@ -16,7 +16,7 @@ siguen vacías; no se publican.
 
 > **Actualización del 2026-11-11:** las fichas de KO-10 a KO-12 no se llenaron. Sus marcas, y las de
 > KO-13 a KO-33, salen de un pre-marcado de IA aprobado por Luciano como lista
-> ([relevamiento §8](RELEVAMIENTO-CORPUS-EXTERNO.md#8-set-coreano-congelado-2026-11-11)). La ficha de
+> ([relevamiento §8](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md#8-set-coreano-congelado-2026-11-11)). La ficha de
 > KO-02 no trae número de `T_R`; en el set lo marcó Claude con los mismos criterios.
 
 | Caso | Fuente | SHA-256 de la transcripción | Segmentos |

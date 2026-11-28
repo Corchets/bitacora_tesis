@@ -22,7 +22,7 @@ sentidos distintos, se define acá.
 | **Multi-label** | Cada turno puede tener varias etiquetas simultáneas, o ninguna. |
 | **Kappa (Cohen / Fleiss)** | Coeficiente de acuerdo entre anotadores que descuenta el acuerdo por azar. Cohen para dos anotadores, Fleiss para más. |
 | **Speaker-disjoint** | Partición en la que los hablantes de test no aparecen en entrenamiento. |
-| **Familia** | Modalidad amplia, como banco o soporte. Puede contener varias semillas; ver [método del corpus](corpus/METODO-CREACION-CORPUS.md#1-unidad-del-corpus). |
+| **Familia** | Modalidad amplia, como banco o soporte. Puede contener varias semillas; ver el [diseño del corpus v2](../experiments/slm-directo/casos/DISENO-CORPUS-V2.md#cantidades). |
 | **Semilla** | Situación concreta que puede tener distintas interpretaciones. Separación de variantes y particiones pendiente de adoptar en [D08](gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental). |
 | **Hard negative** | Llamada legítima deliberadamente parecida a un fraude. Es lo que distingue un sistema útil de uno molesto. |
 | **Sin opinión** | Turno en el que el goteo no tiene evidencia para puntuar el riesgo. No es una estafa ni una llamada que parece legítima, y no cuenta como actualización de `T_A`. Propuesta del spike #29 (2026-09-23); no cierra D09. |

@@ -1,7 +1,7 @@
 # Prompts de la traducción y el pre-marcado del coreano (#144, 2026-11-11)
 
 Registro de [#144](https://github.com/Corchets/bitacora_tesis/issues/144): el modelo, el prompt y el
-reparto de las dos tareas delegadas a agentes para el [set coreano](RELEVAMIENTO-CORPUS-EXTERNO.md#8-set-coreano-congelado-2026-11-11).
+reparto de las dos tareas delegadas a agentes para el [set coreano](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md#8-set-coreano-congelado-2026-11-11).
 No contiene texto de las llamadas ni marcas.
 
 | | Traducción | Pre-marcado |

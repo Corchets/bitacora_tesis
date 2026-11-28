@@ -39,7 +39,7 @@ B: Me acaba de llegar un SMS. No pedí activar nada.
 - **A es quien habla primero.** A y B no indican quién llamó, quién es sospechoso ni
   quién es la víctima. El detector puede recibir esas letras o no, según la variante
   de la corrida (`--hablantes`). No confundir con el «rol A» y el «rol B» de las
-  [fichas](../../../docs/corpus/METODO-CREACION-CORPUS.md#5-fichas-de-rol): en la
+  [fichas](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#5-fichas-de-rol): en la
   legítima de WhatsApp, por ejemplo, habla primero quien recibió el código.
 - El visor **Casos** del tablero muestra los nombres completos de los roles. En
   vishing sugiere como atacante a quien formula el pedido marcado en `T_R`; sin
@@ -93,7 +93,7 @@ B: Me acaba de llegar un SMS. No pedí activar nada.
 | `semilla` | `scenario_id` del [catálogo](../../../docs/corpus/CATALOGO-ESCENARIOS.csv) o `null`. |
 | `par` | `case_id` del caso contrastante, o `null`. |
 | `clase` | `vishing`, `legitima` (nuevas) o `legitima_dificil` (antecedentes). Ambas legítimas se cuentan como legítimas al evaluar. |
-| `t_r_linea` | Línea (desde 1) del **primer pedido de alto riesgo**, según el [manual](../../../docs/corpus/MANUAL-ANOTACION.md#2-cómo-ubicar-las-marcas-y-resolver-dudas). Mencionar un código no es pedirlo. `null` si no hay pedido. En una legítima es siempre `null`. |
+| `t_r_linea` | Línea (desde 1) del **primer pedido de alto riesgo**, según el [manual](../../../docs/corpus/MANUAL-ANOTACION.md#2-cómo-ubicar-las-marcas). Mencionar un código no es pedirlo. `null` si no hay pedido. En una legítima es siempre `null`. |
 | `t_c_linea` | Línea del **primer cumplimiento observable** del pedido. `null` si no hay cumplimiento, por ejemplo si la persona se niega. |
 | `pedido` | Etiqueta `REQUEST_*` del primer pedido, o `null` si `t_r_linea` es `null`. |
 | `evidencia` | Líneas que justifican la clase y las marcas. `evento`: `contexto`, `pedido`, `cumplimiento`, `rechazo` o `mencion`. `etiquetas` usa el vocabulario candidato del manual y puede quedar vacío. Si hay `t_r_linea`, debe figurar un `pedido` en esa línea; si hay `t_c_linea`, un `cumplimiento` en esa línea. |
@@ -127,7 +127,7 @@ Las posiciones son **líneas**, no segundos. En texto sin audio no se inventan t
 
 | Grupo | Nombre del archivo | Qué es |
 |---|---|---|
-| `piloto_escrito` | `<semilla>-e01` (`-e02` si la semilla tiene una segunda versión) | Versión escrita de cada par de la [selección del piloto](../../../docs/corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto). |
+| `piloto_escrito` | `<semilla>-e01` (`-e02` si la semilla tiene una segunda versión) | Versión escrita de cada par de la [selección del piloto](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#selección-inicial-del-piloto). |
 | `trampa` | `TR-NN-<descripcion-corta>` | Casos difíciles pedidos por #50: pedidos indirectos, menciones legítimas parecidas, negaciones, evidencia separada por texto intermedio y conversaciones largas. |
 | `laboratorio` | `LAB-<nombre-original>` | Guiones del laboratorio de Ignacio (`laboratorio-main`, `experiments/laboratorio/casos/`), convertidos a este formato. |
 | `corpus_v2` | `CV2-D-<V/L>-<FAMILIA>-NNN` o `CV2-T-<V/L>-<FAMILIA>-NNN` | Nuevas situaciones; el campo `particion`, y no el prefijo, gobierna la selección. |

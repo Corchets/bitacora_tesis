@@ -4,7 +4,7 @@ Escala: probabilidad e impacto de 1 (bajo) a 5 (crítico). Revisar semanalmente.
 Los IDs se conservan para que las referencias históricas sigan identificando el mismo riesgo;
 los IDs retirados no se reutilizan.
 
-**Actualización del 2026-11-07, #144/#145:** las [anotaciones de Luciano](../corpus/REVISIONES-HUMANAS-LUCIANO.md)
+**Actualización del 2026-11-07, #144/#145:** las [anotaciones de Luciano](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/REVISIONES-HUMANAS-LUCIANO.md)
 se exportaron, respaldaron y, por su pedido, se versionan en `laboratorio-main` para compararlas.
 R24: el estado del navegador dejó de ser su única copia. R04/R05: siguen siendo anotaciones
 de un revisor, sin adjudicación; quien las consulte queda expuesto a ese juicio y debe
@@ -237,7 +237,7 @@ ningún detector ni se reducen probabilidad o impacto de R04/R05.
 
 ## Preparación de la revisión ciega — 2026-11-07 (#145)
 
-R04/R05: los [formularios de #145](../corpus/REVISION-CIEGA-145.md) mezclan fallos y controles,
+R04/R05: los [formularios de #145](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/REVISION-CIEGA-145.md) mezclan fallos y controles,
 ocultan IDs, referencias y resultados, y excluyen el test. La clave queda separada y
 respaldada fuera del worktree. La exposición previa se registra por caso; el renombrado
 no garantiza ceguera si el revisor ya conoce la conversación. Preparación técnica verificada,

@@ -78,7 +78,7 @@ El límite que deja está en el [§7.2](#72-amenazas-a-la-validez).
 ### 1.4. E2 — Explicabilidad contextual (objetivo secundario)
 
 - **Pregunta formal:** ¿El motivo y la evidencia textual que acompañan al aviso corresponden a hechos observables en la conversación?
-- **Variable medida:** La coincidencia cualitativa del campo `motivo` y del fragmento `evidencia` devueltos por el detector respecto a los fragmentos de justificación humana anotados en la referencia (`evidence` en [MANUAL-ANOTACION.md §3](../corpus/MANUAL-ANOTACION.md#3-ejemplo-de-referencia-de-una-conversación)).
+- **Variable medida:** La coincidencia cualitativa del campo `motivo` y del fragmento `evidencia` devueltos por el detector respecto a los fragmentos de justificación humana anotados en la referencia (`evidence` en [MANUAL-ANOTACION.md §3](../corpus/MANUAL-ANOTACION.md#1-qué-tiene-cada-referencia)).
 - **Métricas asociadas:**
   - **Verificación de presencia textual:** Indicador booleano `evidencia_en_texto` (implementado en `experiments/slm-directo/`) que valida que la frase citada como evidencia por el modelo haya sido efectivamente pronunciada en la llamada y no constituya una alucinación.
   - **Revisión pericial de concordancia de maniobra:** Evaluación sobre una muestra seleccionada de avisos para verificar que la razón informada describa la maniobra real en curso.
@@ -157,7 +157,7 @@ flowchart TD
    - **Composición actual:** 53 casos de texto estructurado en [`experiments/slm-directo/casos/`](../../experiments/slm-directo/casos/) (14 del piloto escrito, 13 trampas adversariales, 26 del laboratorio de Ignacio, ver [`experiments/slm-directo/README.md §4`](../../experiments/slm-directo/README.md#4-casos)) y audios sintéticos TTS generados con `say` en [`experiments/asr-local/`](../../experiments/asr-local/).
    - **Uso previsto:** Desarrollo de código, ajuste de parsers JSON, diseño inicial de prompts, desarrollo del arnés de métricas y pruebas de humo del pipeline.
 2. **Conjunto Piloto (#54):**
-   - **Composición:** 14 conversaciones grabadas con voz humana según la selección inicial acordada en [D06](../gestion/MAPA-DECISIONES.md#d06--definir-corpus-y-piloto) (7 vishing y 7 legítimas difíciles que cubren las 6 clases de pedido crítico y las 6 familias del catálogo, ver [`docs/corpus/METODO-CREACION-CORPUS.md §6`](../corpus/METODO-CREACION-CORPUS.md#6-piloto)), más hasta 6 repeticiones dirigidas.
+   - **Composición:** 14 conversaciones grabadas con voz humana según la selección inicial acordada en [D06](../gestion/MAPA-DECISIONES.md#d06--definir-corpus-y-piloto) (7 vishing y 7 legítimas difíciles que cubren las 6 clases de pedido crítico y las 6 familias del catálogo, ver [`docs/corpus/METODO-CREACION-CORPUS.md §6`](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#6-piloto)), más hasta 6 repeticiones dirigidas.
    - **Uso previsto:** Estimar tiempos y costos de producción/anotación, adjudicar desacuerdos de anotación ([D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico)), validar la calidad y velocidad del ASR en voz real ([D09](../gestion/MAPA-DECISIONES.md#d09--elegir-asr-y-detector)) y calibrar los hiperparámetros de la política de alerta sobre audio real.
 3. **Conjunto de Test Reservado (#45, #52):**
    - **Composición:** Muestra independiente de conversaciones grabadas con escenarios fraudulentos y legítimos comparables.

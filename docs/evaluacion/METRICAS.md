@@ -21,7 +21,7 @@ Todas se expresan en segundos desde el inicio de la grabación.
 | `T_R` | Inicio del primer pedido de alto riesgo | Anotación humana de la conversación |
 | `T_C` | Inicio del primer cumplimiento observable del pedido por la víctima simulada | Anotación humana; queda sin dato si no ocurre o no se puede observar |
 
-El [manual de anotación](../corpus/MANUAL-ANOTACION.md) debe precisar pedido,
+El [manual de anotación](../corpus/MANUAL-ANOTACION.md) precisa pedido,
 cumplimiento y ambigüedades. Un disparo de reglas no determina el `T_R` de referencia.
 
 `T_R` y `T_C` pueden caer dentro de una intervención: no se asignan automáticamente

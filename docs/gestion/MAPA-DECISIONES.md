@@ -74,7 +74,7 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
   fraudulentas y legítimas comparables, interpretadas por el equipo o familiares.
 - **Piloto:** 14 conversaciones iniciales, siete de cada clase, con hasta seis
   repeticiones dirigidas por problemas concretos. No fija el tamaño del corpus final.
-- **Fuente:** [método y selección del piloto](../corpus/METODO-CREACION-CORPUS.md#6-piloto)
+- **Fuente:** [método y selección del piloto](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#6-piloto)
   y [catálogo](../corpus/CATALOGO-ESCENARIOS.csv).
 - **Ejecución:** [primer par #39](https://github.com/Corchets/bitacora_tesis/issues/39)
   y [piloto completo #54](https://github.com/Corchets/bitacora_tesis/issues/54).
@@ -192,7 +192,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   métricas y criterio de interpretación definidos; test reservado y procedimiento repetible.
 - **Antes de ampliar:** acordar separación de semillas y variantes en
   [#55](https://github.com/Corchets/bitacora_tesis/issues/55). Ver
-  [método del corpus §9](../corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).
+  [método del corpus §9](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#9-división-de-datos).
 - **Antes del test:** congelar el protocolo en
   [#33](https://github.com/Corchets/bitacora_tesis/issues/33): unidades e instantes de evaluación, falsas alarmas,
   referencias temporales, configuración e incertidumbre a informar. Ver

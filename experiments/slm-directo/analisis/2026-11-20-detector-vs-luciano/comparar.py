@@ -5,7 +5,7 @@ el 2026-11-21 están en el árbol; antes había que sacarlas de la rama reserva/
     python3 -I experiments/slm-directo/analisis/2026-11-20-detector-vs-luciano/comparar.py \
         experiments/slm-directo/corridas/2026-11-12_evaluacion-final
 
-Fichas: docs/corpus/REVISION-145-LUCIANO-2026-11-10.json y su correspondencia (26 llamadas de desarrollo). El aviso de
+Fichas: REVISION-145-LUCIANO-2026-11-10.json y su correspondencia (26 llamadas de desarrollo). El aviso de
 cada detector sale con la misma regla que analizar.py de la evaluación final.
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 EXP = AQUI.parents[1]
-CORPUS = EXP.parents[1] / 'docs/corpus'
+CORPUS = AQUI
 EVAL = EXP / 'corridas/2026-11-12_evaluacion-final'
 
 spec = importlib.util.spec_from_file_location('analizar_final', EVAL / 'analizar.py')
