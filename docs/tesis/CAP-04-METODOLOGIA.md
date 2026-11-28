@@ -1,4 +1,4 @@
-> **Estado: borrador del 2026-11-03.** [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) y [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) siguen abiertas: lo marcado como propuesta se ajusta cuando se congelen. El detalle está en el [protocolo experimental](../evaluacion/PROTOCOLO-EXPERIMENTAL.md).
+> **Estado: borrador del 2026-11-03.** [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) y [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) siguen abiertas: lo marcado como propuesta se ajusta cuando se congelen. El detalle está en el [protocolo experimental](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md).
 >
 > **Nota del 2026-11-21:** D08 quedó resuelta con límites, con lo que se fijó para la evaluación final; D07 sigue abierta. Ver las dos fichas en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental).
 
@@ -55,7 +55,7 @@ Las [particiones de Tito](../../experiments/slm-directo/PARTICIONES-TITO-2026-10
 
 La línea base son las **reglas léxicas**. La configuración evaluada es la del [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md), sobre el ASR del [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md): Gemma 4 E2B solo, con el prompt `c-premisa-corte-riesgo`, aviso con riesgo ≥ 0,3 y consulta solo en las líneas de OTRA. Se congela antes del test y se corre una sola vez ([#52](https://github.com/Corchets/bitacora_tesis/issues/52)). **Nota del 2026-11-20:** el prompt con el que corrió la evaluación final, el 2026-11-19, es `c-consejos-corte-riesgo` ([ADR 0008](../ingenieria/adr/0008-prompt-del-detector-c-consejos.md)); lo demás no cambió. Tito no se evalúa, ni como configuración ni como ablación: se cita solo como evidencia de lo que se probó ([H08](../hallazgos/H08-tito-evita-falsas-alarmas-por-punto-ciego.md), [H09](../hallazgos/H09-tito-clasificador-en-vez-de-compuerta.md)).
 
-> **Estado: propuesta sin discutir.** El [protocolo](../evaluacion/PROTOCOLO-EXPERIMENTAL.md#5-política-de-alerta-a-congelar-opciones-y-evidencia-observada) propone como política de referencia el aviso único en el primer `true` válido, que es la que usó #101. Se congela en D08.
+> **Estado: propuesta sin discutir.** El [protocolo](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md#5-política-de-alerta-a-congelar-opciones-y-evidencia-observada) propone como política de referencia el aviso único en el primer `true` válido, que es la que usó #101. Se congela en D08.
 
 > **Nota del 2026-11-11:** el [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md) fija el aviso: uno solo por llamada, en la primera consulta con riesgo ≥ 0,3. Lo que sigue abierto en D08 es cómo se mide.
 

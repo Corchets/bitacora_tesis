@@ -58,7 +58,7 @@ de detección salen de conversaciones escritas, no de audio transcripto. El ASR 
 aparte, con voz real del equipo, contra el guion y con ruido de fondo
 ([PLAN-VOZ-REAL.md](../../experiments/asr-local/PLAN-VOZ-REAL.md)), y el recorrido completo se probó en 9 llamadas guionadas
 ([corrida del 2026-11-02](../../experiments/voip/corridas/2026-11-02-voz-real-meet.md)). El límite está en el
-[protocolo §7.2](../evaluacion/PROTOCOLO-EXPERIMENTAL.md#72-amenazas-a-la-validez).
+[protocolo §7.2](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md#72-amenazas-a-la-validez).
 
 ## E2 — Explicación, objetivo secundario
 

@@ -209,7 +209,7 @@ legítimas generadas, con otra mano. Su licencia prohíbe publicar el dataset, i
 ## 4. Protocolo propuesto: solo test
 
 > **Estado: propuesta sin discutir.** Reúne reglas que ya están en
-> [PROTOCOLO-EXPERIMENTAL.md §3.2 y §3.3](../evaluacion/PROTOCOLO-EXPERIMENTAL.md#32-criterios-anti-fuga-propuestos-callerseed-disjoint),
+> [PROTOCOLO-EXPERIMENTAL.md §3.2 y §3.3](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md#32-criterios-anti-fuga-propuestos-callerseed-disjoint),
 > en el [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) y en
 > [#145](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/REVISION-CIEGA-145.md). Quién custodia el set lo decide el equipo.
 

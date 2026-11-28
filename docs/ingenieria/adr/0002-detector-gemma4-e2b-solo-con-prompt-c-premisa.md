@@ -115,4 +115,4 @@ correr la reserva se informa como exploración, no como resultado.
 - [Prueba de sensibilidad](../../../experiments/slm-directo/corridas/2026-11-10_sensibilidad-c/analisis.md): elige
   `c-premisa`. Las fuentes externas del párrafo están en el
   [`FUENTES.md` de la etapa 3](../../../experiments/slm-directo/corridas/2026-11-09_pedido-critico-etapa-3/FUENTES.md).
-- [Propuesta del 2026-11-05](../../evaluacion/PROPUESTA-CONFIGURACION-DETECTOR.md), superada por este ADR.
+- [Propuesta del 2026-11-05](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROPUESTA-CONFIGURACION-DETECTOR.md), superada por este ADR.

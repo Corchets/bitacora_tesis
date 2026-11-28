@@ -300,7 +300,7 @@ transcriptor durante el silencio inicial. No verifica reconocimiento ni ahorro d
 ### 10.2 Comparación con la recomendación recibida
 
 Las observaciones propias conservan las condiciones de §9 y de las
-[corridas TTS](../../docs/evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#asr-sobre-audio-tts).
+[corridas TTS](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md#asr-sobre-audio-tts).
 No son comparaciones pareadas de calidad con referencia humana.
 
 | Opción | Relación con nuestro trabajo | Evidencia y límite |

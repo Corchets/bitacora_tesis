@@ -192,8 +192,7 @@ Una tabla por categoría, con estas columnas: qué es, para qué se usó y por q
 10. **Ética y datos:** consentimiento, datos fuera del repositorio y descarte de audio.
 
 **Fuente:** [método de trabajo](../gestion/METODO-DE-TRABAJO.md),
-[protocolo de revisión](../investigacion/PROTOCOLO-REVISION.md),
-[protocolo experimental](../evaluacion/PROTOCOLO-EXPERIMENTAL.md) y la
+[protocolo de revisión](../investigacion/PROTOCOLO-REVISION.md) y la
 [ficha de D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental),
 [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md),
 [diseño del corpus v2](../../experiments/slm-directo/casos/DISENO-CORPUS-V2.md),
@@ -261,8 +260,7 @@ condiciones), resultado (tabla o figura) y qué se adoptó. Acá viven las cifra
 | 8.9 Variabilidad | Entre máquinas, entre corridas, según el orden y el entorno de ejecución | E2, E3, E10, E16, E20 |
 | 8.10 Modelo local contra modelo por API | Gemma contra Gemini en desarrollo (exploratoria; ver §5) | [corrida de Gemini](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md), [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) |
 
-**Fuente general:** [comparación de candidatos](../evaluacion/COMPARACION-CANDIDATOS-DESARROLLO.md),
-[propuesta de configuración](../evaluacion/PROPUESTA-CONFIGURACION-DETECTOR.md), las corridas que enlaza cada etapa
+**Fuente general:** las alternativas de los [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md#alternativas-consideradas) y [0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md), las corridas que enlaza cada etapa
 del [mapa](MAPA-DEL-PROCESO.md#2-las-etapas) y [CAP-08](CAP-08-RESULTADOS-EXPERIMENTALES.md) como borrador.
 
 ### 9. Evaluación final y discusión
