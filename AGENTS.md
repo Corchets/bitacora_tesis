@@ -92,7 +92,7 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 | **Antecedente: ventana de contexto y alerta (D08)** | [`docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md`](docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md) | **Lee:** solo como antecedente del proceso; no es fuente de verdad. D08 se resolvió con límites el 2026-11-21 sin ventana ni persistencia (ver la fila del protocolo). Sus números salen de llamadas sintéticas. |
 | **Antecedente: recorte de modelos on-device (D09)** | [`docs/investigacion/PRIMERA-INVESTIGACION-MODELOS.md`](docs/investigacion/PRIMERA-INVESTIGACION-MODELOS.md) | **Lee:** solo como antecedente del proceso; no es fuente de verdad. D09 está resuelta (ver la fila de la configuración final). |
 | **Mapa del proceso**                             | [`docs/tesis/MAPA-DEL-PROCESO.md`](docs/tesis/MAPA-DEL-PROCESO.md) | **Lee:** antes de redactar cualquier capítulo. |
-| **Texto final del informe de tesis**             | `docs/tesis/`                                                                                                                                           | **Actualiza:** redactando sobre capítulos reales según el [esqueleto](docs/tesis/ESQUELETO-INFORME.md), con cada resultado citando su hallazgo o su corrida. No crear capítulos vacíos. |
+| **Texto final del informe de tesis**             | [`docs/tesis/INFORME.md`](docs/tesis/INFORME.md), un solo archivo                                                                                       | **Lee:** antes de escribir, el [esqueleto](docs/tesis/ESQUELETO-INFORME.md) (estructura y reglas de redacción) y el [mapa del proceso](docs/tesis/MAPA-DEL-PROCESO.md).<br/>**Actualiza:** según [Informe final](#informe-final). Los `CAP-*.md` son material de partida: no se corrigen. |
 | **Hallazgos, causas y cambios de enfoque**       | [`docs/hallazgos/`](docs/hallazgos/README.md)                                                                                                            | **Lee:** antes de escribir resultados, discusión o conclusiones, o de proponer una configuración.<br/>**Crea:** cuando un análisis deja un aprendizaje que cambia una decisión, el diseño o la tesis. |
 | **Corrección pendiente en la tesis**             | Marca `> **Corregir (#N):**` en el capítulo                                                                                                              | **Crea:** cuando un hallazgo contradice el texto y corregirlo depende de un issue abierto.<br/>**Resuelve:** al cerrar ese issue, reescribiendo el texto y borrando la marca. |
 | **Trabajo futuro**                               | GitHub Issues con label `trabajo-futuro`                                                                                                                 | **Crea:** cuando aparece una mejora que no se va a hacer antes de la entrega.                                                                                                           |
@@ -100,6 +100,14 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 | **Término con significado preciso**              | [`docs/GLOSARIO.md`](docs/GLOSARIO.md)                                                                                                                  | **Actualiza:** cuando surge un término técnico nuevo o ambiguo.                                                                                                                        |
 
 **No crear carpetas nuevas sin que el usuario lo pida.** Si algo no encaja en ninguna, consultá. El [README.md](README.md) mantiene el mapa de la estructura global.
+
+## Informe final
+
+- **Un solo archivo:** todo el informe está en [`docs/tesis/INFORME.md`](docs/tesis/INFORME.md). Cualquiera edita cualquier capítulo.
+- **Cada cambio, en una rama corta** que sale de `main` y vuelve por PR el mismo día. Avisar al equipo qué capítulo se toma, para no pisarse.
+- **Se cuenta lo que se hizo.** Lo que no se hizo va como límite o exclusión, sin la historia de lo que se pensaba hacer. Sin reuniones, nombres, issues ni códigos internos: las reglas completas están en el [esqueleto §1](docs/tesis/ESQUELETO-INFORME.md#1-criterios).
+- **Lo que el equipo no decidió no se da por resuelto:** queda en el texto como `> **Estado: propuesta sin discutir.**`, `> **Corregir:**` o `> **Falta fuente:**`.
+- **Exportar a PDF y Word:** `python3 docs/tesis/exportar.py` (necesita `brew install pandoc typst`). Saca las marcas y escribe en `artifacts/`, fuera de Git; con `--con-marcas` las deja.
 
 ## Convenciones
 
