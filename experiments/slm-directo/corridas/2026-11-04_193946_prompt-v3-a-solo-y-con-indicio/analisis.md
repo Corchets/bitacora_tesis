@@ -189,7 +189,7 @@ FAMILIAR-005 y FAMILIAR-006.
 
 Las estafas que no detecta ninguna condición son 8: ORGANISMO_PREVISIONAL-005 y 006, PREMIO-005, SOPORTE-007 y 008, WHATSAPP-007 y
 `TR-12`, sin pedido de referencia, y PREMIO-001, donde Tito nunca activa. Como la meta se mide sobre
-[todas las estafas](../../../../docs/gestion/seguimientos/2026-10-28.md), llegar a 60 con un detector que avisa por pedidos exige casi
+[todas las estafas](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/seguimientos/2026-10-28.md), llegar a 60 con un detector que avisa por pedidos exige casi
 todas las 64 que lo tienen.
 
 ### Lo que no conviene hacer
@@ -296,7 +296,7 @@ continúa alertando. Aunque se mida la corrección, no corrige.
 
 **Condición 2:** la propuesta anterior suponía que el sistema podía recibir quién inició la llamada. Pero
 [D03](../../../../docs/gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución), el
-[Plan de Trabajo](../../../../docs/propuesta/PLAN-DE-TRABAJO.md) y la [arquitectura](../../../../docs/ingenieria/ARQUITECTURA.md) dejan la dirección
+[Plan de Trabajo](../../../../docs/propuesta/PLAN-DE-TRABAJO.md) y la [arquitectura](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md) dejan la dirección
 entrante o saliente fuera de las entradas del detector. Pasársela al SLM requiere reabrir esa decisión; anotarla en el corpus solo para separar
 resultados, no.
 

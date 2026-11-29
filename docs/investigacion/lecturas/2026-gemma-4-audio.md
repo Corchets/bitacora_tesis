@@ -5,6 +5,8 @@
 - **Fecha de consulta de todas las fuentes:** 2026-11-06.
 - **Estado:** fuentes candidatas. No se citan en la tesis hasta que #152 decida si la alternativa sigue. Si queda afuera, sirven para el capítulo 11 (trabajo futuro).
 
+> **Nota (2026-11-28).** #152 se cerró. Usar Gemma 4 E2B como ASR se midió y perdió contra Parakeet: WER 8,5 % contra 4,9 % y unas 15 veces más lento (2,7 s contra 0,18 s por turno en CPU; [corrida](../../../experiments/asr-local/corridas/2026-11-10_152-opcion-b-e2b-transcribe/resumen.md)). Que el modelo escuche el audio directo no se midió y queda como mejora futura ([capítulo 11 del informe](../../tesis/ESQUELETO-INFORME.md#11-mejoras-futuras-y-hoja-de-ruta)).
+
 > **Advertencia de método.** Las afirmaciones salen de fuentes primarias: la ficha del modelo, la documentación de LiteRT-LM, la página del modelo en Ollama y la documentación de llama.cpp. Están parafraseadas, no copiadas. Las fuentes secundarias van aparte y no se citan. Nada de esto lo medimos nosotros.
 
 ## 1. Qué dice la ficha del modelo [F1]
@@ -30,6 +32,8 @@
 | Transformers | No se consultó | Opción mínima para una prueba en Colab |
 
 ## 3. Qué no dicen las fuentes y hay que medir en #152
+
+> **Nota (2026-11-28).** De esta lista, en #152 se midieron la calidad y la demora con E2B transcribiendo (opción B), y perdió contra Parakeet (ver la nota del principio). Escuchar directo (opción C) no se midió.
 
 - Calidad del reconocimiento en español rioplatense, con voz de teléfono.
 - Demora por tramo y memoria con audio, en PC y en el teléfono.

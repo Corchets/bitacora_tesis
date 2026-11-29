@@ -1,5 +1,10 @@
 # Defensas antifraude telefónico de Google (Scam Detection, Fake Call Detection, Call Screen)
 
+> **Nota (2026-11-28).** Ficha de lectura de septiembre de 2026. Las ideas a adoptar (§3.4) y las preguntas abiertas
+> (§12) ya se resolvieron en los [ADR](../../ingenieria/adr/): la configuración final es Gemma 4 E2B en el teléfono,
+> con un solo aviso por llamada cuando el riesgo llega a 0,3. VishGPT ya está verificado y el informe lo cita como
+> Ampel et al. (2026).
+
 - **Qué es:** conjunto de funciones comerciales cerradas de Google para Android / Pixel, no un
   trabajo académico. No hay paper, no hay código, no hay dataset.
 - **Empresa:** Google LLC.

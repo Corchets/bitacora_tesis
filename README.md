@@ -49,16 +49,13 @@ bitacora_tesis/
 │   ├── gestion/
 │   │   └── MAPA-DECISIONES.md     # Registro vivo de decisiones abiertas y resueltas
 │   ├── investigacion/
-│   │   ├── PREGUNTAS-DE-INVESTIGACION.md # Preguntas PI1/PI2, E1 (fuera) y E2
 │   │   ├── PROTOCOLO-REVISION.md  # Método de búsqueda bibliográfica reproducible
 │   │   ├── SINTESIS-ESTADO-DEL-ARTE.md  # Literatura analizada, matriz comparativa y vacíos
 │   │   ├── lecturas/              # Fichas de lectura de fuentes primarias
 │   │   ├── FUENTES-LEGITIMAS-REALES.md # Relevamiento y armado de las legítimas reales (CallCenterEN)
 │   │   ├── PREFACTIBILIDAD-TECNICA.md # Umbrales de latencia y memoria (criterio interno)
-│   │   ├── PRIMERA-INVESTIGACION-MODELOS.md # Antecedente: recorte inicial de D09
-│   │   ├── VENTANA-DE-CONTEXTO-Y-ALERTA.md # Antecedente: propuesta de ventana y alerta para D08
-│   │   ├── ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md # Antecedente: marco teórico de #27
-│   │   └── CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md  # Antecedente: marco de #27 frente al spike #29
+│   │   ├── MEJORA-FUTURA-ANALISIS-ACUSTICO.md # Propuesta de análisis acústico para el capítulo 11
+│   │   └── CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md  # Laboratorio de septiembre (E0) frente a lo que suponía la teoría
 │   ├── corpus/
 │   │   ├── PRIVACIDAD-DEL-SISTEMA.md    # Privacidad por diseño on-device, Ley 25.326 y permisos Android
 │   │   ├── CATALOGO-ESCENARIOS.csv      # Inventario estructurado de semillas de fraude y control
@@ -66,7 +63,6 @@ bitacora_tesis/
 │   │   └── RELEVAMIENTO-CORPUS-EXTERNO.md # Fuentes externas y armado del set coreano (#144)
 │   ├── ingenieria/
 │   │   ├── ALTERNATIVAS-CAPTURA-AUDIO.md # Comparación replay vs VoIP vs altavoz vs telefonía
-│   │   ├── ARQUITECTURA.md              # Arquitectura conceptual de septiembre a noviembre (con notas)
 │   │   └── adr/                         # Decisiones de arquitectura duraderas (0001…0009)
 │   ├── evaluacion/
 │   │   ├── METRICAS.md            # Fórmulas de tiempos, márgenes de anticipación y falsas alarmas

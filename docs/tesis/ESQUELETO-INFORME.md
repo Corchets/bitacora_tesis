@@ -109,8 +109,7 @@ Las páginas son orientativas: lo que manda es que no haya repeticiones y que to
 4. Exclusiones y por qué: la llamada telefónica común (el sistema operativo no da el audio), voces clonadas,
    biometría, prueba con usuarios.
 
-**Fuente:** [preguntas de investigación](../investigacion/PREGUNTAS-DE-INVESTIGACION.md),
-[plan de trabajo](../propuesta/PLAN-DE-TRABAJO.md),
+**Fuente:** [plan de trabajo](../propuesta/PLAN-DE-TRABAJO.md),
 [ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md) (alcance; ver §5).
 
 ### 3. Marco teórico
@@ -167,7 +166,8 @@ Una tabla por categoría, con estas columnas: qué es, para qué se usó y por q
 5. Conjuntos externos: KorCCVi y CallCenterEN.
 6. Herramientas de desarrollo y gestión: Python, pytest, Google Colab, GitHub.
 
-**Fuente:** [primera investigación de modelos](../investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
+**Fuente:** [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md) y
+[`asr-local`](../../experiments/asr-local/README.md) (ASR), [ficha de Gemma 4](../investigacion/lecturas/2026-gemma-4-audio.md),
 [prefactibilidad técnica](../investigacion/PREFACTIBILIDAD-TECNICA.md),
 [relevamiento del corpus externo](../corpus/RELEVAMIENTO-CORPUS-EXTERNO.md),
 [fuentes legítimas reales](../investigacion/FUENTES-LEGITIMAS-REALES.md),
@@ -301,18 +301,27 @@ cómo se mediría y qué riesgos tiene.
    de la configuración y no dar por buena una mejora que no se repite.
 2. **Mejoras del detector:** ajuste fino con LoRA para que la probabilidad del token sirva como puntaje
    ([#176](https://github.com/Corchets/bitacora_tesis/issues/176)); rediseñar el filtro previo para detectar lo
-   sensible en vez de estafas ([#149](https://github.com/Corchets/bitacora_tesis/issues/149)); bajar la demora.
-3. **Mejoras de la entrada:** que el modelo escuche el audio directo; el tono de voz; robustez a ruido, códecs y
-   altavoz.
+   sensible en vez de estafas ([#149](https://github.com/Corchets/bitacora_tesis/issues/149)); bajar la demora
+   (generar solo el número también con Ollama, medir el A56 con el prompt final); llamadas largas: hoy, pasados los
+   4.096 tokens de contexto la consulta falla y no avisa; recortar en lugar de cortar y medir los 16.384 de la demo;
+   un aviso en dos niveles (suave con riesgo 0,3, fuerte con 0,5; ver
+   [H12](../hallazgos/H12-cambiar-el-prompt-mueve-el-corte-no-la-separacion.md)).
+3. **Mejoras de la entrada:** que el modelo escuche el audio directo
+   ([ficha de Gemma 4](../investigacion/lecturas/2026-gemma-4-audio.md)); el tono de voz
+   ([análisis acústico](../investigacion/MEJORA-FUTURA-ANALISIS-ACUSTICO.md)); robustez a ruido, códecs y altavoz;
+   reconocer mejor términos críticos como «token», «CVV» o «CBU».
 4. **Cubrir los huecos del alcance:** la estafa que hace llamar a la persona, el contacto robado y el número de una
    entidad falsificado.
 5. **Del prototipo al producto:** integración con un fabricante, preguntas sugeridas a la persona para separar una
    entidad real de un estafador (sondeo activo).
-6. **Validaciones pendientes:** prueba con usuarios, efecto del ASR sobre la detección, revisión humana completa del
-   corpus con acuerdo entre anotadores, llamadas reales en español.
+6. **Validaciones pendientes:** el recorrido completo en un Android de gama alta, con el ASR alimentando al detector,
+   batería y temperatura; validar en el test el entorno del teléfono y el «solo el número», y repetir la evaluación
+   ([H11](../hallazgos/H11-el-riesgo-cambia-con-el-runtime.md), [H13](../hallazgos/H13-la-misma-configuracion-corrida-de-otro-modo.md));
+   prueba con usuarios, efecto del ASR sobre la detección, revisión humana completa del corpus con acuerdo entre
+   anotadores, llamadas reales en español.
 7. **Hoja de ruta:** una tabla por horizonte (corto, mediano, largo) con qué hace falta para cada paso y de qué depende.
 
-**Fuente:** issues con label `trabajo-futuro`; el capítulo 13 del borrador anterior (`INFORME-FINAL.md`, fuera de
+**Fuente:** los issues `trabajo-futuro` ([#149](https://github.com/Corchets/bitacora_tesis/issues/149) y [#176](https://github.com/Corchets/bitacora_tesis/issues/176)); la [mejora futura de análisis acústico](../investigacion/MEJORA-FUTURA-ANALISIS-ACUSTICO.md); la [ficha de Google](../investigacion/lecturas/2026-google-scam-detection.md) (sondeo activo); el capítulo 13 del borrador anterior (`INFORME-FINAL.md`, fuera de
 Git), que ya explica cómo implementar cada mejora; el comentario de trabajo futuro en
 [#53](https://github.com/Corchets/bitacora_tesis/issues/53). Antes de citar una fuente externa, verificarla.
 

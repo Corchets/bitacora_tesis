@@ -460,7 +460,7 @@ procesado queda guardado. `--num-batch 32` hace que Ollama reutilice la transcri
 ya procesada ([caché](analisis/2026-10-21-cache-prefijo/README.md)).
 
 Lo medido en una PC con Ollama **no es una medición en Android**
-([R13](../../docs/gestion/REGISTRO-RIESGOS.md)): sirve para ordenar candidatos, no para
+([R13](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md)): sirve para ordenar candidatos, no para
 afirmar rendimiento móvil.
 
 ## 7. Cómo leer el resumen
@@ -521,7 +521,7 @@ correspondan, en los documentos de decisión.
 
 | Decisión | Alternativa descartada por ahora | Motivo |
 |---|---|---|
-| Una línea = una actualización (turno cerrado). | Fragmentos de ASR o ventanas de tiempo. | Es lo que fija #50 y la [arquitectura §6](../../docs/ingenieria/ARQUITECTURA.md#6-dirección-del-detector-y-visualización-consolidada). |
+| Una línea = una actualización (turno cerrado). | Fragmentos de ASR o ventanas de tiempo. | Es lo que fija #50 y la [arquitectura §6](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md#6-dirección-del-detector-y-visualización-consolidada). |
 | Prefijo completo en cada actualización; fallo si no entra en `num_ctx` (4096). | Recortar historial (el laboratorio usaba 1024 tokens y 300 caracteres por turno). | #50 pide no recortar en silencio. |
 | Temperatura 0 y `seed` 42. | Muestreo con temperatura. | Repetibilidad. |
 | Salida forzada con esquema JSON y validada. | Texto libre. | El laboratorio vio respuestas en prosa sin forzar el formato. |

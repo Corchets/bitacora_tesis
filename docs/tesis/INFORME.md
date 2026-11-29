@@ -960,16 +960,17 @@ System Demonstrations*. https://aclanthology.org/2026.emnlp-demos.60/ [3]
 
 † Shen et al. (2025). *«It warned me just at the right moment»* [Preprint]. arXiv. https://arxiv.org/abs/2502.03964 [1, 3]
 
-† Sim y Kim. (2025). *Detecting voice phishing with precision: Fine-tuning small language models* [Preprint]. arXiv.
-https://arxiv.org/abs/2506.06180 [1, 3]
+Sim, J. Y., & Kim, S. H. (2025). *Detecting voice phishing with precision: Fine-tuning small language models*
+[Preprint]. arXiv. https://doi.org/10.48550/arXiv.2506.06180 [1, 3]
 
 † SK Telecom. (s. f.). [Servicio de detección de vishing en el teléfono]. SK Telecom Newsroom.
 https://news.sktelecom.com/221425 [1]
 
 † TeleAntiFraud-28k. (2025). [Preprint]. arXiv. https://arxiv.org/abs/2503.24115 [3]
 
-† Traister et al. (2026). *A corpus of real scam- and spam-call conversations from an active voice-agent honeypot*
-[Preprint]. arXiv. https://arxiv.org/abs/2609.29528 [3]
+Traister, E., Ng, D. T., Zhang, S., Guo, H., Duong, T., Wu, T., Zhou, Y., Shen, X., Wu, J., & Ren, S. (2026). *A
+corpus of real scam- and spam-call conversations from an active voice-agent honeypot* [Preprint]. arXiv.
+https://doi.org/10.48550/arXiv.2609.29528 [3]
 
 † Triantafyllopoulos, A., et al. (2025). Vishing: Detecting social engineering in spoken communication. *Computer
 Speech & Language*. https://doi.org/10.1016/j.csl.2025.101802 [1, 3]
@@ -995,6 +996,6 @@ PMLR. https://arxiv.org/abs/2304.06795 [3]
 approach. En *Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th
 International Joint Conference on Natural Language Processing*. https://arxiv.org/abs/1909.00161 [3]
 
-† Zhou et al. (2022). *Calibrate and refine! A novel and agile framework for ASR-error robust intent detection*
-[Preprint]. arXiv. https://arxiv.org/abs/2205.11008 [3]
+Zhou, P., Chong, D., Wang, H., & Zeng, Q. (2022). *Calibrate and refine! A novel and agile framework for ASR-error
+robust intent detection* [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2205.11008 [3]
 

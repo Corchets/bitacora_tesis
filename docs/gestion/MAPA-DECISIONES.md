@@ -130,7 +130,7 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 ### D04 — Aprobar preguntas e hipótesis
 
 - **Pregunta:** ¿qué afirmaciones se evaluarán y qué observación podría refutarlas?
-- **Evidencia:** [Plan de Trabajo §5](../propuesta/PLAN-DE-TRABAJO.md#5-preguntas-de-investigación) y [PREGUNTAS-DE-INVESTIGACION.md](../investigacion/PREGUNTAS-DE-INVESTIGACION.md).
+- **Evidencia:** [Plan de Trabajo §5](../propuesta/PLAN-DE-TRABAJO.md#5-preguntas-de-investigación) y [PREGUNTAS-DE-INVESTIGACION.md](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/PREGUNTAS-DE-INVESTIGACION.md).
 - **Salida:** PI1–PI2 aprobadas, evaluación E1 diagnóstica y E2 secundaria.
   - **2026-11-10 ([#54](https://github.com/Corchets/bitacora_tesis/issues/54)):** E1 queda fuera y se declara como límite en el [protocolo §7.2](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md#72-amenazas-a-la-validez).
 - **Estado:** resuelto (2026-09-09).
@@ -197,7 +197,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   referencias temporales, configuración e incertidumbre a informar. Ver
   [METRICAS.md](../evaluacion/METRICAS.md#5-pendientes-para-congelar-la-evaluación).
   Las preguntas caracterizan desempeño; no requieren inventar un umbral de éxito.
-- **Antecedentes:** [ventana y alerta](../investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)
+- **Antecedentes:** [ventana y alerta](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)
   y [diseño integrado](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/DISENO-INTEGRADO.md) proponen mecanismos.
   Sus números sintéticos no prueban rendimiento ni congelan el protocolo.
 - **Por fijar antes de medir (consolidación PR #58):** la restricción de falsos
@@ -208,7 +208,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 - **Evidencia nueva disponible (2026-10-17, material de desarrollo, no test):**
   - Módulo de cálculo según `METRICAS.md` probado en [`experiments/metricas/`](../../experiments/metricas/) y evaluado sobre los 53 casos de `slm-directo` ([`experiments/metricas/salidas/2026-10-17-desarrollo/metricas.md`](../../experiments/metricas/salidas/2026-10-17-desarrollo/metricas.md)); revela alta sensibilidad a falsas alarmas en negativos difíciles (58.3 % en reglas, 62.5 % en Qwen3.5 4B, 33.3 % en 0.8B y 8.3 % en 2B).
   - Simulación incremental con cola secuencial y política de aviso único implementada en [`experiments/replay/`](../../experiments/replay/) ([#28](https://github.com/Corchets/bitacora_tesis/issues/28)), con corrida de punta a punta sobre ASR de audio sintético TTS ([`experiments/replay/corridas/2026-10-17_e2e-zipformer-reglas-sc_wa_code_01/`](../../experiments/replay/corridas/2026-10-17_e2e-zipformer-reglas-sc_wa_code_01/)).
-  - Cuatro propuestas metodológicas derivadas de literatura para congelar el protocolo experimental en D08 documentadas en [`docs/investigacion/SINTESIS-ESTADO-DEL-ARTE.md §7`](../investigacion/SINTESIS-ESTADO-DEL-ARTE.md#7-qué-cambia-para-la-evaluación) ([#25](https://github.com/Corchets/bitacora_tesis/issues/25)).
+  - Cuatro propuestas metodológicas derivadas de literatura para congelar el protocolo experimental en D08 documentadas en [`docs/investigacion/SINTESIS-ESTADO-DEL-ARTE.md §7`](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/SINTESIS-ESTADO-DEL-ARTE.md#7-qué-cambia-para-la-evaluación) ([#25](https://github.com/Corchets/bitacora_tesis/issues/25)).
   - Propuesta de protocolo experimental redactada en [`docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md`](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md) ([#33](https://github.com/Corchets/bitacora_tesis/issues/33)), definiendo unidades de análisis (conversación, actualización), instantes de corte y métricas operativas candidatas; corrida replay E2E evaluada con SLM directo (0.8B y 2B GGUF) sobre audio TTS mono y estéreo ([`experiments/replay/corridas/2026-10-17_RESUMEN-E2E.md`](../../experiments/replay/corridas/2026-10-17_RESUMEN-E2E.md)) y métricas formales temporales en [`experiments/metricas/salidas/2026-10-17-e2e-tts/`](../../experiments/metricas/salidas/2026-10-17-e2e-tts/).
 
 - **Meta de trabajo propuesta (2026-10-23, Luciano Grosso):** avisar en al menos el 95 %
@@ -321,8 +321,8 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   La matriz es exploratoria y sin audio. Antecedente de la resolución del 2026-11-03.
   Desde el 2026-11-03 el panel ofrece solo Gemma 4 E2B con Tito viejo, o reglas (Luciano).
 - **Material para consultar cuando corresponda:**
-  [recorte inicial de modelos](../investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
-  [estrategia NLP](../investigacion/ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md) y
+  [recorte inicial de modelos](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
+  [estrategia NLP](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md) y
   [contraste con el laboratorio](../investigacion/CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md).
   Son antecedentes de candidatos y pruebas, no requisitos nuevos. La comparación
   debe declarar qué código y datos reutiliza y qué cambió.
@@ -337,7 +337,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 - **Plan exploratorio acordado con el usuario (2026-10-26):** Tito como filtro
   que activa al SLM ante sospecha, con contexto completo e indicio falible; ocho
   conversaciones de desarrollo, todos los SLM previamente ejecutados y umbral
-  inicial 0,5. [Plan y matriz exacta en ARQUITECTURA §7](../ingenieria/ARQUITECTURA.md#7-plan-de-experimento-tito-como-filtro-de-consulta-al-slm).
+  inicial 0,5. [Plan y matriz exacta en ARQUITECTURA §7](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md#7-plan-de-experimento-tito-como-filtro-de-consulta-al-slm).
   Especificación publicada en [#68](https://github.com/Corchets/bitacora_tesis/issues/68)
   con `ready-for-agent`, asignada a Ignacio; punto principal de prueba confirmado
   por el usuario. Descomposición aprobada y publicada en seis subissues de #68,
@@ -388,7 +388,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   mantiene RoBERTuito para este trabajo y permite comparar encoder congelado y
   fine-tuning condicionado a calidad insuficiente, además de frase aislada y
   contexto reciente. Después se mide el flujo completo y una política de
-  reconsulta. [Acuerdo y alcance en ARQUITECTURA §7.5](../ingenieria/ARQUITECTURA.md#75-continuación-acordada-validar-tito-antes-de-optimizar-consultas).
+  reconsulta. [Acuerdo y alcance en ARQUITECTURA §7.5](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md#75-continuación-acordada-validar-tito-antes-de-optimizar-consultas).
   La especificación tiene `ready-for-agent`, está asignada a Ignacio en H4 y
   conserva pendientes explícitos de referencia, particiones, criterio de
   insuficiencia y margen preventivo mínimo. No se ejecutaron nuevas corridas
@@ -501,7 +501,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 
 - Diseño exacto del warning y método de evaluación con usuarios.
 - Modelo de estado temporal, ventana y política final de alerta: los valores de
-  [VENTANA-DE-CONTEXTO-Y-ALERTA.md](../investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)
+  [VENTANA-DE-CONTEXTO-Y-ALERTA.md](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)
   son hipótesis de laboratorio, no D08 cerrada. Las configuraciones de memoria e hilos
   de [PREFACTIBILIDAD-TECNICA.md](../investigacion/PREFACTIBILIDAD-TECNICA.md) son
   presupuestos de medición, no evidencia de que una combinación de modelos funcione
@@ -510,7 +510,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   **Observación (2026-09-18, issue #23):** con el máximo de 3 turnos, "dos veces seguidas" se
   cumple con un solo pico y la histéresis no reduce las falsas alarmas. Compite con el riesgo con
   decaimiento y doble umbral de la ventana de contexto. Cuenta y opciones en
-  [VENTANA-DE-CONTEXTO-Y-ALERTA.md §11](../investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md#11-reconciliación-con-el-contador-del-recorte-de-modelos). Propuesta sin discutir.
+  [VENTANA-DE-CONTEXTO-Y-ALERTA.md §11](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md#11-reconciliación-con-el-contador-del-recorte-de-modelos). Propuesta sin discutir.
 - Dispositivo Android concreto para la demo y mediciones de rendimiento, batería y temperatura.
   Los presupuestos de laboratorio ya están definidos en
   [PREFACTIBILIDAD-TECNICA.md](../investigacion/PREFACTIBILIDAD-TECNICA.md), pero no prueban

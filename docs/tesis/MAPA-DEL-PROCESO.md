@@ -9,14 +9,14 @@ Estado al 2026-11-21. Lo que salió en la poda del 2026-11-21 está en el tag `a
 ## 1. El proceso en una página
 
 **Septiembre, antes de programar: qué investigamos.** La ventana de contexto y cuándo avisar
-([ventana y alerta](../investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)); la prefactibilidad técnica y legal: hardware,
+([ventana y alerta](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)); la prefactibilidad técnica y legal: hardware,
 captura de audio en Android y Ley 25.326 ([prefactibilidad](../investigacion/PREFACTIBILIDAD-TECNICA.md),
 [captura de audio](../ingenieria/ALTERNATIVAS-CAPTURA-AUDIO.md), [privacidad](../corpus/PRIVACIDAD-DEL-SISTEMA.md)); los
 umbrales y las métricas de la detección temprana en la literatura
 ([estado del arte](../investigacion/SINTESIS-ESTADO-DEL-ARTE.md)); las familias de manipulación
 ([etiquetas y sus fuentes](../corpus/MANUAL-ANOTACION.md#de-dónde-salen)); y el recorte de modelos locales
-([primera investigación de modelos](../investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
-[estrategia de compresión](../investigacion/ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md)). Con eso descartamos el altavoz
+([primera investigación de modelos](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
+[estrategia de compresión](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md)). Con eso descartamos el altavoz
 como fuente de audio ([D05](../gestion/MAPA-DECISIONES.md#d05--elegir-la-fuente-de-audio-demostrable)) y armamos el
 laboratorio.
 
@@ -66,7 +66,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   (2026-09-24 encoders, 2026-09-28 cascada RoBERTuito → Llama 3.2 1B).
 - **Dejó:** la cascada empeoró al encoder solo (goteo 12/16 → 7/16, las mismas 5/10 falsas alarmas) y el SLM tardó
   ~3,9 s por turno. El 2026-09-25 el laboratorio había dejado TF-IDF por un LLM/SLM local; en octubre nace `slm-directo` (E1, E2).
-- **Registro:** CAP-06 (antecedente), [ARQUITECTURA](../ingenieria/ARQUITECTURA.md).
+- **Registro:** CAP-06 (antecedente), [ARQUITECTURA](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md).
 
 ### E1. Línea base de reglas (2026-10-13 → 2026-10-21)
 

@@ -107,7 +107,7 @@ como preguntas centrales independientes.
 > [protocolo](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/evaluacion/PROTOCOLO-EXPERIMENTAL.md#72-amenazas-a-la-validez).
 
 Las definiciones operativas y métricas están en
-[PREGUNTAS-DE-INVESTIGACION.md](../investigacion/PREGUNTAS-DE-INVESTIGACION.md).
+[PREGUNTAS-DE-INVESTIGACION.md](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/PREGUNTAS-DE-INVESTIGACION.md).
 
 ## 6. Alcance
 
