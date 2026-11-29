@@ -46,10 +46,9 @@ La industria llegó a una conclusión parecida. Desde noviembre de 2024, Google 
 que analiza el contenido de la llamada en el dispositivo y avisa cuando detecta patrones de estafa (Farafonova y
 Kafka, 2024). En los modelos más recientes la impulsa un modelo de lenguaje que corre en el teléfono (Google, 2025). La
 función viene desactivada, no se usa en llamadas con contactos y no está disponible en la Argentina (Google, s. f.).
-Samsung ofrece una función comparable en sus equipos Galaxy recientes, y operadores coreanos ofrecen servicios de
-detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
-
-> **Falta fuente:** la afirmación sobre Samsung no tiene fuente primaria en el repositorio. Conseguirla o reformular.
+Samsung ofrece desde 2025 una función comparable en sus teléfonos Galaxy en Corea del Sur: analiza en el dispositivo
+las llamadas con números desconocidos y avisa en dos niveles (Samsung Electronics, 2025). Operadores coreanos ofrecen
+servicios de detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
 
 Estos productos muestran que analizar la conversación en el dispositivo es viable y que la industria lo considera el
 lugar adecuado para intervenir. Pero son cerrados: no publican cómo procesan la llamada a medida que avanza, con qué
@@ -163,16 +162,23 @@ situación típica del vishing y la misma que usan los productos comerciales com
 propia persona, en las que es normal que le pidan datos, quedan fuera. La aplicación decide si activa el detector; el
 modelo recibe solo la transcripción.
 
-> **Estado: propuesta sin discutir.** El alcance de entrantes de números no agendados
-> ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) se usó en la evaluación final,
-> pero no está aceptado formalmente.
+**Casos que este alcance no cubre.** Limitar el detector a las llamadas entrantes de números no agendados deja afuera
+cuatro situaciones. La Tabla 2.1 dice qué se hizo o qué se propone para cada una.
+
+| Caso | Por qué queda afuera | Qué se hizo o qué se propone |
+|---|---|---|
+| Quien llama pide cortar y llamar enseguida a otro número que dicta | La segunda llamada es saliente | **Hecho:** el prompt cuenta ese pedido entre los de riesgo, así que el aviso puede salir en la primera llamada, que sí se analiza. **Propuesto:** si en una llamada analizada hubo aviso o se dictó un número, analizar también la llamada saliente que la persona haga en los minutos siguientes. Es una regla de la aplicación, y exige recordar un dato entre llamadas |
+| La llamada se corta y la persona vuelve a llamar al mismo número | La segunda llamada es saliente | **Propuesto:** la misma regla. La llamada de vuelta a un número no agendado que acaba de llamar se analiza como continuación de la primera |
+| El primer contacto es un mensaje o un resultado de un buscador que lleva a la persona a llamar | La llamada es saliente desde el principio | **Propuesto:** ampliar el alcance a las llamadas salientes a números no agendados, con la dirección de la llamada como dato para el modelo. No se hizo porque vuelve a incluir las consultas que inicia la persona, y el corpus no tiene estafas salientes para medirlo |
+| Llama un contacto agendado cuya línea o cuenta fue robada, o un número agendado falsificado | El número está en la agenda | Sin mitigación en este trabajo. Hace falta verificar quién llama, que es otro problema (sección 2.5) |
+
+*Tabla 2.1. Casos que el alcance deja afuera y cómo se contemplan.*
+
+Ninguna de las propuestas se implementó ni se midió. Se retoman en el capítulo 11.
 
 **Procesamiento.** Todo ocurre en el dispositivo: la transcripción, la detección y el aviso. La conversación no sale
-del teléfono y el audio no se guarda. El sistema no consulta modelos remotos.
-
-> **Estado: propuesta sin discutir.** Un modelo remoto se usó como referencia de comparación sobre conversaciones
-> ficticias (capítulo 8). [D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución) dice que no
-> entra ni como referencia: el equipo tiene que actualizarla antes de cerrar este párrafo.
+del teléfono y el audio no se guarda. El sistema no consulta modelos remotos. Un modelo remoto se usó solo en un
+experimento, como referencia de comparación sobre conversaciones ficticias (sección 8.10).
 
 **Detección.** Sobre la transcripción de la llamada en curso, sin memoria de llamadas anteriores. El sistema emite un
 solo aviso por llamada, con un motivo breve.
@@ -440,17 +446,15 @@ Los sistemas relacionados atacan el problema en niveles distintos. La Tabla 3.3 
 
 | Sistema | Qué analiza | Dónde corre | ¿Ve la manipulación? | ¿Es reproducible? |
 |---|---|---|---|---|
-| Ventinel | Desvío de llamadas y texto en pantalla causados por software malicioso | Android | No | Sí |
-| HearMeOut | Permisos y comportamiento de aplicaciones maliciosas | Android | No | Sí |
+| Ventinel (D. Kim et al., 2025) | Desvío de llamadas y texto en pantalla causados por software malicioso | Android | No | Sí |
+| HearMeOut (J. Kim et al., 2022) | Permisos y comportamiento de aplicaciones maliciosas | Android | No | Sí |
 | Modelos acústicos | Tono y estrés en la voz | Servidor | En parte, y son sensibles al ruido | En parte |
 | VishGPT (Ampel et al., 2026) | Transcripción, con un modelo de lenguaje | Servidor | Sí | En parte |
 | Shen et al. (2025) | Conversación en curso, con un modelo de lenguaje | Servidor | Sí | En parte |
 | Google Scam Detection | Contenido de la llamada | Teléfono (Pixel) | Sí | No |
-| Servicios de Samsung y de operadores coreanos | Contenido de la llamada | Teléfono | Sí | No |
+| Servicios de Samsung (Samsung Electronics, 2025) y de operadores coreanos (GSMA, 2025) | Contenido de la llamada | Teléfono | Sí | No |
 
 *Tabla 3.3. Sistemas relacionados y nivel en que actúan.*
-
-> **Falta fuente:** Ventinel, HearMeOut y Samsung no tienen referencia completa en el repositorio.
 
 Los dos primeros protegen contra aplicaciones maliciosas instaladas en el teléfono, no contra una persona que engaña
 por una línea común. Los modelos acústicos analizan cómo se habla y no qué se pide. VishGPT reporta un F1 de 87,74 %
@@ -661,7 +665,7 @@ previo quedó adoptado en esta etapa y salió en la 6.
 datos sintéticos no anticipa lo que pasa con datos reales.
 
 **Qué se mantuvo.** Parakeet con corte por energía y filtro Silero es el reconocedor del sistema final. La captura por
-canal es la de la demostración.
+canal es la del prototipo.
 
 **Qué se descartó.** Zipformer, el corte solo con el detector de actividad de voz y el modelo de lenguaje como
 reconocedor. Que el modelo escuche el audio directamente no se midió, y queda como mejora futura (capítulo 11).
@@ -710,9 +714,6 @@ En la revisión de producto, ninguna de las tres variantes superó la regla escr
 configuración como estaba. Aun así se adoptó una de ellas, la que suma los consejos oficiales de bancos y organismos,
 después de ver los resultados de desarrollo, donde detectaba lo mismo. Es la única decisión del detector tomada por
 fuera de la regla, y se declara como amenaza a la validez (capítulo 9).
-
-> **Estado: propuesta sin discutir.** El alcance de entrantes de números no agendados y la práctica de escribir las
-> reglas antes de correr se usaron en la evaluación final, pero no están aceptados formalmente por el equipo.
 
 **Qué se mantuvo.** Gemma 4 E2B, el reconocedor de voz, el aviso único por llamada y el test sin mirar.
 
@@ -780,9 +781,10 @@ evaluación final (capítulo 9).
 > **Estado: propuesta sin discutir.** La regla de pedido crítico y la lectura de los fallos de la evaluación final no
 > se discutieron en equipo.
 
-> **Estado: propuesta sin discutir.** Después de la evaluación se corrió también una comparación exploratoria con un
-> modelo remoto, sobre conversaciones de desarrollo (sección 8.10). El alcance vigente lo excluye incluso como
-> referencia: el equipo tiene que resolverlo antes de cerrar este párrafo.
+**Comparación con un modelo remoto.** Después de la evaluación se comparó también el detector con un modelo de
+lenguaje remoto, mucho más grande, sobre conversaciones de desarrollo. Sirve como referencia de cuánto se resigna al
+correr en el teléfono, y no forma parte del sistema: la conversación no sale del dispositivo. El resultado está en la
+sección 8.10.
 
 **Qué se mantuvo.** La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en
 el teléfono, el modelo genera solo el número.
@@ -824,11 +826,8 @@ La Tabla 7.2 reúne los riesgos que más pesaron, lo que se hizo con cada uno y 
 | Evaluar sin una referencia humana revisada | Marcas de pedido y cumplimiento por conversación; una revisión humana a ciegas, que quedó incompleta | Ocurrió. La evaluación final corrió con marcas sin revisión humana completa ni medida de acuerdo |
 | Que una mejora aparente sea ruido | Repetir cada candidata; tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
 | Perder grabaciones con voz real | Audio fuera del repositorio, con resguardo | Ocurrió: se perdió el audio original de las nueve llamadas. Se agregó al procedimiento una copia al terminar cada corrida |
-| Que la demostración falle en vivo | Una llamada de ejemplo reproducida en tiempo real como alternativa, y un video | Mitigado |
 
 *Tabla 7.2. Riesgos principales y su desenlace.*
-
-> **Corregir:** confirmar si la demostración se ensayó en la sala y con la computadora que se va a usar en la defensa.
 
 ---
 
@@ -909,6 +908,13 @@ Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Ch
 adaptation of large language models. En *International Conference on Learning Representations*.
 https://arxiv.org/abs/2106.09685 [3]
 
+Kim, D., O, S., Ban, Y., Park, J., Joo, K., & Cho, H. (2025). Ventinel: Automated detection of Android vishing apps
+using optical character recognition. *Future Internet, 17*(1), Artículo 24. https://doi.org/10.3390/fi17010024 [3]
+
+Kim, J., Kim, J., Wi, S., Kim, Y., & Son, S. (2022). HearMeOut: Detecting voice phishing activities in Android. En
+*Proceedings of the 20th Annual International Conference on Mobile Systems, Applications and Services* (pp. 422–435).
+ACM. https://doi.org/10.1145/3498361.3538939 [3]
+
 Ley 11.179. (1921). *Código Penal de la Nación Argentina* (arts. 153, 153 bis y 197). Boletín Oficial de la República
 Argentina. [3]
 
@@ -947,6 +953,10 @@ European Language Resources Association. https://aclanthology.org/2022.lrec-1.78
 Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023). Robust speech recognition via
 large-scale weak supervision. En *Proceedings of the 40th International Conference on Machine Learning*. PMLR.
 https://arxiv.org/abs/2212.04356 [3]
+
+Samsung Electronics. (2025, 21 de agosto). *삼성전자 갤럭시 스마트폰, AI로 '보이스피싱', '스팸' 한 번에 차단* [Los teléfonos
+Samsung Galaxy bloquean con IA el vishing y el spam]. Samsung Newsroom Korea. Recuperado el 28 de noviembre de 2026, de
+https://news.samsung.com/kr/삼성전자-갤럭시-스마트폰-ai로-보이스피싱-스팸-한 [1, 3]
 
 Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). Quantifying language models' sensitivity to spurious features in
 prompt design or: How I learned to start worrying about prompt formatting. En *International Conference on Learning
