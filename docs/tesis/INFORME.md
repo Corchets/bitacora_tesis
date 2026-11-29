@@ -58,10 +58,15 @@ qué costo tiene ejecutar los componentes en un teléfono.
 
 ## 1.4. Aporte experimental
 
-Se evaluó un enfoque que estima el riesgo al incorporar cada intervención de quien llama. Se compararon modelos de
-lenguaje, reglas de palabras clave y formas de consultar al detector. Para evaluar si un aviso podía ser oportuno, se
-reunieron conversaciones sintéticas en español con escenarios argentinos. El corpus incluye estafas y llamadas
-legítimas difíciles, anotadas con el primer pedido riesgoso y el primer cumplimiento cuando estos se observan.
+Se evaluaron tres decisiones del recorrido desde el audio hasta el aviso. En la entrada se compararon reconocedores de
+voz y formas de dividir el audio en segmentos. En la detección se probaron reglas de palabras clave, clasificadores de
+texto y modelos de lenguaje, solos o en combinación. Para emitir el aviso se compararon instrucciones, filtros previos
+que deciden cuándo consultar al modelo y distintas formas de obtener e interpretar el puntaje de riesgo. También se
+midió cómo cambia la demora al reutilizar cálculos entre consultas y reducir la longitud de la respuesta.
+
+Para evaluar si un aviso podía ser oportuno, se reunieron conversaciones sintéticas en español con escenarios
+argentinos. El corpus incluye estafas y llamadas legítimas difíciles. Se anotaron el primer pedido riesgoso y el
+primer cumplimiento cuando se observan, de modo que se pueda medir el momento de la advertencia respecto de cada uno.
 
 La evaluación destinó un conjunto al desarrollo y reservó otro para medir la configuración seleccionada. Se utilizaron
 también transcripciones públicas de llamadas reales traducidas al español para examinar el comportamiento del
@@ -89,7 +94,8 @@ sobre la conducta, tanto en personas mayores como en otros grupos, queda como pr
 Evaluar en qué medida un detector incremental con inferencia local puede identificar indicios de vishing en
 conversaciones en español y emitir un aviso oportuno. La evaluación considera la proporción de estafas detectadas, la
 frecuencia de falsas alarmas y la anticipación del aviso. Las pruebas en teléfonos caracterizan la latencia y el uso de
-memoria de los componentes evaluados.
+memoria de los componentes evaluados. El estudio aporta evidencia para una eventual integración del detector como
+función nativa de telefonía, a cargo de un fabricante o del proveedor del sistema operativo.
 
 ## 2.2. Objetivos específicos
 
@@ -135,8 +141,11 @@ transcripción de la conversación en curso.
 
 Este recorte deja fuera la llamada saliente que se inicia por indicación de un desconocido, ya sea tras un mensaje o
 porque el interlocutor pidió que se lo llame a otro número. También queda fuera la llamada que la persona devuelve
-después de un corte y la que aparenta provenir de un contacto agendado. Si el pedido de llamar a otro número ocurre
-durante una llamada dentro del alcance, todavía puede aportar evidencia en esa primera conversación.
+después de un corte y la que aparenta provenir de un contacto agendado. Si durante una llamada analizada le piden a
+la persona que corte y llame enseguida a otro número que le dictaron, la configuración evaluada ya considera esa
+indicación una señal de riesgo. Una integración futura podría usarla para dar un aviso específico, por ejemplo:
+«Te pidieron que llames a otro número. Antes de hacerlo, buscá el número oficial de la entidad». El capítulo 11
+plantea cómo extender la protección a la llamada posterior.
 
 **Procesamiento.** El detector estudiado está pensado para ejecutar en el teléfono la transcripción, la estimación del
 riesgo y la presentación del aviso. En ese recorrido, toda la inferencia es local. El audio y la transcripción permanecen
@@ -156,6 +165,15 @@ originó el aviso. La calidad de esos motivos queda fuera de la evaluación sist
 el audio de cada interlocutor. Las mediciones en teléfonos caracterizan la ejecución de los componentes. La evaluación
 principal de detección usa transcripciones y mide la anticipación en líneas de diálogo. Las pruebas de reconocimiento
 usan grabaciones con voz. Cada resultado se interpreta según el tipo de entrada y el equipo con que se obtuvo.
+
+**Integración nativa prevista.** El destino previsto es una función incorporada en la telefonía del equipo, como la
+aplicación Teléfono de Android o de iOS, o la que distribuye un fabricante en sus dispositivos. Con acceso al flujo
+de audio enviado y recibido, la integración podría identificar directamente qué voz corresponde a quien usa el
+teléfono y cuál viene del otro extremo. Así se obtendría la misma separación de interlocutores que en la
+demostración con voz sobre protocolo de internet (VoIP), esta vez desde los canales de la llamada. La dirección de
+la llamada y la agenda seguirían sirviendo para decidir cuándo se activa el detector. Los permisos de audio
+dependen de la plataforma (Android Developers, s. f.-b; Apple Developer Technical Support, 2026). El trabajo
+experimental aporta evidencia sobre la detección y su costo para una integración de este tipo.
 
 ## 2.5. Exclusiones y límites
 
@@ -256,8 +274,10 @@ Para este trabajo importan tres aspectos.
 la persona habla. Según el sistema, las hipótesis parciales pueden revisarse cuando llega más audio. La
 transcripción por segmentos comienza cuando se cierra un fragmento, por ejemplo, al detectar una pausa. En ese caso,
 se dispone del fragmento completo al iniciar el reconocimiento, a costa de esperar hasta su cierre. El transductor
-con predicción de duración descrito por Xu et al. (2023) estima qué unidad de texto emitir y cuántos pasos avanzar
-en el audio. Whisper, en su formulación original, procesa ventanas de audio de duración fija (Radford et al., 2023).
+de token y duración (TDT, por *token-and-duration transducer*) descrito por Xu et al. (2023) estima qué unidad de
+texto emitir y cuántos pasos avanzar en el audio. En la configuración evaluada se usó Parakeet TDT 0.6B v3 (NVIDIA, s. f.). El sistema cerró los segmentos
+mediante un umbral de energía y usó Silero como filtro de voz antes de transcribirlos con Parakeet. Las comparaciones
+de reconocimiento se presentan en el capítulo 8.
 
 **Detección de actividad de voz.** Para delimitar los fragmentos hay que decidir qué es voz y qué es silencio o
 ruido. La forma más simple es un umbral de energía: si la energía de la señal queda por debajo de un valor durante un
@@ -354,24 +374,8 @@ modifican la salida de algunas capas. Esto reduce la cantidad de parámetros que
 entrenamiento. QLoRA reduce además el consumo de memoria al mantener cuantizados los pesos del modelo base durante
 ese proceso (Hu et al., 2022; Dettmers et al., 2023).
 
-Sim y Kim (2025) ajustaron con LoRA una variante en coreano de Llama 3 de 8 mil millones de parámetros. El modelo
-puntuó bloques de transcripción con criterios explícitos de vishing y combinó esos puntajes para clasificar cada
-llamada. Los autores incluyeron llamadas legítimas difíciles para comprobar si el clasificador distinguía el engaño
-de conversaciones que se le parecen. La decisión se evaluó sobre la llamada completa.
-
-Ren et al. (2026), en el preprint *Open-Jev Judgments on CallScreenBench*, estudiaron una alternativa incremental.
-Ajustaron Qwen3-4B con LoRA para estimar el riesgo después de cada turno del llamante. El modelo calcula un puntaje
-para cada una de las dos clases en un solo paso. Los autores usaron un conjunto de validación para calibrar esos
-puntajes y aproximarlos a probabilidades. Así evitaron tener que generar y leer una respuesta de texto en cada
-consulta. En una unidad de procesamiento gráfico (GPU) de escritorio, la mediana de latencia por decisión
-equivalió a cerca de una quinta parte de la registrada con una variante del mismo modelo que generaba texto. Las
-llamadas eran sintéticas y los autores informaron que vieron resultados del conjunto de prueba antes de cerrar la
-configuración.
-
-Para este proyecto, el antecedente plantea una forma de estudiar si un modelo ajustado puede producir un puntaje útil
-al final de cada turno. Queda por medir su calibración en español, su anticipación respecto del pedido y su costo en
-un teléfono. El detector evaluado en este trabajo usó Gemma 4 E2B sin ajuste fino. La posible extensión se retoma
-en el capítulo 11.
+El detector estudiado usó Gemma 4 E2B sin ajuste fino. El capítulo 11 analiza cómo se podría evaluar esta técnica en
+una continuación del trabajo.
 
 ## 3.6. Clasificación temprana
 
@@ -891,6 +895,39 @@ La Tabla 7.2 reúne los riesgos que más pesaron, lo que se hizo con cada uno y 
 
 ---
 
+# Capítulo 11. Mejoras futuras y hoja de ruta
+
+## 11.2. Mejoras del detector
+
+### Ajuste fino para estimar el riesgo por turno
+
+Una mejora posible consiste en ajustar Gemma 4 E2B para que, al recibir la transcripción hasta el último turno, asigne
+un puntaje a cada clase en un solo paso. Así podría estimarse el riesgo a partir de las opciones de respuesta del
+modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5.
+
+Sim y Kim (2025) ajustaron con LoRA una variante de Llama 3 para clasificar transcripciones en coreano. Usaron
+criterios explícitos de vishing y combinaron puntajes de distintos bloques para decidir sobre la llamada completa.
+El antecedente aporta una forma de adaptar un modelo a la tarea y de probarlo con llamadas legítimas difíciles.
+
+Ren et al. (2026), en el preprint *Open-Jev Judgments on CallScreenBench*, ajustaron Qwen3-4B con LoRA para estimar
+el riesgo después de cada turno de quien llama. Calibraron el puntaje usando un conjunto de validación. En una GPU
+de escritorio, la mediana de latencia por decisión fue aproximadamente una quinta parte de la registrada con una
+variante del mismo modelo que generaba texto. Las llamadas eran sintéticas y la configuración se eligió con
+exposición a resultados de prueba. Para aplicar la idea al detector de este trabajo se necesitarían datos en español
+separados para entrenamiento, calibración y prueba. La comparación mediría falsas alarmas, anticipación del aviso,
+calibración y latencia en un teléfono.
+
+## 11.4. Ampliación de la cobertura
+
+Si una llamada analizada contiene un pedido de llamar a otro número, una integración nativa podría conservar
+temporalmente el número indicado para reconocer una llamada saliente posterior y evaluar su contexto. El registro
+tendría que limitarse a lo necesario y tener un plazo de descarte. La prueba debería incluir tanto intentos de
+redirigir a la persona como indicaciones legítimas para llamar a un canal oficial, a fin de medir cuánto amplía la
+cobertura y cuántas falsas alarmas añade. Los engaños que empiezan por mensaje y los que aparentan provenir de un
+contacto agendado requieren criterios propios de activación y conjuntos de evaluación específicos.
+
+---
+
 # Referencias
 
 > **Nota de edición.** Estilo APA 7.ª edición, en orden alfabético. Se suman entradas a medida que se redactan los
@@ -1028,17 +1065,16 @@ Mori, U., Mendiburu, A., Dasgupta, S., & Lozano, J. A. (2018). Early classificat
 optimizing the accuracy and earliness. *IEEE Transactions on Neural Networks and Learning Systems, 29*(10), 4569–4578.
 https://doi.org/10.1109/TNNLS.2017.2764939 [3]
 
+NVIDIA. (s. f.). *Parakeet TDT 0.6B v3* [Ficha de modelo]. Hugging Face. Recuperado el 29 de noviembre de 2026, de
+https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3]
+
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
 European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3]
 
-Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023). Robust speech recognition via
-large-scale weak supervision. En *Proceedings of the 40th International Conference on Machine Learning*. PMLR.
-https://arxiv.org/abs/2212.04356 [3]
-
 Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., & Tiangratanakul, N. (2026).
 *Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a small language model* (versión 2)
-[Preprint]. arXiv. https://arxiv.org/abs/2609.23959v2 [3]
+[Preprint]. arXiv. https://arxiv.org/abs/2609.23959v2 [11]
 
 Samsung Electronics. (2025, 21 de agosto). *삼성전자 갤럭시 스마트폰, AI로 '보이스피싱', '스팸' 한 번에 차단* [Los teléfonos
 Samsung Galaxy bloquean con IA el vishing y el spam]. Samsung Newsroom Korea.
@@ -1057,7 +1093,7 @@ System Demonstrations*. https://aclanthology.org/2026.emnlp-demos.60/ [3]
 † Shen et al. (2025). *«It warned me just at the right moment»* [Preprint]. arXiv. https://arxiv.org/abs/2502.03964 [1, 3]
 
 Sim, J. Y., & Kim, S. H. (2025). *Detecting voice phishing with precision: Fine-tuning small language models*
-[Preprint]. arXiv. https://doi.org/10.48550/arXiv.2506.06180 [1, 3]
+[Preprint]. arXiv. https://doi.org/10.48550/arXiv.2506.06180 [1, 11]
 
 † SK Telecom. (s. f.). [Servicio de detección de vishing en el teléfono]. SK Telecom Newsroom.
 https://news.sktelecom.com/221425 [1]
