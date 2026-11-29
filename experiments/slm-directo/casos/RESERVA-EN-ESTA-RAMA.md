@@ -22,7 +22,7 @@
 
 - Se mira una sola vez, en la evaluación final, con la configuración congelada y las reglas escritas antes
   ([ADR 0005](../../../docs/ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)). Sigue valiendo
-  [R05](../../../docs/gestion/REGISTRO-RIESGOS.md): es pública desde el 2026-10-23.
+  [R05](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md): es pública desde el 2026-10-23.
 - Los merges van de `laboratorio-main` hacia esta rama, con merge commit: `git merge origin/laboratorio-main`. Después,
   `python correr.py --particion test_reservado …`.
 - En `laboratorio-main` la reserva no está: ahí `casos/RESERVA-FUERA-DEL-REPO.md` hace que `casos.py` falle si

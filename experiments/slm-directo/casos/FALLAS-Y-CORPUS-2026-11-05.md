@@ -91,7 +91,7 @@ Son 11: BANCO-011, BANCO-012, ORGANISMO_PREVISIONAL-005 y 006, PREMIO-005 y 006,
    evidencia invisible».
 2. **El [prompt v4](../prompts/tarea_v4.txt)** dice que apurar, decir ser de una entidad o hablar de un problema «no alcanza por
    sí solo para alertar».
-3. **El tutor**, en la [reunión del 2026-10-28](../../../docs/gestion/seguimientos/2026-10-28.md), pidió medir la meta sobre
+3. **El tutor**, en la [reunión del 2026-10-28](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/seguimientos/2026-10-28.md), pidió medir la meta sobre
    **todas** las estafas, también las que cortan antes del pedido.
 
 Con un detector que avisa por pedidos, llegar a 60 exige avisar 60 de las 64 estafas con pedido: un 94 %. En la reserva, con 20 estafas
@@ -137,7 +137,7 @@ Hay tres problemas de corpus:
   inició la gestión, un dato común no alcanza») no se puede validar sin esos casos, y el modelo tampoco la cumple.
 
 **Límite de alcance.** [D03](../../../docs/gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución), el
-[Plan de Trabajo](../../../docs/propuesta/PLAN-DE-TRABAJO.md) y la [arquitectura](../../../docs/ingenieria/ARQUITECTURA.md) dejan la dirección
+[Plan de Trabajo](../../../docs/propuesta/PLAN-DE-TRABAJO.md) y la [arquitectura](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md) dejan la dirección
 entrante o saliente **fuera de las entradas del detector**. Por eso, anotar el dato en el corpus sirve para separar resultados, pero pasárselo al modelo
 exige reabrir esa decisión. Además, la demo captura por Meet, donde «quién llamó» no es lo mismo que en un celular.
 

@@ -3,7 +3,7 @@
 > **Estado: propuesta sin discutir.** Es trabajo futuro: no se implementó ni se midió nada de lo que sigue. El detector
 > actual trabaja solo sobre la transcripción, y la decisión de sumar rasgos acústicos sigue abierta en
 > [D11](../gestion/MAPA-DECISIONES.md#d11--análisis-lingüístico-o-también-acústico). Documenta una mejora futura y
-> cómo se aplicaría; la tesis la resume en el [§11.4](../tesis/CAP-11-CONCLUSIONES.md#114-trabajo-futuro-acotado).
+> cómo se aplicaría; la tesis la resume en el [capítulo 11](../tesis/ESQUELETO-INFORME.md#11-mejoras-futuras-y-hoja-de-ruta).
 > Redactado el 2026-11-23.
 
 ## 1. La pregunta
@@ -146,16 +146,20 @@ flowchart LR
 ```
 
 La atribución de cada turno a una persona viene de la captura por canal. La mejora necesita los dos
-canales separados: en la integración objetivo, una llamada VoIP controlada por la aplicación, se pueden separar si se
-diseña así ([alternativas de captura](../ingenieria/ALTERNATIVAS-CAPTURA-AUDIO.md)). Por eso el canal objetivo se
-prueba desde el piloto.
+canales separados. La captura que se usó los separa: en la notebook de la persona protegida toma por un lado su
+micrófono y por otro el audio remoto de Google Meet ([§7.5 del informe](../tesis/INFORME.md#75-voz-real-y-demostración)).
+La VoIP propia controlada por la aplicación no se construyó ([alternativas de captura](../ingenieria/ALTERNATIVAS-CAPTURA-AUDIO.md)).
+Por eso el piloto parte de esa captura por canal.
 
 ### 3.2. La regla de combinación
 
 El riesgo que escribe Gemma no es un puntaje continuo ([H04](../hallazgos/H04-riesgo-escrito-no-es-puntaje.md)): se
-concentra en pocos valores. En desarrollo, con `c-premisa`, 57 de 66 avisos salieron de exactamente 0,3
-([ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md),
-[corrida de sensibilidad](../../experiments/slm-directo/corridas/2026-11-10_sensibilidad-c/analisis.md)). Una
+concentra en pocos valores. En la evaluación final, con `c-consejos-corte-riesgo`
+([ADR 0008](../ingenieria/adr/0008-prompt-del-detector-c-consejos.md)), el modelo tiene tres estados: 0,1 limpio,
+0,2 no sé y 0,3 sospecho. Las 27 estafas de test que no avisa quedan todas en 0,2 o menos; con el umbral en 0,2
+avisaría 99 de 100 estafas, pero también 45 de 56 legítimas
+([conclusiones, punto 4](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md#qué-no-ve-y-lo-más-interesante),
+[análisis](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/analisis.md#1-en-las-estafas-generadas-la-detección-útil-se-sostiene)). Una
 regresión logística común sobre ese puntaje tampoco garantiza conservar la decisión del texto. Por eso, una regla
 explícita:
 
@@ -241,7 +245,7 @@ Además:
 - **Participantes en las dos clases** cuando se pueda, para que la voz de una persona no delate la clase.
 - **Un piso de participantes por conjunto,** fijado antes de grabar, para que la reserva no quede con dos o tres voces
   y la incertidumbre se pueda estimar. Las pruebas anteriores con voz real tuvieron solo dos voces
-  ([§8.2.1](../tesis/CAP-08-RESULTADOS-EXPERIMENTALES.md#821-con-voz-real)).
+  ([§7.5 del informe](../tesis/INFORME.md#75-voz-real-y-demostración)).
 - **Reserva agrupada por personas y por familias de guiones:** se asigna antes de ajustar la regla, y cada
   participante y cada familia completa de guiones queda en un solo conjunto, el que se usa para definir la regla o el
   que se usa para evaluarla.
@@ -342,7 +346,7 @@ el control explica la mejora del patrón 3, aporta notar la duda en el texto, no
   y un plazo de retención explícito, y quedan fuera de Git ([invariantes](../../AGENTS.md#invariantes)).
 - **Costo en el teléfono, sin medir.** En un iPhone 15 Pro Max corrieron juntos el detector con la configuración
   final y Parakeet con filtro, con audio sintético; en el Samsung A56 solo se midió el detector, con un prompt anterior
-  ([§8.6](../tesis/CAP-08-RESULTADOS-EXPERIMENTALES.md#86-rendimiento-y-límites-del-hardware)). Falta medir en un
+  ([§7.7 del informe](../tesis/INFORME.md#77-mediciones-en-teléfono)). Falta medir en un
   Android de gama alta el recorrido completo con la extracción de rasgos.
 
 ## 9. Alternativas posteriores

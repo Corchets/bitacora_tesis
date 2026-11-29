@@ -384,7 +384,7 @@ del guion por bloque (columna `bloque`): Luciano no informó desvíos.
 
 | Grabaciones | Toma | Panel | Qué |
 |---|---|---|---|
-| G01–G05 | 1 | 0,9 / 0,003 | bloques 1 a 5, tele apagada. G06 (bloque 6) se borró del Historial antes de medir ([R24](../../docs/gestion/REGISTRO-RIESGOS.md)) |
+| G01–G05 | 1 | 0,9 / 0,003 | bloques 1 a 5, tele apagada. G06 (bloque 6) se borró del Historial antes de medir ([R24](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md)) |
 | G07 | 1 | 0,9 / 0,003 | bloque 1 con voz baja (salió casi al mismo volumen) |
 | G08 | 1 | 0,9 / 0,003 | bloque 2 con una serie de fondo |
 | G09 | 1 | 0,9 / 0,003 | bloque 3 con una pausa de ~1 s dentro de cada frase |

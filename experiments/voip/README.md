@@ -132,7 +132,7 @@ evaluación, y el manifiesto guarda `num_ctx`. En la M1 de 8 GB la ventana grand
 
 - **El Ollama de la misma notebook:** sin `--ollama-url` (usa `http://127.0.0.1:11434`). Antes, `ollama serve` y,
   una vez, `ollama pull gemma4:e2b-it-q4_K_M`. En la M1 de 8 GB entra justo (R23 del
-  [registro de riesgos](../../docs/gestion/REGISTRO-RIESGOS.md)).
+  [registro de riesgos](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md)).
 - **El Ollama de otra máquina de la red**, como la PC con GPU: `--ollama-url http://<ip-de-esa-máquina>:11434`. Ahí
   Ollama tiene que escuchar en la red (`OLLAMA_HOST=0.0.0.0:11434 ollama serve`) y tener el modelo bajado con el
   mismo tag.

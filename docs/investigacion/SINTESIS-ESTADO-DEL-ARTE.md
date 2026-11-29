@@ -1,6 +1,8 @@
 # Síntesis del estado del arte
 
-> Síntesis de antecedentes tecnológicos y literatura primaria analizada para fundamentar las decisiones y el vacío de investigación del Proyecto Final.
+> Registro de las fuentes primarias leídas; es la base del marco teórico del informe. Se recortó el
+> 2026-11-28 para dejar solo lo vigente: la versión completa está en el tag
+> [`archivo/pre-informe`](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/investigacion/SINTESIS-ESTADO-DEL-ARTE.md).
 
 ## 1. Antecedentes por sistema
 
@@ -35,9 +37,8 @@ transcripción textual.
 - **Viabilidad en móvil: media-baja.** El análisis acústico fino requiere señal limpia. Si la
   captura es acústica por altavoz, la reverberación, el ruido ambiental y la cancelación de eco del
   hardware distorsionan justamente los rasgos de tono y estrés.
-- **Consecuencia para la tesis:** el 2026-10-04 se confirmó el detector sobre transcripción y
-  contexto de la llamada actual; los rasgos acústicos quedan como trabajo futuro según
-  [D11](../gestion/MAPA-DECISIONES.md#d11--análisis-lingüístico-o-también-acústico).
+- **En este trabajo:** el detector usa solo la transcripción; los rasgos acústicos quedan como
+  trabajo futuro.
 
 ### Defensas antifraude telefónico de Google (Pixel / Android)
 
@@ -101,7 +102,7 @@ Consulta dirigida en fuentes oficiales, 2026-09-17:
 | Norma | Hallazgo aplicable | Consecuencia para el proyecto |
 |---|---|---|
 | [Ley 25.326](https://www.argentina.gob.ar/normativa/nacional/64790/actualizacion), arts. 2, 4–6 y 9–11 | La voz/transcripción identificable puede ser dato personal; el tratamiento exige finalidad, proporcionalidad, información, consentimiento, seguridad y confidencialidad. Los datos dejan de conservarse cuando ya no son necesarios. | Inferencia local, minimización y descarte en RAM; consentimiento de ambos interlocutores para corpus/VoIP; audio y transcripciones no se ceden. |
-| [Decreto 1558/2001](https://www.argentina.gob.ar/normativa/nacional/70368/actualizacion), art. 5 | El consentimiento informado debe estar precedido por una explicación adecuada de la información exigida por el art. 6 de la ley. | El piloto usa un formulario simple previo a cada grabación y permite retiro. |
+| [Decreto 1558/2001](https://www.argentina.gob.ar/normativa/nacional/70368/actualizacion), art. 5 | El consentimiento informado debe estar precedido por una explicación adecuada de la información exigida por el art. 6 de la ley. | Si se graba a personas, el formulario informado va antes de cada grabación y admite retiro. |
 | [Código Penal, Ley 11.179](https://www.argentina.gob.ar/normativa/nacional/16546/actualizacion), arts. 153, 153 bis y 197 | El art. 153 contempla acceso/captación indebida de comunicaciones privadas; el 153 bis, acceso no autorizado a sistemas o datos restringidos; el 197, interrupción o entorpecimiento de comunicaciones. | El alcance se limita a replay y VoIP propia, conocida y consentida, sin eludir permisos ni acceder a sistemas ajenos. No se extrapola esta conclusión a captura PSTN o escucha encubierta. |
 | [Leyes 19.798](https://www.argentina.gob.ar/normativa/nacional/31922/actualizacion), arts. 18–21, y [27.078](https://www.argentina.gob.ar/normativa/nacional/239771/actualizacion), art. 5 | La correspondencia de telecomunicaciones es inviolable; la interceptación se reserva al requerimiento judicial y rige el deber de secreto. | La tesis no toma el consentimiento del usuario ni el procesamiento local como habilitación general para analizar llamadas PSTN. El producto real requiere evaluación jurídica de su arquitectura concreta. |
 | [Android Developers](https://developer.android.com/media/platform/sharing-audio-input) | Durante una llamada, una app ordinaria no recibe el flujo PSTN; la captura de la llamada exige una app privilegiada/preinstalada con `CAPTURE_AUDIO_OUTPUT`. | Replay y VoIP propia son evidencia válida del motor; la captura PSTN universal queda fuera de alcance y requeriría integración OEM o de sistema. |
@@ -123,76 +124,33 @@ La [alerta de Banco Galicia](https://www.galicia.ar/personas/educacion-financier
 respalda la semilla de pantalla compartida como reporte de una entidad financiera; no mide prevalencia
 en Argentina ni describe las prácticas de todos los bancos.
 
-Las afirmaciones exactas, fechas de consulta y límites por escenario viven en el
-[catálogo](../corpus/CATALOGO-ESCENARIOS.csv): nueve semillas fraudulentas candidatas y ocho
-negativos legítimos diseñados por el equipo. Estos negativos no son llamadas reales documentadas por
-las fuentes. El catálogo por sí solo no determina cuántas conversaciones se grabarán: la selección inicial
-acordada en [D06](../gestion/MAPA-DECISIONES.md#d06--definir-corpus-y-piloto) comprende 14
-conversaciones y hasta seis repeticiones dirigidas. Su producción y resguardo siguen el
-[método del corpus §6](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md#6-piloto); eso no fija el tamaño final
-ni valida la anotación o la evaluación.
-
-El 2026-10-04 se recuperó selectivamente el [PR #38](https://github.com/Corchets/bitacora_tesis/pull/38)
-(cabeza `c0e25fc9d32ac487f7b0390bd2ab12573ba89126`) para el alcance actual de
-[#26](https://github.com/Corchets/bitacora_tesis/issues/26). Las fuentes UFECI refuerzan dos
-escenarios en el catálogo; los fundamentos y límites de las correspondencias con etiquetas
-viven en el [manual](../corpus/MANUAL-ANOTACION.md#de-dónde-salen).
-No se importa la tipología como otra taxonomía ni se agregan cuotas de modalidades o etiquetas.
-Las citas no cotejadas de Ferreira y Jones y las referencias dudosas del borrador no se adoptan;
-la revisión de otra persona del equipo y la validación con el piloto siguen pendientes.
-
 ### 2.3. Datasets y límites de reutilización (recuperación de #43)
 
-Se recupera el relevamiento del [PR #43](https://github.com/Corchets/bitacora_tesis/pull/43)
-(cabeza `0a468b1892000d2d30cf7f2e5d5ed77481c9724d`), con verificación dirigida de fuentes
-primarias el **2026-10-04**. Su propósito original era reemplazar semillas del encoder en
-[#41](https://github.com/Corchets/bitacora_tesis/issues/41); la matriz se conserva como antecedente
-para corpus y comparadores. No impone entrenamiento, encoder ni una arquitectura de “goteo”.
-El [registro de búsquedas](PROTOCOLO-REVISION.md#registro-de-búsquedas) permite repetir la consulta.
-Se leyeron documentación y metadatos; no se descargaron audios ni conversaciones.
+Verificación dirigida de fuentes primarias el **2026-10-04**. Se leyeron documentación y
+metadatos; no se descargaron audios ni conversaciones. El
+[registro de búsquedas](PROTOCOLO-REVISION.md#registro-de-búsquedas) permite repetir la consulta.
 
 | Fuente primaria | Evidencia consultada | Licencia y acceso | Utilidad y límite |
 |---|---|---|---|
 | [ES-Port, Vicomtech](https://github.com/Vicomtech/esport-corpus) (2018) | El README describe 1170 transcripciones anonimizadas de soporte técnico de una operadora española, estructuradas por turnos en JSON. | Declara CC BY-SA 3.0 España para los recursos. | Antecedente de diálogos legítimos y formato; no documenta una clase de fraude ni representa por sí solo el dominio argentino. |
-| [rajkirant/scam-detection, versión `439db80`](https://github.com/rajkirant/scam-detection/tree/439db80) | README e inventario confirman `everything_7013.csv`: mezcla multilingüe de fuentes, 7013 filas según el autor. | El repositorio declara MIT; eso no verifica permisos de todos los datos agregados. [CALLHOME Spanish, LDC96T17](https://catalog.ldc.upenn.edu/LDC96T17), tiene acuerdo de uso propio. | Referencia de estructura y controles de sesgo. El conteo de 89 filas españolas legítimas atribuidas a CallHome proviene del PR y no se repitió en esta recuperación; queda pendiente si se considera reutilizarlo. |
-| [Robocall audio FTC, Prasad y Reaves](https://github.com/wspr-ncsu/robocall-audio-dataset) (2023) | README: 1432 registros, transcripción automática Whisper; 96,2 % inglés y 3,8 % mandarín. | Declara datos de dominio público y documentación CC BY-ND, por separado. | Antecedente de audio/transcripción de robocalls; no aporta español según esa descripción ni reemplaza conversaciones completas del piloto. |
+| [rajkirant/scam-detection, versión `439db80`](https://github.com/rajkirant/scam-detection/tree/439db80) | README e inventario confirman `everything_7013.csv`: mezcla multilingüe de fuentes, 7013 filas según el autor. | El repositorio declara MIT; eso no verifica permisos de todos los datos agregados. [CALLHOME Spanish, LDC96T17](https://catalog.ldc.upenn.edu/LDC96T17), tiene acuerdo de uso propio. | Referencia de estructura y controles de sesgo. El conteo de 89 filas españolas legítimas atribuidas a CallHome lo informa un relevamiento previo y no se verificó. |
+| [Robocall audio FTC, Prasad y Reaves](https://github.com/wspr-ncsu/robocall-audio-dataset) (2023) | README: 1432 registros, transcripción automática Whisper; 96,2 % inglés y 3,8 % mandarín. | Declara datos de dominio público y documentación CC BY-ND, por separado. | Antecedente de audio/transcripción de robocalls; no aporta español según esa descripción ni conversaciones completas. |
 | [checkScam, versión `d58404b`](https://github.com/henryemdth/checkScam/tree/d58404b/dataset) | El inventario de `dataset/` contiene únicamente `.gitkeep` y README. | No se verificó una licencia de datos publicados. | Proyecto de referencia; esa versión no aporta un corpus descargable. Sus afirmaciones de funcionamiento no son resultados de esta tesis. |
-| [Robocalls internacional, Altwlkany et al.](https://arxiv.org/html/2606.31790v1) (preprint, 2026) | El texto describe 677 grabaciones y 839 transcripciones, incluyendo español; enlaza [Zenodo 21066049](https://zenodo.org/records/21066049). | Metadatos de Zenodo: título coincidente y CC BY-NC 4.0. No se inspeccionaron archivos. | Antecedente multilingüe; robocall no equivale a fraude. No se revalidó el conteo del PR de 84 audios españoles ni su clasificación; antes de usarlo hacen falta selección y referencia adecuadas. |
-| [VISHGUARD, repositorio de sus autores](https://github.com/yasserhmimou9/Data-Paper-Vish-Guard-Dataset) | README: 3000 llamadas sintéticas, inglés/francés/árabe, anotaciones de persuasión y emoción; indica que el repositorio es una descripción y restringe el acceso completo. | [Zenodo 17938406](https://zenodo.org/records/17938406) declara CC BY 4.0 para una versión de ese repositorio. No confirma por sí solo derechos/acceso a todos los audios. | Antecedente de anotación; no aporta español según el README. La [URL de Scientific Data citada en el PR](https://www.nature.com/articles/s41597-026-07724-z) no pudo leerse; sus metadatos editoriales y correspondencia quedan sin verificar. |
+| [Robocalls internacional, Altwlkany et al.](https://arxiv.org/html/2606.31790v1) (preprint, 2026) | El texto describe 677 grabaciones y 839 transcripciones, incluyendo español; enlaza [Zenodo 21066049](https://zenodo.org/records/21066049). | Metadatos de Zenodo: título coincidente y CC BY-NC 4.0. No se inspeccionaron archivos. | Antecedente multilingüe; robocall no equivale a fraude. No se verificó el conteo de 84 audios en español ni su clasificación; antes de usarlo hacen falta selección y referencia adecuadas. |
+| [VISHGUARD, repositorio de sus autores](https://github.com/yasserhmimou9/Data-Paper-Vish-Guard-Dataset) | README: 3000 llamadas sintéticas, inglés/francés/árabe, anotaciones de persuasión y emoción; indica que el repositorio es una descripción y restringe el acceso completo. | [Zenodo 17938406](https://zenodo.org/records/17938406) declara CC BY 4.0 para una versión de ese repositorio. No confirma por sí solo derechos/acceso a todos los audios. | Antecedente de anotación; no aporta español según el README. La [URL de Scientific Data citada como su publicación](https://www.nature.com/articles/s41597-026-07724-z) no pudo leerse; sus metadatos editoriales y correspondencia quedan sin verificar. |
 | [BothBosu/scam-dialogue](https://huggingface.co/datasets/BothBosu/scam-dialogue) | Ficha accesible: 1600 diálogos sintéticos en inglés, generados con `meta-llama-3-70b-instruct`, columnas `dialogue`, `type` y `label`. | La ficha declara Apache 2.0 para el dataset. | Referencia de formato y clases; traducción y generación sintética requieren evaluar desajuste de dominio y dependencia entre variantes. |
 | [menaattia/phone-scam-dataset](https://huggingface.co/datasets/menaattia/phone-scam-dataset) | La página sí existe: visor de 4000 filas con `dialogue`/`label` y ejemplos en inglés; indica que no tiene dataset card. | No se identificó licencia ni documentación de origen en la ficha. | Descubrimiento confirmado, pero insuficiente para elegirlo como entrenamiento o evaluación: faltan procedencia, permisos y criterios de etiquetado. |
-| [Honeypot de agente de voz, Traister et al.](https://arxiv.org/html/2609.29528v1) (preprint, 2026) | Describe llamadas reales atendidas por un agente, etiquetas automáticas con revisión humana y un subconjunto de 1000 transcripciones desidentificadas: 500 scam y 500 spam, sin legítimas ni audio. | El paper declara CC BY-NC para el subconjunto; corpus completo/audio bajo acuerdo. No se verificó la descarga. | Antecedente conversacional y de particiones por llamante; selecciona conversaciones largas y su negativo es spam. No equivale al contraste fraude/legítima del piloto ni proporciona directamente `T_R`/`T_C`. |
+| [Honeypot de agente de voz, Traister et al.](https://arxiv.org/html/2609.29528v1) (preprint, 2026) | Describe llamadas reales atendidas por un agente, etiquetas automáticas con revisión humana y un subconjunto de 1000 transcripciones desidentificadas: 500 scam y 500 spam, sin legítimas ni audio. | El paper declara CC BY-NC para el subconjunto; corpus completo/audio bajo acuerdo. No se verificó la descarga. | Antecedente conversacional y de particiones por llamante; selecciona conversaciones largas y su negativo es spam. No equivale a un contraste fraude/legítima ni proporciona directamente `T_R`/`T_C`. |
 
-**Qué queda vigente.** En las fuentes verificadas no se identificó un corpus que reúna
-conversaciones fraudulentas y legítimas comparables del dominio argentino y las referencias
-temporales necesarias para esta evaluación. Esto acota el hallazgo a lo revisado; no afirma
-ausencia universal. El [corpus propio](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/corpus/METODO-CREACION-CORPUS.md) sigue siendo la
-selección vigente; la matriz no altera su método ni demuestra que alguno de estos datasets sea
-apto para sustituirlo.
-
-**Relación con `laboratorio-main`.** La reserva de código contiene
-[`armar_semillas.py`](https://github.com/Corchets/bitacora_tesis/blob/48882776/experiments/laboratorio/armar_semillas.py)
-y su [manifiesto](https://github.com/Corchets/bitacora_tesis/blob/48882776/experiments/laboratorio/semillas_manifiesto.json),
-y el [contraste ya documentado](CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md) registra semillas de
-grabaciones argentinas y negativos de ES-Port, con riesgo de aprender dialecto o procedencia
-en lugar de maniobras. El manifiesto también deja pendiente la revisión humana del etiquetado
-asistido: clase de llamada y etiqueta de un turno aislado no son intercambiables. El relevamiento
-aporta contexto para revisar esos posibles confundidores; no demuestra su efecto causal, no reemplaza
-automáticamente los datos ni valida las métricas del laboratorio. Recuperar su código requiere
-declarar datos y versión reutilizados y separar desarrollo de evaluación.
-
-> **Estado: propuesta sin discutir.** Si [D09](../gestion/MAPA-DECISIONES.md#d09--elegir-asr-y-detector)
-> justifica un comparador entrenado, revisar permisos por fuente, procedencia por clase y
-> separación de variantes antes de adoptarlo. Las marcas y particiones continúan abiertas en
-> [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) y
-> [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental).
+En las fuentes verificadas no se identificó un corpus que reúna conversaciones fraudulentas y
+legítimas comparables del dominio argentino. Esto acota el hallazgo a lo revisado; no afirma
+ausencia universal.
 
 ### 2.4. Literatura para interpretar la evaluación incremental (#25)
 
 Revisión dirigida completada el **2026-10-17** siguiendo el [protocolo](PROTOCOLO-REVISION.md). Cada fuente
 fue verificada directamente en su versión primaria (DOI, arXiv, ACL Anthology, IEEE Xplore o editorial),
-cotejando título, autores, año, metodología y ubicación de los datos citados. Su propósito es sustentar
-la interpretación empírica de las métricas definidas en [`docs/evaluacion/METRICAS.md`](../evaluacion/METRICAS.md).
+cotejando título, autores, año, metodología y ubicación de los datos citados.
 
 #### 2.4.1. Métricas de detección temprana e incremental (ERDE y series temporales)
 
@@ -207,7 +165,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
 - **Qué limitación tiene:**
   1. El retraso $k$ es un contador discreto de ítems textuales, insensible a la duración temporal física (segundos de habla). En telefonía, un turno puede durar 2 segundos o 45 segundos.
   2. La penalización sigmoidea $l_{co}(k)$ es puramente endógena: no está anclada a ningún evento crítico externo observable. Castiga el retraso desde la primera intervención, aun cuando en los turnos iniciales el emisor sólo haya intercambiado saludos protocolares inocuos.
-- **Qué implica para este proyecto:** Justifica conceptualmente por qué en [`docs/evaluacion/METRICAS.md`](../evaluacion/METRICAS.md) no se adopta una función de costo arbitraria tipo ERDE. En detección de vishing, la gravedad del retraso no depende de una curva abstracta sobre el número de turnos, sino de si la alerta ($T_A$) ocurre con antelación suficiente al pedido de alto riesgo ($T_R$) o al cumplimiento por la víctima ($T_C$). Esto fundamenta medir márgenes temporales físicos en segundos ($L_R = T_R - T_A$ y $L_C = T_C - T_A$) y la proporción de alertas oportunas con [`Preventive@\delta(X)`](../evaluacion/METRICAS.md#3-alertas-con-margen-suficiente), en lugar de una penalización asintótica por turno.
 
 ##### S004 — Mori, Mendiburu, Dasgupta y Lozano (2018): Earliness-Accuracy Trade-off en Series Temporales
 - **Fuente verificada:** Mori, U., Mendiburu, A., Dasgupta, S., & Lozano, J. A. (2018). *Early Classification of Time Series by Simultaneously Optimizing the Accuracy and Earliness*. *IEEE Transactions on Neural Networks and Learning Systems*, 29(10), 4569–4578 (publicado online noviembre 2017). [DOI: 10.1109/TNNLS.2017.2764939](https://doi.org/10.1109/TNNLS.2017.2764939). Manuscrito completo verificado en repositorio institucional BCAM (TNNLS-2017-P-7530).
@@ -221,7 +178,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
 - **Qué limitación tiene:**
   1. Asume que la longitud total $T$ de la serie es conocida o fija para normalizar $\tau / T$. En llamadas telefónicas reales, la duración $T$ es variable, abierta y desconocida durante la llamada (oscilando de 30 segundos a más de 20 minutos).
   2. La precocidad normalizada $\tau / T$ desdibuja el impacto operativo: avisar al 50% de una llamada de 10 minutos deja 300 segundos de reacción, mientras que al 50% de una llamada de 20 segundos deja solo 10 segundos, pudiendo ser tarde para evitar la revelación de un token.
-- **Qué implica para este proyecto:** Aclara el dilema de diseño de la política de disparo de $T_A$ en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental): exigir acumulación de evidencia adicional (como la regla de dos actualizaciones consecutivas con histéresis en [`METRICAS.md §1`](../evaluacion/METRICAS.md#1-marcas-temporales)) aumenta la precisión y abate falsas alarmas, pero consume directamente margen de reacción ($L_R, L_C$). Explica por qué en telefonía las métricas de precocidad deben expresarse en segundos absolutos de margen preventivo ($\text{Preventive}@\delta$) y no en fracciones normalizadas de la llamada.
 
 #### 2.4.2. Detección de vishing y fraude telefónico sobre transcripciones o en streaming
 
@@ -239,11 +195,7 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
   3. Tamaño de bloque (§5.2, p. 6): en SLMs sin fine-tuning específico, aumentar el bloque de 500 a 2500 caracteres degrada el rendimiento, a diferencia de modelos masivos donde el contexto extendido amortigua la pérdida.
 - **Qué limitación tiene:**
   1. La decisión final se calcula offline sobre la llamada completa promediando el puntaje de todos los bloques post-hoc frente a un umbral estático $\lambda$. No evalúa inferencia streaming causal turno a turno ni mide tiempos de intervención ($T_A$).
-  2. El modelo (Llama 3 8B con LoRA) está orientado a GPU de servidor/escritorio; no evalúa latencia ni huella de memoria en hardware móvil estricto (on-device de 2 GB de RAM como delimita D09).
-- **Qué implica para este proyecto:**
-  - Valida empíricamente el valor de diseñar "negativos difíciles" en [`docs/corpus/CATALOGO-ESCENARIOS.csv`](../corpus/CATALOGO-ESCENARIOS.csv): los detectores evaluados únicamente contra llamadas cotidianas inocuas muestran un rendimiento artificialmente inflado; cuando una llamada legítima incluye términos bancarios o de seguridad, los modelos sin reglas semánticas explícitas sufren un aluvión de falsas alarmas.
-  - Fundamenta la necesidad de guiar los detectores con criterios/etiquetas semánticas explícitas (como nuestra taxonomía 6+6 en [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico)) en lugar de confiar en embeddings genéricos de texto.
-  - Evidencia que promediar bloques al final de la llamada es inútil para la prevención: para evitar la estafa, la alerta debe dispararse en streaming durante la llamada antes de $T_C$, lo que justifica las marcas de [`METRICAS.md`](../evaluacion/METRICAS.md).
+  2. El modelo (Llama 3 8B con LoRA) está orientado a GPU de servidor/escritorio; no evalúa latencia ni huella de memoria en hardware móvil.
 
 ##### S006 — Traister et al. (2026): Honeypot conversacional y colapso de modelos sintéticos
 - **Fuente verificada:** Traister, E., Ng, D. T., Zhang, S., Guo, H., Duong, T., Wu, T., Zhou, Y., Shen, X., Wu, J., & Ren, S. (2026). *A Corpus of Real Scam- and Spam-Call Conversations from an Active Voice-Agent Honeypot*. arXiv preprint [arXiv:2609.29528v1](https://arxiv.org/abs/2609.29528) [cs.CR]. [DOI: 10.48550/arXiv.2609.29528](https://doi.org/10.48550/arXiv.2609.29528). Texto completo verificado en arXiv HTML/PDF.
@@ -259,10 +211,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
   1. Datos exclusivamente en inglés (EE. UU.) y dominados por un perfil único de persona jubilada.
   2. El subconjunto público selecciona llamadas extensas (mediana de 19,8 min) y no incluye llamadas legítimas cotidianas, por lo que no mide la tasa de falsas alarmas operativas ni la prevalencia poblacional (§5.2, p. 5).
   3. No implementa una métrica de intervención en tiempo real con marcas temporales ($T_A$) ni márgenes de prevención ($L_R, L_C$).
-- **Qué implica para este proyecto:**
-  - Constituye la confirmación empírica más contundente de nuestro invariante metodológico: *nada sintético se presenta como evidencia de rendimiento*. Demuestra que reportar métricas sobre llamadas sintéticas produce precisiones ilusorias ($F_1$ 1,00 vs 0,02 real).
-  - Justifica de manera innegociable la división de datos en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental): las particiones deben ser estrictamente disjuntas por semilla/locutor para evitar la fuga por memorización descubierta por Traister et al.
-  - Respaldan la separación en capas de [`docs/evaluacion/METRICAS.md`](../evaluacion/METRICAS.md): la distinción entre pretexto general y solicitud crítica confirma que la marca $T_R$ debe situarse en el primer pedido de alto riesgo y no en las frases introductorias del atacante.
 
 #### 2.4.3. Efecto del error de ASR sobre clasificadores posteriores
 
@@ -278,9 +226,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
 - **Qué limitación tiene:**
   1. Dominio clínico en inglés; no analiza llamadas de ingeniería social o vishing.
   2. Inyección de errores sintética sobre transcripción manual a nivel de palabras aleatorias, aunque correlacionada con ASR real (Spearman $\rho = 0,72$, §3.3).
-- **Qué implica para este proyecto:**
-  - Evidencia que el Word Error Rate (WER) agregado es una métrica insuficiente para evaluar el canal ASR en un pipeline de vishing: asume erróneamente que todos los errores pesan igual. Si el reconocedor omite (deletion) una entidad crítica como *"código"*, *"token"* o *"urgente"*, el detector pierde la condición de disparo ($T_A = \infty$, falso negativo o severo retraso en $L_R$), mientras que sustituciones fonéticas menores de muletillas o preposiciones resultan inocuas para la regla semántica.
-  - Fundamenta de manera directa el requerimiento de [`docs/evaluacion/METRICAS.md §4`](../evaluacion/METRICAS.md#4-qué-se-mide): al evaluar el impacto del ASR, es mandatorio medir la pérdida de *términos críticos* y contrastar los márgenes temporales $L_R, L_C$ sobre transcripción manual vs reconocida, en lugar de conformarse con un número de WER global.
 
 ##### S008 — Zhou, Chong, Wang y Zeng (2022): Deriva semántica por errores de ASR en SLU
 - **Fuente verificada:** Zhou, P., Chong, D., Wang, H., & Zeng, Q. (2022). *Calibrate and Refine! A Novel and Agile Framework for ASR-error Robust Intent Detection*. arXiv preprint [arXiv:2205.11008v1](https://arxiv.org/abs/2205.11008) [cs.CL] (presentado con la nota *"Submit to INTERSPEECH 2022"*; no catalogado en actas oficiales de ISCA Interspeech 2022). Texto completo verificado en PDF de arXiv.
@@ -292,9 +237,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
   - El framework propuesto *Calibrate and Refine* (CR-ID) recupera la exactitud a **87,27%** (ganancia de 5,26 pp sobre el baseline de ASR), demostrando que mitigar la deriva semántica en las representaciones fonético-léxicas rescata la intención sin tener que reentrenar todo el ASR.
 - **Qué limitación tiene:**
   - Evaluado sobre comandos breves de voz de un solo turno en inglés (asistente virtual), no sobre diálogos telefónicos conversacionales extensos ni en español.
-- **Qué implica para este proyecto:**
-  - Confirma que la arquitectura en cascada (Audio $\to$ ASR local $\to$ Detector NLP) adoptada para el prototipo móvil en Android sufre de degradación por deriva semántica en las palabras clave.
-  - Justifica el protocolo de contraste pareado establecido en [`docs/evaluacion/METRICAS.md §4`](../evaluacion/METRICAS.md#4-qué-se-mide) (*"Mismo detector sobre texto manual y texto reconocido"*): evaluar el detector sobre el oráculo manual y sobre la salida del ASR local (Whisper / Sherpa-ONNX) es imprescindible para aislar la degradación debida estrictamente a los errores del transcriptor acústico frente a las fallas de la lógica de alerta.
 
 #### 2.4.4. Prevalencia, falsas alarmas y precisión en detección de anomalías
 
@@ -310,11 +252,6 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
   Esto formaliza que para cualquier clasificador cuya tasa de falsas alarmas no sea idénticamente cero ($\text{FPR} > 0$), la precisión real tiende a 0 cuando la prevalencia del evento tiende a 0, sin importar cuán alto sea el recall. Asimismo, en la Sección 2 y Figura 1 (p. 855), describe cómo transformar las curvas PR obtenidas en un conjunto de prueba balanceado ($r = 1$) hacia una prevalencia operativa arbitraria ($r \ll 1$) mediante reponderación analítica.
 - **Qué limitación tiene:**
   - Análisis matemático para clasificación binaria estática; no modela la evolución temporal ni el flujo continuo de audio.
-- **Qué implica para este proyecto:**
-  - Constituye el sustento matemático primario de la fórmula de [`docs/evaluacion/METRICAS.md §4`](../evaluacion/METRICAS.md#balance-y-precisión-de-las-alertas):
-    $$\text{precision}(p) = \frac{p \times r}{p \times r + (1 - p) \times f}$$
-  - Advierte que un valor de precisión o $F_1$ medido sobre un corpus de prueba balanceado (ej. 50% vishing y 50% legítimas) es ficticio y no refleja la efectividad del sistema en uso cotidiano. Dado que el vishing es un evento de baja prevalencia en telefonía ($p \le 0,01$), cualquier tasa de falsa alarma $f$ sobre llamadas legítimas destruye la precisión efectiva de las alertas.
-  - Obliga a incorporar en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) un análisis de sensibilidad frente a prevalencias hipotéticas de fraude $p$.
 
 ##### S010 — Axelsson (2000): La falacia de la tasa base en sistemas de detección
 - **Fuente verificada:** Axelsson, S. (2000). *The Base-Rate Fallacy and the Difficulty of Intrusion Detection*. *ACM Transactions on Information and System Security* (TISSEC), 3(3), 186–205. [DOI: 10.1145/357830.357849](https://doi.org/10.1145/357830.357849).
@@ -329,49 +266,8 @@ la interpretación empírica de las métricas definidas en [`docs/evaluacion/MET
 - **Qué limitación tiene:**
   - Orientado a sistemas de auditoría y detección de intrusiones en redes e infraestructura; no estudia el canal acústico ni la interacción conversacional en telefonía móvil.
   - Texto completo no accesible abiertamente para verificación de tablas específicas de simulación.
-- **Qué implica para este proyecto:**
-  - Fundamenta la severidad de la métrica de falsas alarmas en [`docs/evaluacion/METRICAS.md §4`](../evaluacion/METRICAS.md#4-qué-se-mide) (*"Llamadas legítimas con al menos una alerta / total de llamadas legítimas evaluadas"*).
-  - Demuestra que en un dispositivo telefónico de uso personal, donde el usuario recibe cientos de llamadas inocuas por cada llamada de fraude, una tasa de falsas alarmas no controlada destruirá la confianza y provocará la desinstalación inmediata de la defensa. Justifica fijar en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) políticas estrictas de disparo con histéresis y supresión de falsas alertas sobre llamadas legítimas comunes y negativos difíciles.
 
-## 3. Matriz comparativa
-
-| Sistema | Nivel de análisis | Vector de detección | Ejecución | ¿Cubre manipulación psicológica? | Reproducible académicamente |
-|---|---|---|---|---|---|
-| Ventinel | Sistema / pantalla | Redirección de llamadas + OCR sobre UI | Local en Android | No — detecta desvíos de malware | Sí (académico) |
-| HearMeOut | Sistema / permisos | Permisos y telemetría de apps | Servicio de SO en Android | No — detecta apps maliciosas | Sí (académico) |
-| Modelos acústicos multimodales | Audio / prosodia | F0, estrés vocal, MFCC (CNN-BiLSTM) | Servidor / GPU | Parcial — muy sensible al ruido | Parcial |
-| INETCO BullzAI | Red / pagos | Transacciones y credenciales | Servidores bancarios | No — detecta el impacto financiero | No (comercial) |
-| VishGPT | Conversacional | LLM sobre transcripción, tiempo real | Servidor | Sí | Parcial — paper publicado |
-| Google Scam Detection | Conversacional | Contenido de la llamada | On-device (Pixel) | Sí | No — caja negra |
-| Samsung AI Scam Detection | Conversacional | Patrones de llamada, tiempo real | On-device (One UI 8.5+) | Sí | No — caja negra |
-| **Propuesta de esta tesis** | Conversacional | Semántica incremental ASR + NLP | Local | Sí, con taxonomía explícita | **Sí — ese es el punto** |
-
-Las cifras, fechas y disponibilidad de los productos comerciales cambian: cada vez que se citen,
-llevan fuente y **fecha de consulta**.
-
-## 4. Qué existe frente a qué aportaríamos
-
-| Área | Ya existe | Espacio para la tesis |
-|---|---|---|
-| Reputación de números | Caller ID, listas de spam, bloqueo | No es el foco |
-| Análisis durante la llamada | Google Pixel, Samsung Galaxy recientes | Prototipo abierto y reproducible |
-| Procesamiento local | Google declara on-device en Scam Detection | Arquitectura local reproducible |
-| Detección académica de vishing | VishGPT y trabajos recientes | Español y escenarios argentinos |
-| Modelado de etapas | Hay evidencia de progresiones y guiones | Anotación explícita de eventos críticos |
-| Persuasión | Principios psicológicos estudiados | Convertirlos en explicaciones operativas |
-| Métrica principal | Predominan métricas clásicas de clasificación | Poner el **tiempo de intervención** en el centro |
-| Corpus argentino/español | No se identificó uno que reúna todos los requisitos | Corpus controlado y anotado |
-
-## 5. El diferencial no es una innovación, es una combinación
-
-> vishing en español + contexto argentino + procesamiento incremental + intervención explicable +
-> evento crítico anotado + evaluación temporal + ejecución local + **reproducible**.
-
-Hay una clara separación entre la seguridad a nivel de software/malware (Ventinel, HearMeOut) y la
-seguridad a nivel conversacional (esta propuesta). Demostrar esa separación en la introducción es lo
-que sostiene la justificación del trabajo.
-
-## 6. Advertencias de redacción
+## 3. Advertencias de redacción
 
 Dos formulaciones que hay que cuidar en el informe:
 
@@ -381,31 +277,3 @@ Dos formulaciones que hay que cuidar en el informe:
 2. Sobre la ausencia de corpus en español argentino, la formulación correcta es *"no identificamos
    en la literatura revisada"*, nunca *"no existe"*. El campo se mueve rápido y una afirmación
    absoluta es indefendible frente al tribunal.
-
-### Auditoría técnica de ASR local (2026-10-29, #94)
-
-La [comparación con el código del laboratorio](../../experiments/asr-local/PLAN-VOZ-REAL.md#10-auditoría-de-vad-preaudio-y-comparación-de-modelos-2026-10-29)
-registra fuentes primarias, criterios de consulta y límites de Whisper, Parakeet, Silero y
-sherpa-onnx. Distingue VAD, corte RMS, preaudio y streaming simulado; no aporta una nueva
-medición de voz ni acredita rendimiento móvil. La selección final sigue en
-[D09](../gestion/MAPA-DECISIONES.md#d09--elegir-asr-y-detector).
-
-## 7. Qué cambia para la evaluación
-
-A partir de la literatura analizada en [§2.4](#24-literatura-para-interpretar-la-evaluación-incremental-25), se formulan las siguientes cuatro propuestas metodológicas para interpretar y congelar el protocolo experimental en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental), sin modificar las definiciones vigentes en [`docs/evaluacion/METRICAS.md`](../evaluacion/METRICAS.md):
-
-1. **Adopción estricta de plazos físicos ($T_A$, $L_R$, $L_C$, $\text{Preventive}@\delta$) y descarte de penalizaciones abstractas:**
-   - A diferencia de las métricas de penalización por turno (ERDE de Losada & Crestani, [S003, §2.4.1](#241-métricas-de-detección-temprana-e-incremental-erde-y-series-temporales)) o de precocidad normalizada por duración total ($\tau / T$ de Mori et al., [S004, §2.4.1](#241-métricas-de-detección-temprana-e-incremental-erde-y-series-temporales)), la evaluación de este proyecto no penaliza la duración inocua inicial ni normaliza sobre duraciones totales desconocidas.
-   > **Estado: propuesta sin discutir.** En [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental), adoptar como criterio primario de precocidad los márgenes físicos $L_R = T_R - T_A$ y $L_C = T_C - T_A$ y fijar los umbrales de $\text{Preventive}@\delta$ en $\delta \in \{5\,\text{s}, 10\,\text{s}\}$ basados en tiempos mínimos plausibles de reacción humana, reportando la distribución completa sin inventar un único puntaje escalar penalizado.
-
-2. **Evaluación de ASR orientada a la tarea y enfocada en omisiones críticas:**
-   - La evidencia empírica de Balagopalan et al. ([S007, §2.4.3](#243-efecto-del-error-de-asr-sobre-clasificadores-posteriores)) y Zhou et al. ([S008, §2.4.3](#243-efecto-del-error-de-asr-sobre-clasificadores-posteriores)) demuestra que el WER agregado es ciego a la severidad semántica: las eliminaciones (*deletions*) de palabras clave provocan fallas catastróficas en el clasificador posterior, mientras que sustituciones menores de relleno son tolerables.
-   > **Estado: propuesta sin discutir.** Para la evaluación del impacto del ASR en [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental), calcular obligatoriamente el contraste pareado del detector sobre transcripción manual (oráculo) vs transcripción ASR real, reportando: (a) tasa de omisión/eliminación de términos críticos del vocabulario (`REQUEST_AUTH_CODE`, verbos de urgencia y canales de transferencia), y (b) la variación neta en $T_A$ y en los márgenes $L_R / L_C$, desaconsejando el uso exclusivo del WER global como criterio de selección del modelo acústico.
-
-3. **Particiones disjuntas por llamante y por semilla (*caller/seed-disjoint*):**
-   - El hallazgo de Traister et al. ([S006, §2.4.2](#242-detección-de-vishing-y-fraude-telefónico-sobre-transcripciones-o-en-streaming)) demostró que particiones aleatorias sobre llamadas con números o guiones repetidos sufren fuga severa de información, inflando artificialmente el rendimiento por memorización.
-   > **Estado: propuesta sin discutir.** En [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental), prohibir la partición aleatoria ingenua a nivel de llamada o turno. Exigir que los splits de desarrollo y evaluación sean estrictamente disjuntos tanto por semilla del catálogo de escenarios ([`CATALOGO-ESCENARIOS.csv`](../corpus/CATALOGO-ESCENARIOS.csv)) como por interlocutores/voces, asegurando que el conjunto de prueba evalúe generalización frente a formulaciones lingüísticas no vistas.
-
-4. **Análisis obligatorio de sensibilidad a la prevalencia y contraste con "negativos difíciles":**
-   - Siguiendo a Williams ([S009, §2.4.4](#244-prevalencia-falsas-alarmas-y-precisión-en-detección-de-anomalías)) y Axelsson ([S010, §2.4.4](#244-prevalencia-falsas-alarmas-y-precisión-en-detección-de-anomalías)), un clasificador evaluado en un conjunto balanceado produce una ilusión de precisión que colapsa ante la baja prevalencia real del vishing. Asimismo, Sim & Kim ([S005, §2.4.2](#242-detección-de-vishing-y-fraude-telefónico-sobre-transcripciones-o-en-streaming)) demostraron que los clasificadores colapsan (caída de 42 pp en exactitud) ante llamadas legítimas que mencionan trámites de seguridad o bancos.
-   > **Estado: propuesta sin discutir.** En [D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental), prohibir la presentación del $F_1$ o precisión sobre el corpus experimental como estimación de rendimiento en producción. Reportar obligatoriamente: (a) curvas de sensibilidad de la precisión analítica $\text{precision}(p)$ para $p \in [0{,}001;\, 0{,}05]$ según la formulación de Williams, y (b) la tasa de falsas alarmas desglosada entre llamadas legítimas cotidianas neutras y negativos difíciles con vocabulario bancario/seguridad.

@@ -18,7 +18,7 @@ Una sola alternativa no tiene por qué resolver ambas cosas.
 | Replay de WAV/FLAC como stream                             | reproducible, control temporal exacto, permite repetir modelos, medir latencia y testear cientos de llamadas | no es una llamada telefónica real                                                                                                                  | base obligatoria de experimentación y contingencia de demo                          |
 | Llamada en altavoz + micrófono externo                     | simple, intuitiva para una demostración, incorpora ruido y eco reales                                        | audio variable, mezcla ambos hablantes, depende del ambiente, difícil de reproducir                                                                | despriorizada por mezcla de canales; no es la demo objetivo ni el dataset principal |
 | Misma app intentando grabar una llamada celular en altavoz | parece cercana al producto deseado                                                                           | Android da prioridad a la llamada y no entrega uplink/downlink a apps ordinarias; puede recibir silencio o solo micrófono según dispositivo/estado | no usar como dependencia del proyecto                                               |
-| Llamada VoIP controlada dentro de la solución              | la app posee el flujo de audio, permite experiencia end-to-end y separa canales si se diseña así             | integración, eco, red y permisos agregan trabajo; podría consumir varias semanas                                                                   | integración objetivo después de validar el motor                                    |
+| Llamada VoIP controlada dentro de la solución              | la app posee el flujo de audio, permite experiencia end-to-end y separa canales si se diseña así             | integración, eco, red y permisos agregan trabajo; podría consumir varias semanas                                                                   | integración objetivo después de validar el motor; no se construyó (ver nota abajo)  |
 | AOSP/root/app OEM privilegiada                             | acceso potencial al audio de telefonía del sistema                                                           | requiere dispositivo/ROM especial, permisos privilegiados, baja portabilidad y alto riesgo                                                         | únicamente extensión experimental, fuera del núcleo                                 |
 
 Android documenta que una llamada siempre conserva el audio y que una app solo
@@ -49,16 +49,6 @@ Sirve para entrenar, comparar, probar y reproducir los resultados.
 Una llamada VoIP controlada entrega a la aplicación el audio permitido. Solo se
 inicia cuando el Nivel 1 funciona y se mide el esfuerzo de integración.
 
-## Prueba mínima de factibilidad propuesta
-
-El issue del spike debe producir una evidencia mínima:
-
-1. elegir un audio corto en español sin datos reales;
-2. reproducirlo como archivo/stream;
-3. pasarlo por un ASR local disponible;
-4. registrar texto, tiempo total y errores visibles;
-5. marcar manualmente dónde debería aparecer una alerta por “código”;
-6. llevar a clase el resultado, aunque todavía sea imperfecto.
-
-No hace falta resolver VoIP antes de esta prueba. La finalidad es demostrar que el motor
-puede recibir audio incremental y hacer visible el mayor riesgo técnico temprano.
+> **Nota del 2026-11-28:** lo que se usó fue la captura por canal en la notebook de la persona
+> protegida: su micrófono y el audio remoto de Google Meet por pestaña de Chrome. La llamada VoIP
+> propia no se construyó ([D05](../gestion/MAPA-DECISIONES.md#d05--elegir-la-fuente-de-audio-demostrable)).

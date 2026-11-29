@@ -67,7 +67,7 @@ python cliente.py --servidor ws://localhost:8771 --rol otra --wav <llamada>/este
 ## Antes de citar a la otra persona
 
 - [ ] **Consentimiento ([D06](../../docs/gestion/MAPA-DECISIONES.md#d06--definir-corpus-y-piloto)):** persona adulta, consentimiento firmado **antes** de grabar, con domicilio y contacto reales completados fuera de Git.
-- [ ] **Si no es del equipo, Luciano lo confirma antes:** el tutor aprobó el 2026-10-28 el esquema para [adultos del equipo](../../docs/gestion/seguimientos/2026-10-28.md); D06 menciona familiares, pero esa aprobación no.
+- [ ] **Si no es del equipo, Luciano lo confirma antes:** el tutor aprobó el 2026-10-28 el esquema para [adultos del equipo](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/seguimientos/2026-10-28.md); D06 menciona familiares, pero esa aprobación no.
 - [ ] **Anotado en [#94](https://github.com/Corchets/bitacora_tesis/issues/94):** solo que hay consentimiento y la fecha, sin nombre ni datos de contacto.
 - [ ] **Queda claro con la otra persona:** el audio queda local bajo resguardo de Mateo, fuera de Git, y no se publica su voz.
 

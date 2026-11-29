@@ -121,7 +121,7 @@ críticas de fraude. En una llamada abortada sin pedido estas marcas quedan nula
 la evidencia disponible y los límites de inferir intención se explicitan en notas.
 
 Las posiciones son **líneas**, no segundos. En texto sin audio no se inventan tiempos
-([arquitectura §3](../../../docs/ingenieria/ARQUITECTURA.md#3-referencia-tiempos-y-registros)).
+([arquitectura §3](https://github.com/Corchets/bitacora_tesis/blob/archivo/pre-informe/docs/ingenieria/ARQUITECTURA.md#3-referencia-tiempos-y-registros)).
 
 ## Grupos y nombres
 
@@ -170,7 +170,7 @@ repositorio: su contenido quedó en `texto/` y `referencia/`, y su `id` es el `c
   (`ENT-L-SELECCION-002`). Van en la familia `trabajo`, que en `corpus_v2` son llamadas entre
   compañeros. Se corren aparte, con `legitimas-seleccion-3`.
 
-> **Sesgo a vigilar ([R29](../../../docs/gestion/REGISTRO-RIESGOS.md)).** La sigla DNI aparece
+> **Sesgo a vigilar ([R29](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md)).** La sigla DNI aparece
 > en 34 de las 91 legítimas (37 %) y en 3 de las 46 estafas de desarrollo de `corpus_v2` (7 %).
 > Por lote: 2 de 21 en `LEG`, 15 de 28 en `LEG2` y 17 de 42 en `ENT-L`. Un detector podría
 > aprender que pedir el DNI indica una llamada legítima. Evaristo propone sumar estafas que
@@ -289,7 +289,7 @@ correrla ni mirarla, ni con personas ni con modelos, hasta la evaluación final 
 `--particion test_reservado`, después de acordar D08). Solo vale como test para modelos
 publicados antes del 2026-10-23, que no pudieron entrenarse con ella (Qwen3.5, por ejemplo);
 con uno posterior hay que declarar la posible contaminación
-([R05](../../../docs/gestion/REGISTRO-RIESGOS.md)).
+([R05](https://github.com/Corchets/bitacora_tesis/blob/d8b8aef/docs/gestion/REGISTRO-RIESGOS.md)).
 
 > **Nota del 2026-11-10 (Mateo):** `laboratorio-luciano` se retira. La reserva, sus filas del catálogo, las 56
 > legítimas de test y el alcance anotado a ciegas de [#45](https://github.com/Corchets/bitacora_tesis/issues/45)
