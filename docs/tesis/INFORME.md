@@ -23,10 +23,10 @@ puede verificar en ese momento.
 ## 1.2. El problema
 
 La reputación de un número permite advertir sobre llamadas asociadas con reportes previos. Cuando la evidencia de un
-engaño aparece en el intercambio, importa lo que se dijo y en qué orden. Por ejemplo, la palabra «código» puede
-aparecer en una explicación legítima sobre seguridad. Adquiere otro sentido si, después de una supuesta advertencia
-del banco, el interlocutor pide que se lo dicten. La dificultad consiste en distinguir esas situaciones a medida que
-avanza la llamada.
+engaño aparece en el intercambio, importa qué acción se propone y cómo se la justifica. Hablar de una transferencia
+ya realizada forma parte de una consulta habitual. Pedir que se haga otra de inmediato para impedir un supuesto
+débito cambia el sentido de la conversación. La dificultad consiste en reconocer ese cambio con la información
+disponible a medida que avanza la llamada.
 
 El momento de la advertencia importa tanto como su acierto. Si aparece después de que la persona compartió el código,
 ya perdió la oportunidad de intervenir sobre ese pedido. Si aparece demasiado pronto, puede apoyarse en señales que
@@ -186,8 +186,9 @@ demostración complementa esas mediciones al mostrar el recorrido del audio al a
 Se adoptó como referencia avisar en el **80 % al 85 % de las estafas**, con **10 % al 15 % de falsas alarmas** en
 llamadas legítimas. Para la primera proporción se cuentan todas las estafas, incluidas las que terminan antes de un
 pedido explícito. Para medir la anticipación respecto de un evento se consideran los casos que tienen ese evento
-anotado. Por ejemplo, si una llamada termina antes de que se pida una transferencia, cuenta para medir la detección y
-carece de una referencia de pedido para medir el margen del aviso.
+anotado. Por ejemplo, si la persona corta antes del pedido, la llamada cuenta al calcular cuántas estafas se
+detectaron. Si hay un pedido registrado y la persona se niega, se puede medir el margen respecto del pedido. El
+margen respecto del cumplimiento solo se calcula cuando este se observa.
 
 Los rangos sirven para interpretar el desempeño observado. El protocolo reservó la evaluación final para informar los
 resultados con la configuración ya fijada, sin exigir un valor de aprobación. En particular, se compara si el modelo
@@ -225,26 +226,26 @@ explícito. Se incluyen al medir la detección, aunque en ellas no pueda calcula
 
 ## 3.2. Modalidades en la Argentina
 
-Las fuentes oficiales argentinas describen varias familias de vishing. La Tabla 3.1 las resume con el pedido típico de
-cada una y la fuente que la documenta.
+Las advertencias del Banco Central de la República Argentina (BCRA) describen llamadas en las que alguien se presenta como
+personal de una entidad financiera y lleva a la persona a revelar una clave o un código de verificación, o a realizar
+una transferencia bajo presión (BCRA, s. f.-a). El supuesto soporte técnico puede pedir que la persona comparta su
+pantalla o instale una herramienta de asistencia remota (Banco Galicia, s. f.). En ambos casos se invoca una tarea
+habitual, como proteger una cuenta o resolver un problema, para justificar un pedido que pone en riesgo el acceso a la
+cuenta o al dispositivo.
 
-*Tabla 3.1. Familias de vishing documentadas por fuentes argentinas.*
+La suplantación también puede apoyarse en un vínculo afectivo o en una expectativa de cobro. El Ministerio Público Fiscal
+de la Nación documenta el engaño del supuesto familiar en apuros y el del falso cambio de billetes (Ministerio Público
+Fiscal de la Nación, s. f.). Otros avisos oficiales describen pedidos de información personal o bancaria asociados con
+un premio o con un beneficio previsional (BCRA, s. f.-b; ANSES, s. f.). En el robo de cuentas de WhatsApp, el pedido
+apunta al código de activación (Gobierno de la Nación Argentina, 2022).
 
-| Familia | Pedido típico | Fuente |
-|---|---|---|
-| Falso empleado del banco | Código recibido por mensaje de texto, clave o transferencia «a una cuenta segura» | BCRA (s. f.-a) |
-| Cambio de clave guiado | Cambiar la clave o habilitar un dispositivo siguiendo instrucciones por teléfono | Ministerio de Seguridad de la Nación (s. f.) |
-| Falso soporte técnico | Usuario y contraseña, o compartir la pantalla | BCRA (s. f.-a); Banco Galicia (s. f.) |
-| Código de WhatsApp | Dictar el código de activación de la cuenta | Gobierno de la Nación Argentina (2022) |
-| Falso organismo previsional | Datos personales y bancarios para «cobrar un beneficio» | ANSES (s. f.) |
-| Falso premio | Datos personales o de la tarjeta para «retirar el premio» | BCRA (s. f.-b) |
-| Familiar en apuros | Una transferencia urgente | Ministerio Público Fiscal de la Nación (s. f.) |
-| Falso cambio de billetes | Entregar dinero en efectivo a un supuesto empleado | Ministerio Público Fiscal de la Nación (s. f.) |
-
-La tabla muestra que un mismo pedido puede aparecer bajo identidades distintas. Una transferencia puede surgir tanto
-en una falsa gestión bancaria como en una supuesta emergencia familiar. Estas fuentes documentan modalidades y
-recomendaciones de prevención. La frecuencia de cada modalidad y el desarrollo de las conversaciones quedan fuera
-de lo que permiten establecer.
+Para el detector, un detalle importante es que pretextos distintos pueden llevar al mismo pedido. Una transferencia
+puede aparecer en la falsa gestión bancaria o en la supuesta emergencia familiar. También ocurre lo inverso. Quien se
+presenta como empleado del banco puede pedir un código, que se realice una transferencia o que se habilite el acceso
+remoto al teléfono. Esta variedad fundamenta dos decisiones de la evaluación. El corpus distingue la maniobra que
+enmarca la conversación del pedido que se intenta inducir, e incluye llamadas legítimas con vocabulario similar. Las
+advertencias oficiales permiten reconocer modalidades documentadas. La frecuencia de esas modalidades queda fuera de
+lo que permiten establecer.
 
 ## 3.3. Reconocimiento automático del habla
 
@@ -420,59 +421,72 @@ un aviso.
 
 ## 3.8. Datos para detectar vishing
 
-Los conjuntos de datos públicos de llamadas de estafa son escasos (Triantafyllopoulos et al., 2025). Los que existen
-tienen límites para este problema: están en otros idiomas, tienen solo estafas o solo llamadas legítimas, son
-sintéticos, o no tienen marcado el momento del pedido. La Tabla 3.2 resume algunos.
+Para evaluar un detector conversacional se necesita saber qué se dijo y cuándo pasó a ser razonable emitir un aviso.
+Una transcripción con una etiqueta por llamada sirve para contar aciertos y errores. Para medir anticipación, hace
+falta además ubicar el primer pedido riesgoso y el cumplimiento, si ocurrió. Triantafyllopoulos et al. (2025) señalan
+que hay pocos conjuntos públicos de llamadas de estafa. La Tabla 3.1 compara fuentes de distinto origen según el tipo
+de evidencia que aportan y el límite que eso impone a su uso.
 
-*Tabla 3.2. Conjuntos públicos relacionados y sus límites.*
+*Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones.*
 
-| Conjunto | Contenido | Límite para este trabajo |
+| Fuente y tipo de material | Qué permite estudiar | Qué limita la interpretación |
 |---|---|---|
-| KorCCVi (selfcontrol7, s. f.) | Transcripciones automáticas de estafas reales en coreano, publicadas por el regulador financiero de Corea | Solo estafas; otro idioma y otras modalidades |
-| Honeypot de Traister et al. (2026) | Llamadas reales de estafa y spam atendidas por un agente automático, en inglés | Sin llamadas legítimas ni audio en la parte pública |
-| TeleAntiFraud-28k (2025) | Pares de audio y texto de llamadas de fraude y normales, en chino | Otro idioma y otras modalidades |
-| CallCenterEN (AIxBlock, s. f.) | Transcripciones reales de centros de atención, en inglés | Solo legítimas; parte de las llamadas de venta no son legítimas |
-| ES-Port (Vicomtech, 2018) | Transcripciones de soporte técnico de una operadora española | Solo legítimas; español de España |
-| scam-dialogue (BothBosu, s. f.) | Diálogos sintéticos de estafa y legítimos, en inglés | Sintético y en otro idioma |
+| KorCCVi (selfcontrol7, s. f.). Transcripciones de estafas reales en coreano. | La detección sobre fraude real y, tras anotar los eventos, la posición del aviso en la conversación. | Incluye solo estafas. Requiere traducción para el detector en español y no permite estimar falsas alarmas. |
+| CallCenterEN (Dao et al., 2025). Transcripciones en inglés de centros de atención. | Las falsas alarmas sobre una selección revisada de llamadas comerciales de telecomunicaciones. | El subconjunto representa un tipo de llamada legítima. La publicación no incluye el audio para evaluar el reconocimiento de voz. |
+| Corpus de Traister et al. (2026). Llamadas reales de estafa y spam, en inglés, atendidas por un agente automático. | La transferencia de los detectores desde conversaciones sintéticas a tráfico real. | Las respuestas de un agente automático pueden diferir de las de una persona. La parte pública no incluye las llamadas legítimas ni el audio. |
+| TeleAntiFraud-28k (Ma et al., 2025). Pares de audio y texto en chino con material regenerado y sintético. | Comparaciones entre métodos que reciben texto y métodos que también reciben audio. | El proceso de generación altera las condiciones acústicas. Los resultados corresponden a otro idioma y otras modalidades. |
+| ES-Port (Vicomtech, 2018). Conversaciones de soporte técnico en español de España. | Ejemplos legítimos de un dominio de atención específico en español. | Solo cubre soporte técnico y carece de estafas con las que comparar las llamadas legítimas. |
 
-La disponibilidad de transcripciones públicas permite contrastar resultados con otros conjuntos. Las diferencias de
-idioma, clase y anotación limitan qué se puede medir directamente. Por ejemplo, un conjunto integrado solo por estafas
-permite examinar la detección, pero por sí solo no permite estimar las falsas alarmas.
+Las dos fuentes externas seleccionadas para este trabajo aportan evidencia complementaria. KorCCVi permite examinar
+si el detector avisa en estafas reales. La selección de CallCenterEN permite observar cuándo alerta en llamadas
+comerciales legítimas. Los resultados se leen por separado. Calcular una sola precisión con ambos conjuntos haría
+depender la proporción de avisos correctos de cuántos casos se eligieron de cada fuente. También hay un límite común:
+al traducir las transcripciones se conserva el intercambio, mientras que la voz, el ritmo y los errores de un
+reconocedor que escucha español quedan fuera de esa evaluación.
 
-**Datos sintéticos.** Ante la falta de datos reales, una opción es generar conversaciones con modelos de lenguaje. Es
-útil para cubrir escenarios y controlar las condiciones, pero tiene un riesgo documentado. Traister et al. (2026)
-muestran que modelos que separan perfectamente estafas sintéticas caen a un F1 de entre 0,02 y 0,40 en llamadas
-reales, y recomiendan particiones separadas por llamante. Las conversaciones generadas pueden delatar su clase por la
-forma (quién inicia la llamada, el largo, el estilo) y no solo por el contenido.
+Los diálogos sintéticos, como los publicados en *scam-dialogue* (BothBosu, s. f.), son otra fuente de material.
+Permiten incluir situaciones difíciles que no aparecen en las llamadas reales disponibles. Por ejemplo, pueden
+representar una consulta legítima y un fraude que mencionan la misma operación con el fin de evaluar si el detector
+distingue sus propósitos. El riesgo es introducir diferencias accidentales entre clases, como la extensión del diálogo o
+quién inicia la llamada. Traister et al. (2026) encontraron que detectores entrenados con diálogos sintéticos perdían
+desempeño al aplicarse a sus llamadas reales. Por ello, la evaluación sobre material externo sirve para comprobar
+cuánto se sostiene lo observado en los casos generados.
 
-**Reutilizar el conjunto de prueba.** Dwork et al. (2015) muestran que, si se toman decisiones mirando el conjunto de
-prueba, sus resultados dejan de ser una estimación válida del rendimiento. Elegir una instrucción, un umbral o un
-modelo mirando los casos con los que después se evalúa sobreestima el resultado. De ahí la práctica de separar un
-conjunto de desarrollo, sobre el que se decide, de un conjunto reservado que se mira una sola vez.
+El origen del material es solo una parte del diseño experimental. Si los casos de prueba influyen en la elección del
+modelo, la instrucción o el umbral, el rendimiento informado puede favorecer la configuración seleccionada por esos
+mismos casos (Dwork et al., 2015). Separar desarrollo y prueba permite examinar con qué frecuencia se mantiene el
+resultado sobre conversaciones que no intervinieron en esas decisiones.
 
 ## 3.9. Sistemas existentes
 
-Las herramientas contra el vishing pueden actuar antes de atender, durante la conversación o sobre el software que
-interfiere con la llamada. La Tabla 3.3 organiza los antecedentes según la información que usan para intervenir.
+Las herramientas contra el vishing actúan sobre señales diferentes. Ventinel y HearMeOut examinan el comportamiento de
+aplicaciones Android asociadas con fraudes telefónicos, como la modificación de la pantalla de llamada o el desvío de
+comunicaciones (D. Kim et al., 2025; J. Kim et al., 2022). Los detectores conversacionales estudian otro problema:
+determinar si en el intercambio hay evidencia de un engaño, incluso cuando la llamada se desarrolla por el canal
+habitual.
 
-*Tabla 3.3. Antecedentes de protección contra el vishing y señales que analizan.*
+En la literatura académica, Ampel et al. (2026) informaron un F1 de 87,74 % para VishGPT. El F1 combina la precisión,
+o proporción de avisos correctos, con la sensibilidad, o proporción de estafas detectadas. Esta medida resume el
+desempeño de clasificación sobre los conjuntos usados en esa evaluación. Shen et al. (2025) examinaron además cuándo
+se emite el aviso mientras la llamada avanza. Para estudiar la ejecución local se necesita otra evidencia, como el
+tiempo por consulta y el uso de memoria en los dispositivos de prueba.
 
-| Sistema | Información que analiza | Intervención o alcance informado |
+La Tabla 3.2 compara antecedentes con funciones próximas a la evaluada en este trabajo. Distingue la señal que
+dispara el aviso, dónde se procesa y quién puede intervenir.
+
+*Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos.*
+
+| Función | Qué analiza y dónde | Cuándo avisa y a quién |
 |---|---|---|
-| Ventinel (D. Kim et al., 2025) | Cambios de pantalla, contactos y desvíos asociados con aplicaciones maliciosas | Detecta actividad de esas aplicaciones en Android |
-| HearMeOut (J. Kim et al., 2022) | Comportamiento de aplicaciones Android | Detecta funciones asociadas con fraudes telefónicos |
-| VishGPT (Ampel et al., 2026) | Contenido de la conversación | Detector académico evaluado en conjuntos de prueba |
-| Shen et al. (2025) | Transcripción disponible a medida que avanza la llamada | Evalúa la detección durante la conversación |
-| Google Scam Detection (Google, s. f.; Google, 2025) | Contenido de la llamada | Procesamiento local y alerta en teléfonos Pixel compatibles |
-| Samsung (Samsung Electronics, 2025) | Contenido de la llamada | Procesamiento local y dos niveles de aviso en equipos compatibles |
-| Kauto (s. f.-a, s. f.-b) | Número denunciado en la versión inicial anunciada y contenido de la llamada en el piloto | Aviso antes de atender por número o intervención durante la llamada, según la modalidad |
+| Google Scam Detection (Google, s. f., 2025) | Contenido de la llamada. El procesamiento es local en teléfonos Pixel compatibles. | Avisa durante la conversación a la persona que atiende, mediante notificación, sonido y vibración. |
+| Advertencia de Samsung Galaxy (Samsung Electronics, 2025) | Contenido de llamadas con números desconocidos. El análisis se realiza en el equipo. | Muestra a la persona dos niveles de advertencia durante la llamada, según el riesgo detectado. |
+| Kauto, primera versión anunciada para Google Play (Kauto, s. f.-a) | Consulta el número entrante contra una lista de reportes. | Avisa antes de atender cuando el número aparece denunciado. |
+| Kauto, piloto de análisis en vivo (Kauto, s. f.-a, s. f.-b) | Usa el altavoz y procesa el audio y el texto con proveedores externos. | Puede advertir durante la llamada y avisar a un familiar designado. |
 
-Ventinel y HearMeOut buscan actividad atribuible a aplicaciones maliciosas. Son antecedentes de protección del
-teléfono, mientras que los enfoques conversacionales toman como evidencia lo que se dice durante una llamada. En
-VishGPT, Ampel et al. (2026) informaron un F1 de 87,74 % en su evaluación. El F1 combina la precisión, o proporción
-de avisos correctos, con la sensibilidad, o proporción de estafas detectadas. Ese resultado caracteriza el
-desempeño en sus conjuntos de prueba. Para juzgar la viabilidad de un detector local también hacen falta mediciones
-de latencia y memoria en el equipo que ejecuta la inferencia.
+El momento y el destinatario del aviso cambian lo que puede hacer la persona. El aviso por número le permite decidir
+si atiende, con la información disponible antes de la llamada. La advertencia durante la conversación permite
+reconsiderar un pedido en función de lo que se dijo. Avisar a un familiar agrega la posibilidad de que otra persona
+se comunique con quien está atendiendo.
 
 ### Google Scam Detection y Samsung
 
@@ -538,24 +552,19 @@ flujo telefónico de la aplicación del sistema.
 
 ## 3.11. El espacio que aborda este trabajo
 
-Los antecedentes muestran que es posible analizar una llamada mientras ocurre y que hay distintos modos de
-intervenir ante el riesgo. El aporte de este trabajo se concentra en la evaluación de un detector incremental con
-inferencia local para conversaciones en español, que incluyen escenarios argentinos. La Tabla 3.4 relaciona las
-dimensiones de esa evaluación con las preguntas que dejan los antecedentes.
+Los antecedentes muestran varias formas de intervenir durante una llamada y de distribuir el procesamiento. Este
+trabajo estudia qué evidencia puede aprovechar un detector que recibe la transcripción por partes y cuánta anticipación
+se obtiene con ese enfoque en conversaciones en español que incluyen escenarios argentinos. Anotar el pedido y el
+cumplimiento permite distinguir, por ejemplo, una advertencia que aparece cuando recién se menciona una operación de
+otra que llega después de que la persona ya la realizó. Ambas pueden contar como detecciones, pero ofrecen márgenes de
+intervención distintos.
 
-*Tabla 3.4. Dimensiones del aporte experimental.*
-
-| Dimensión | Aporte del trabajo |
-|---|---|
-| Conversación en curso | Se evalúa el riesgo a medida que se incorpora cada intervención de quien llama |
-| Procesamiento local | Se mide el costo de los componentes en teléfonos y se documentan las condiciones de cada prueba |
-| Anticipación del aviso | Se registra su posición respecto del primer pedido riesgoso y del cumplimiento, cuando esos eventos aparecen |
-| Falsas alarmas | Se informa la proporción de llamadas legítimas que recibieron un aviso |
-| Datos | Se documenta un corpus en español con marcas de pedido y cumplimiento |
-
-Esta formulación permite evaluar dos condiciones para que un aviso resulte útil. Debe llegar cuando la persona
-todavía puede actuar y debe evitar interrumpir sistemáticamente las conversaciones legítimas. La metodología
-del capítulo 6 define cómo se mide cada condición.
+Para interpretar ese margen también hay que observar las conversaciones legítimas. Un detector que avisa ante cada
+mención de un código probablemente avise temprano en algunas estafas. Las llamadas legítimas permiten comprobar
+cuánto cuesta esa estrategia en interrupciones indebidas. Por eso la evaluación informa conjuntamente la detección,
+la anticipación y las falsas alarmas. Las mediciones de latencia y memoria en teléfonos muestran, por separado, qué
+recursos exige ejecutar los componentes en el dispositivo. El capítulo 6 detalla el procedimiento y los capítulos
+8 y 9 presentan las comparaciones y sus límites.
 
 ---
 
@@ -927,6 +936,9 @@ https://www.galicia.ar/personas/educacion-financiera/alerta-por-estafa-de-pantal
 † BothBosu. (s. f.). *scam-dialogue* [Conjunto de datos]. Hugging Face.
 https://huggingface.co/datasets/BothBosu/scam-dialogue [3]
 
+Dao, H., Chawla, G., Banda, R., & DeLeeuw, C. (2025). *Real-world En call center transcripts dataset with PII redaction*
+[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3]
+
 Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. En
 *Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3]
 
@@ -994,6 +1006,10 @@ Losada, D. E., Crestani, F., & Parapar, J. (2017). eRISK 2017: CLEF lab on early
 Experimental foundations. En *Experimental IR meets multilinguality, multimodality, and interaction: CLEF 2017*.
 Springer. https://doi.org/10.1007/978-3-319-65813-1_30 [3]
 
+Ma, Z., Wang, P., Huang, M., Wang, J., Wu, K., Lv, X., Pang, Y., Yang, Y., Tang, W., & Kang, Y. (2025).
+*TeleAntiFraud-28k: An audio-text slow-thinking dataset for telecom fraud detection* [Preprint]. arXiv.
+https://arxiv.org/abs/2503.24115 [3]
+
 Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press.
 https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
 
@@ -1045,8 +1061,6 @@ Sim, J. Y., & Kim, S. H. (2025). *Detecting voice phishing with precision: Fine-
 
 † SK Telecom. (s. f.). [Servicio de detección de vishing en el teléfono]. SK Telecom Newsroom.
 https://news.sktelecom.com/221425 [1]
-
-† TeleAntiFraud-28k. (2025). [Preprint]. arXiv. https://arxiv.org/abs/2503.24115 [3]
 
 Traister, E., Ng, D. T., Zhang, S., Guo, H., Duong, T., Wu, T., Zhou, Y., Shen, X., Wu, J., & Ren, S. (2026). *A
 corpus of real scam- and spam-call conversations from an active voice-agent honeypot* [Preprint]. arXiv.
