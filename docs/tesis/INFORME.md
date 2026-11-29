@@ -1,3 +1,115 @@
+---
+title: Detección incremental y explicable de vishing en conversaciones de voz en español
+subtitle: |
+  ![Logo de la Universidad del Norte Santo Tomás de Aquino](logo-unsta.png){width=39%}\
+  Universidad del Norte Santo Tomás de Aquino\
+  Facultad de Ingeniería\
+  Ingeniería en Informática · Plan 2008\
+  Proyecto Final Integrador\
+  Tutor · Ing. Ernesto Rico\
+  2026
+author:
+  - Ignacio Albarracín
+  - Mateo Antenucci
+  - Luciano Grosso
+  - Evaristo Villalobo
+---
+
+<!-- Logo institucional: https://www.unsta.edu.ar/wp-content/uploads/2026/09/UNSTA-vectores-03.png -->
+
+> **Estado: propuesta sin discutir.** El título de la carátula es el de trabajo. Su formulación definitiva
+> sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
+> El resumen y el abstract se revisarán con los capítulos de resultados y conclusiones.
+
+# Resumen
+
+Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
+riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
+una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
+
+Se desarrolló un prototipo que transcribe el audio con Parakeet y estima el riesgo con Gemma 4 E2B. El detector
+consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
+alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
+seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
+en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
+reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
+observable, cuando correspondía.
+
+En el conjunto reservado, el detector emitió menos falsas alarmas que las reglas de palabras clave y avisó a
+tiempo en una proporción menor de estafas con pedido. La frecuencia de falsas alarmas fue mayor en las
+transcripciones de llamadas legítimas de un centro de atención que en las legítimas sintéticas. Por separado, se
+demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midió el costo de ejecución
+de los componentes en teléfonos. Los resultados caracterizan el compromiso entre anticipación y falsas alarmas
+en las condiciones de ensayo y aportan evidencia para estudiar una futura integración en la telefonía del
+dispositivo.
+
+**Palabras clave.** Vishing, detección incremental, falsas alarmas, reconocimiento automático del habla, modelos
+de lenguaje pequeños, inferencia local.
+
+# Abstract
+
+A vishing warning can help the person answering a call if it appears before they comply with a risky request.
+This study examined when an incremental detector can warn of a potential scam in a Spanish-language call and
+how often it issues warnings in legitimate calls.
+
+The prototype transcribes audio with Parakeet and estimates risk with Gemma 4 E2B. At the end of each caller
+turn, the detector queries the model using the conversation so far. When the score reaches the threshold,
+the detector issues a warning and generates a reason. The final evaluation compared the selected configuration
+with keyword rules and an alternative detector configuration. The study used written Spanish-language
+conversations based on Argentine scenarios, held out during development, and translated transcripts of real
+calls from two sources. Where applicable, the first warning was located relative to the first risky request and
+the first observable instance of compliance.
+
+On the held-out set, the detector raised fewer false alarms than the keyword rules and issued a timely warning
+in a smaller proportion of scams with a risky request. The false-alarm rate was higher on transcripts of
+legitimate call-centre calls than on synthetic legitimate calls. In separate tests, the path from audio to warning
+was demonstrated on an internet call, and the cost of running the components was measured on smartphones.
+The results characterise the trade-off between early warnings and false alarms under the test conditions and
+provide evidence for studying future integration with a phone's calling functions.
+
+**Keywords.** Vishing, incremental detection, false alarms, automatic speech recognition, small language models,
+on-device inference.
+
+# Índices de figuras y tablas
+
+## Figuras
+
+- [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
+
+## Tablas
+
+- [Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones](#38-datos-para-detectar-vishing).
+- [Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos](#39-sistemas-existentes).
+- [Tabla 7.1. Evolución de la configuración, por componente](#79-cómo-evolucionó-la-configuración).
+- [Tabla 7.2. Riesgos principales y su desenlace](#710-riesgos-principales).
+
+# Lista de siglas y símbolos
+
+| Sigla o símbolo | Significado |
+|---|---|
+| ANSES | Administración Nacional de la Seguridad Social |
+| ASR | Reconocimiento automático del habla |
+| BCRA | Banco Central de la República Argentina |
+| CER | Tasa de error por carácter |
+| CPU | Unidad central de procesamiento |
+| GPU | Unidad de procesamiento gráfico |
+| LLM | Modelo de lenguaje grande |
+| RMS | Valor cuadrático medio del audio |
+| RTF | Factor de tiempo real, cociente entre el tiempo de cómputo y la duración del audio |
+| SLM | Modelo de lenguaje pequeño |
+| TF-IDF | Frecuencia del término ponderada por la inversa de su frecuencia documental |
+| TTS | Síntesis de voz a partir de texto |
+| UNSTA | Universidad del Norte Santo Tomás de Aquino |
+| VAD | Detección de actividad de voz |
+| VoIP | Voz sobre protocolo de internet |
+| WER | Tasa de error por palabra |
+| $T_A$ | Instante del primer aviso |
+| $T_R$ | Instante del primer pedido riesgoso |
+| $T_C$ | Instante del primer cumplimiento observable |
+| $L_R$, $L_C$ | Márgenes del aviso respecto del pedido y del cumplimiento |
+
+---
+
 # Capítulo 1. Introducción
 
 ## 1.1. Contexto

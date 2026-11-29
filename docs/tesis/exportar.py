@@ -22,21 +22,18 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 SALIDA = RAIZ / "artifacts"
 
-TITULO = "Detección incremental y explicable de vishing en conversaciones de voz en español"
-AUTORES = ["Albarracín, Ignacio", "Antenucci, Mateo", "Grosso, Luciano", "Villalobo, Evaristo"]
-SUBTITULO = (
-    "Proyecto Final Integrador · Ingeniería en Informática · "
-    "Universidad del Norte Santo Tomás de Aquino · Tutor: Ing. Ernesto Rico · 2026"
-)
-
 # Tablas alineadas a la izquierda y que pueden partirse entre páginas; cada capítulo, en página nueva.
 ESTILO_PDF = """
 #show figure: set block(breakable: true)
 #show table.cell: set align(left)
 #show table.cell: set par(justify: false)
 #show table.cell: set text(size: 9.5pt)
+#show outline: set text(size: 10.5pt)
+#show outline: it => { pagebreak(weak: true); it }
 #show heading.where(level: 1): it => { pagebreak(weak: true); it }
 """
+
+SALTO_PAGINA_WORD = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
 
 MARCAS = ("> **Estado: propuesta sin discutir.**", "> **Corregir:**", "> **Falta fuente:**", "> **Nota de edición.**")
 
@@ -90,7 +87,7 @@ def main() -> None:
     if not args.con_marcas:
         texto = quitar_marcas(texto)
     # Los enlaces a otros archivos del repositorio no sirven fuera de él: queda solo el texto.
-    texto = re.sub(r"\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", texto)
+    texto = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", texto)
 
     SALIDA.mkdir(exist_ok=True)
     nombre = "INFORME-con-marcas" if args.con_marcas else "INFORME"
@@ -99,12 +96,9 @@ def main() -> None:
         fuente = Path(tmp) / "informe.md"
         fuente.write_text(texto, encoding="utf-8")
         comun = [
-            "pandoc", str(fuente), "--from", "markdown-yaml_metadata_block", "--toc", "--toc-depth=2",
-            "--metadata", f"title={TITULO}", "--metadata", f"subtitle={SUBTITULO}", "--metadata", "lang=es-AR",
-            "--metadata", "toc-title=Índice",
+            "pandoc", str(fuente), "--from", "markdown+gfm_auto_identifiers", "--toc", "--toc-depth=2",
+            "--resource-path", str(AQUI), "--metadata", "lang=es-AR", "--metadata", "toc-title=Índice general",
         ]
-        for autor in AUTORES:
-            comun += ["--metadata", f"author={autor}"]
         pdf, docx = SALIDA / f"{nombre}.pdf", SALIDA / f"{nombre}.docx"
         estilo = Path(tmp) / "estilo.typ"
         estilo.write_text(ESTILO_PDF, encoding="utf-8")
@@ -113,7 +107,9 @@ def main() -> None:
                      "-V", "margin.y=2.5cm", "-H", str(estilo), "-o", str(pdf)],
             check=True,
         )
-        subprocess.run(comun + ["-o", str(docx)], check=True)
+        salto = Path(tmp) / "salto.xml"
+        salto.write_text(SALTO_PAGINA_WORD, encoding="utf-8")
+        subprocess.run(comun + ["-B", str(salto), "-o", str(docx)], check=True)
     print(f"Listo: {pdf.relative_to(RAIZ)} y {docx.relative_to(RAIZ)}")
 
 
