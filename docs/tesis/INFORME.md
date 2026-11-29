@@ -600,52 +600,35 @@ Se eligió Parakeet TDT 0.6B v3, en una versión cuantizada a 8 bits, ejecutada 
 Durante una intervención larga puede generar borradores a partir del fragmento disponible. Cuando este se cierra,
 se genera el texto final que pasa al armado de turnos.
 
-La versión de Zipformer distribuida por Kroko se había ensayado porque producía resultados parciales a medida que
-entraba el audio. Las primeras pruebas con voz sintetizada permitieron verificar esa integración. Al incorporar
-grabaciones humanas, la variante probada partió palabras y confundió términos que interesaban para la detección.
-La selección cambió a Parakeet después de contrastar las transcripciones en esas condiciones. El alcance de esa
-comparación es la variante de Zipformer y las voces ensayadas.
-
-También se ensayó el propio Gemma 4 E2B como transcriptor, aprovechando que admite audio (Gemma Team,
-Google DeepMind, 2026). Usar el mismo modelo para transcribir y estimar riesgo simplificaría la cantidad de
-componentes. Sobre el mismo audio sintético, Gemma tardó más y cometió más errores de transcripción que Parakeet,
-incluidas confusiones en cifras dictadas. Se conservó el reconocedor especializado.
+La elección se apoyó en la calidad de las transcripciones obtenidas con voz humana. La sección 7.5 describe
+el cambio desde Zipformer de Kroko y la prueba de usar Gemma 4 E2B para transcribir.
+La sección 8.1 presenta las comparaciones de reconocimiento.
 
 ## 5.2. Silero y el corte por silencio
 
 Una pausa breve puede ser una vacilación dentro de una misma frase. Si el sistema cierra el fragmento demasiado pronto,
 el reconocedor recibe menos contexto y puede separar una expresión que se entiende completa. Si espera demasiado, el
-texto llega más tarde. Para observar ese compromiso se volvió a procesar el mismo audio con distintos niveles de
-energía y duraciones de silencio, y se compararon los cortes, la demora y el contenido de la transcripción.
+texto llega más tarde.
 
 La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS) permanece por debajo
 de 0,008 durante 0,8 s. Un ruido sostenido también puede superar el umbral de energía. Por eso se incorporó Silero VAD,
 un detector de actividad de voz. Con un umbral de 0,5, el filtro cuenta los bloques que contienen habla y permite
 descartar fragmentos con actividad de voz insuficiente (Silero Team, 2026).
 
-También se probó que Silero decidiera dónde cortar. Con un umbral de 0,9 y un silencio de 0,3 s, la alternativa
-entregó antes la frase final y conservó más términos críticos en los diálogos guionados. A la vez, produjo más
-fragmentos y un mayor error de transcripción global. Se eligió el corte por energía con Silero como filtro porque
-conservó mejor la continuidad del texto en esos diálogos. La sección correspondiente del capítulo 8 presenta los
-resultados de ambas variantes.
+Se mantuvo el corte por energía porque dio transcripciones con menos fragmentación y menor error global en los
+diálogos guionados. La sección 7.5 sitúa esta decisión en la prueba con voz humana y la sección 8.1 compara los
+resultados.
 
 Los 0,8 s corresponden al cierre de un fragmento acústico. El agrupamiento posterior puede reunir varios fragmentos
 antes de cerrar un turno de quien llama y consultar al detector. El capítulo 4 describe ese segundo cierre.
 
 ## 5.3. Elección del modelo de lenguaje
 
-Se ensayaron tres tamaños de Qwen 3.5 para evaluar qué se ganaba al usar más parámetros dentro de una misma familia.
-También se probó una cascada inicial que derivaba casos de un clasificador basado en RoBERTuito a Llama 3.2
-(Pérez et al., 2022). Estas alternativas permitieron comparar el costo de consultar al modelo con la capacidad de
-detectar indicios a partir de la transcripción disponible.
-
-Se eligió Gemma 4 E2B con pesos cuantizados en la variante Q4_K_M y sin ajustar sus parámetros con el corpus. En la
-comparación inicial sobre una muestra de desarrollo, avisó en todas las estafas de la muestra y produjo pocas
-falsas alarmas. Eso justificó ampliar las pruebas con ese modelo. Los ensayos posteriores midieron el costo de las
-consultas y permitieron ajustar las instrucciones y la política de aviso.
-La configuración evaluada consulta directamente a Gemma. Un clasificador previo podía reducir la cantidad de
-consultas, pero en desarrollo también evitaba que el modelo leyera tramos que necesitaba para advertir. El capítulo
-7 describe cómo se llegó a prescindir de ese filtro y el capítulo 8 presenta la comparación.
+El detector usa Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) con pesos cuantizados en la variante Q4_K_M y sin
+ajustar sus parámetros con el corpus. Su desempeño en una muestra de desarrollo justificó ampliar las pruebas con
+ese modelo. La configuración evaluada lo consulta directamente al cerrar cada turno de quien llama, hasta que
+emite el primer aviso. El capítulo 7 describe los ensayos con Qwen 3.5, la cascada de RoBERTuito y Llama 3.2,
+y el descarte del filtro previo. El capítulo 8 presenta las comparaciones.
 
 La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El
 valor generado se usa como puntaje operativo y se compara con el umbral de aviso. El procedimiento mide el desempeño
@@ -773,8 +756,14 @@ Para observar qué cambiaba al salir del corpus sintético se evaluaron dos fuen
 KorCCVi se seleccionaron transcripciones de estafas coreanas con varios turnos y contexto suficiente para ubicar el
 primer pedido cuando era observable (selfcontrol7, s. f.). La selección conservó casos con comienzo registrado,
 fragmentos que empezaban con la conversación en curso y casos con un pedido dudoso o ausente. Se tradujeron al
-español neutro manteniendo el contexto coreano. Una parte de las marcas se preparó a partir de fichas humanas y el
-resto mediante asistentes de IA. La traducción se usó sin revisión bilingüe humana.
+español neutro manteniendo el contexto coreano.
+
+Para una parte de KorCCVi, un integrante completó fichas de lectura sobre el texto traducido. Identificó a la
+persona protegida, registró el pedido y el cumplimiento observables y anotó en qué punto de la conversación
+encontró un motivo concreto para sospechar. Las fichas aportaron marcas de referencia para la evaluación.
+El punto de primera sospecha quedó registrado para interpretar el momento del aviso en una lectura caso por caso.
+Para el resto del conjunto, las marcas se prepararon con asistentes de IA. Las fichas reflejan el juicio de una
+sola persona sobre el texto traducido. Las traducciones se usaron sin revisión bilingüe.
 
 De CallCenterEN se tomaron transcripciones en inglés de llamadas comerciales (Dao et al., 2025). Se hizo una
 selección reproducible por rubro y duración. El conjunto principal de legítimas quedó formado por llamadas de
@@ -819,10 +808,12 @@ informaron con intervalos del 95 % por el método de Wilson (1927). Para compara
 casos se usó la variante exacta de la prueba de McNemar (1947), basada en las conversaciones donde sus resultados
 discreparon.
 
-La revisión humana de las marcas sintéticas se limitó a una muestra de desarrollo elegida para examinar casos
-difíciles, con conocimiento previo de la clase en una parte. El test sintético se evaluó con la referencia del
-corpus. No hubo una anotación humana independiente del test ni una medida de acuerdo entre personas para esas
-marcas. Este límite afecta especialmente los casos en que el pedido se completa a lo largo de varias intervenciones.
+Sobre una muestra de desarrollo se hizo una comparación exploratoria entre el primer aviso del detector y la
+primera sospecha anotada por un integrante del equipo. Se miró caso por caso qué señal había motivado la sospecha
+y si el detector avisaba antes, en una línea cercana o después. La muestra se eligió para examinar casos difíciles
+y la clase se conocía de antemano en una parte. El test sintético se evaluó con las marcas del generador.
+Quedaron pendientes una revisión humana independiente del test y una medición del acuerdo sobre las marcas,
+especialmente en los casos en que el pedido se completa a lo largo de varias intervenciones.
 
 ### 6.3.5. Ensayos con voz y en teléfonos
 
@@ -867,20 +858,16 @@ ejecución y análisis con una reserva ficticia y un servidor simulado. Las prue
 comportamiento del procedimiento. Las mediciones sobre datos y equipos reales se hicieron en los ensayos descritos
 en los capítulos 8 y 9.
 
-## 6.5. Ética y tratamiento de datos
+## 6.5. Grabaciones y tratamiento de datos
 
-El corpus propio se escribió con identidades y situaciones ficticias. Las llamadas de prueba con voz humana fueron
-guionadas y se realizaron con participantes adultos que aceptaron la grabación. Los audios de esas sesiones y los
-consentimientos firmados se guardaron fuera del repositorio. La demostración de laboratorio conservó materiales
-de prueba para comparar transcripciones. El diseño de integración en el teléfono prevé procesar los datos de la
-llamada en el dispositivo y descartar el audio y el texto al terminar su uso.
+El corpus propio se escribió con identidades y situaciones ficticias. Para las pruebas de voz, integrantes del
+equipo grabaron entre sí lecturas y llamadas guionadas. Los audios se usaron para comparar transcripciones y se
+guardaron fuera del repositorio. En el repositorio quedaron los guiones, las configuraciones y las salidas de análisis.
 
-En los conjuntos externos se trabajó a partir de las transcripciones. En CallCenterEN se reemplazaron los
-marcadores de datos ocultos por valores ficticios, y el material de origen y las correspondencias quedaron en
-custodia separada. Los conjuntos traducidos se incorporaron al repositorio del proyecto. Las fuentes declaran
-restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Se registraron las versiones de origen
-y las limitaciones de la traducción y de la revisión de hablantes. El tratamiento previsto para una eventual
-integración se describe en el capítulo 4.
+Los conjuntos externos se prepararon a partir de transcripciones. En CallCenterEN se sustituyeron los marcadores
+de datos ocultos por valores ficticios y se guardaron aparte los archivos de origen y correspondencia. Las
+versiones traducidas se incorporaron al repositorio del proyecto. Las fichas de ambas fuentes indican restricciones
+de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.).
 
 ---
 
@@ -1020,17 +1007,18 @@ previo quedó adoptado en esta etapa y salió en la 6.
 
 **Qué se probó.**
 
-- **El reconocedor de voz elegido con voz sintética** (Zipformer, que transcribe mientras se habla). Con voz real
-  transcribió mal.
+- **Zipformer de Kroko,** el reconocedor ensayado con voz sintética. En las primeras pruebas con voz humana partió
+  palabras y confundió términos de interés para la detección.
 - **Parakeet,** que transcribe por frases, con dos formas de cortar la frase: un detector de actividad de voz (Silero),
-  o la energía del audio con Silero solo como filtro de lo que no es voz. La segunda dio menos errores y no partió las
-  frases (sección 8.1).
+  o la energía del audio con Silero solo como filtro de voz. La segunda dio menos errores y produjo menos
+  fragmentos en los diálogos guionados (sección 8.1).
 - **La captura del audio.** El prototipo toma por separado el micrófono de la persona y el audio de la otra parte en una
   videollamada. Cada voz llega por su canal, sin necesidad de separar hablantes.
 - **Nueve llamadas guionadas con dos voces.** El recorrido funcionó de punta a punta, con aviso en las estafas y sin
   aviso en las legítimas. La consulta al modelo tardó varios segundos en la computadora de la demostración.
-- **El mismo modelo de lenguaje como reconocedor de voz,** para tener un componente menos. Transcribió peor que
-  Parakeet, perdió cifras dictadas y fue mucho más lento (sección 8.1).
+- **Gemma 4 E2B como reconocedor de voz,** para usar el mismo modelo en la transcripción y la detección. En el
+  ensayo con audio sintético transcribió peor que Parakeet y tardó más. Parte de los errores afectó cifras
+  dictadas (sección 8.1).
 
 **Qué cambió.** El reconocedor de voz. Y una segunda lección de método, que se repitió en la etapa 8: lo que se mide con
 datos sintéticos no anticipa lo que pasa con datos reales.
@@ -1396,7 +1384,7 @@ Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, 
 
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
-European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3, 5]
+European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3]
 
 Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., & Tiangratanakul, N. (2026).
 *Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a small language model* (versión 2)
