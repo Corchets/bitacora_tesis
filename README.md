@@ -58,8 +58,7 @@ bitacora_tesis/
 │   │   ├── PRIMERA-INVESTIGACION-MODELOS.md # Antecedente: recorte inicial de D09
 │   │   ├── VENTANA-DE-CONTEXTO-Y-ALERTA.md # Antecedente: propuesta de ventana y alerta para D08
 │   │   ├── ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md # Antecedente: marco teórico de #27
-│   │   ├── CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md  # Antecedente: marco de #27 frente al spike #29
-│   │   └── GUIA-CORRIDA-LABORATORIO.md # Antecedente: corrida del spike #29
+│   │   └── CONTRASTE-NLP-TEORIA-Y-LABORATORIO.md  # Antecedente: marco de #27 frente al spike #29
 │   ├── corpus/
 │   │   ├── PRIVACIDAD-DEL-SISTEMA.md    # Privacidad por diseño on-device, Ley 25.326 y permisos Android
 │   │   ├── CATALOGO-ESCENARIOS.csv      # Inventario estructurado de semillas de fraude y control

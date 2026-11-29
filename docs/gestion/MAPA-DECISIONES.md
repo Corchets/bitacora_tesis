@@ -1,7 +1,6 @@
 # Mapa de decisiones
 
-**Destino:** Plan de Trabajo aprobado y ruta sin decisiones críticas abiertas para
-ejecutar y evaluar el Proyecto Final de vishing.
+**Destino:** ruta sin decisiones críticas abiertas para ejecutar y evaluar el Proyecto Final de vishing.
 
 Cada decisión debe tener una sola fuente de verdad. Cuando una decisión técnica amerite detalle, se crea un
 ADR en [`docs/ingenieria/adr/`](../ingenieria/adr/) y desde aquí solo se enlaza su conclusión.

@@ -21,6 +21,12 @@
 
 > La versión final debe respetar los [requisitos académicos](REQUISITOS-ACADEMICOS.md).
 
+> **Nota del 2026-11-28:** es el plan con que arrancamos en septiembre de 2026, para uso interno del equipo. No se
+> actualiza: varias cosas cambiaron en el camino (el piloto con voz y la comparación con transcripción manual no se
+> hicieron, el alcance se acotó a llamadas entrantes de números no agendados, el cronograma se movió). Lo que se hizo
+> está en el [informe](../tesis/INFORME.md): objetivos, preguntas, alcance y exclusiones en el capítulo 2, etapas y
+> riesgos en el capítulo 7. La historia completa, en el [mapa del proceso](../tesis/MAPA-DEL-PROCESO.md).
+
 ## 1. Resumen de la propuesta
 
 El vishing es una modalidad de ingeniería social realizada mediante llamadas de voz en la que un atacante intenta obtener información sensible, inducir una transferencia o provocar otra acción riesgosa. Las defensas basadas únicamente en la reputación del número no pueden reconocer necesariamente llamadas originadas desde números todavía no reportados ni explicar la maniobra que ocurre durante la
