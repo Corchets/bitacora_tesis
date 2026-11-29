@@ -572,6 +572,318 @@ recursos exige ejecutar los componentes en el dispositivo. El capítulo 6 detall
 
 ---
 
+# Capítulo 5. Tecnologías
+
+La elección de las tecnologías dependió de dos condiciones. Por un lado, el reconocedor debía entregar texto mientras
+la conversación seguía y conservar palabras que podían cambiar el sentido de un pedido. Por otro, el detector debía
+poder consultar repetidamente un modelo de lenguaje dentro del presupuesto de memoria y tiempo de un teléfono.
+La Tabla 5.1 ubica cada entorno en el estudio. Las comparaciones entre alternativas se desarrollan en el capítulo 8.
+
+*Tabla 5.1. Entornos de ejecución y propósito de los ensayos.*
+
+| Entorno | Qué se ejecutó | Para qué se usó |
+|---|---|---|
+| Computadoras de desarrollo | Reconocedores locales y modelos de lenguaje en una Mac con M1 y en computadoras con GPU, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo de ejecución |
+| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
+| Demostración VoIP en la Mac | Parakeet con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
+| Samsung Galaxy A56 | Gemma 4 E2B con `llama.cpp` en Android, principalmente en CPU | Medir el tiempo por consulta y explorar ajustes del motor |
+| iPhone 15 Pro Max | `llama.cpp` en CPU y con Metal. En otro ensayo se ejecutó también Parakeet | Medir la latencia y observar el costo de ejecutar ambos componentes al mismo tiempo |
+
+Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. En la prueba combinada
+del iPhone, el reconocedor leyó audio preparado y el detector recibió las líneas de referencia al ritmo de ese audio.
+Esta disposición permitió medir la convivencia de los componentes con una carga comparable entre ensayos.
+
+## 5.1. Reconocimiento automático del habla
+
+Se eligió Parakeet TDT 0.6B v3, en una versión cuantizada a 8 bits, ejecutada de forma local mediante
+`sherpa-onnx` (NVIDIA, s. f.; K2-FSA, s. f.). El reconocedor trabaja sobre fragmentos de audio acumulados.
+Durante una intervención larga puede generar borradores a partir del fragmento disponible. Cuando este se cierra,
+se genera el texto final que pasa al armado de turnos.
+
+La versión de Zipformer distribuida por Kroko se había ensayado porque producía resultados parciales a medida que
+entraba el audio. Las primeras pruebas con voz sintetizada permitieron verificar esa integración. Al incorporar
+grabaciones humanas, la variante probada partió palabras y confundió términos que interesaban para la detección.
+La selección cambió a Parakeet después de contrastar las transcripciones en esas condiciones. El alcance de esa
+comparación es la variante de Zipformer y las voces ensayadas.
+
+También se ensayó el propio Gemma 4 E2B como transcriptor, aprovechando que admite audio (Gemma Team,
+Google DeepMind, 2026). Usar el mismo modelo para transcribir y estimar riesgo simplificaría la cantidad de
+componentes. Sobre el mismo audio sintético, Gemma tardó más y cometió más errores de transcripción que Parakeet,
+incluidas confusiones en cifras dictadas. Se conservó el reconocedor especializado.
+
+## 5.2. Silero y el corte por silencio
+
+Una pausa breve puede ser una vacilación dentro de una misma frase. Si el sistema cierra el fragmento demasiado pronto,
+el reconocedor recibe menos contexto y puede separar una expresión que se entiende completa. Si espera demasiado, el
+texto llega más tarde. Para observar ese compromiso se volvió a procesar el mismo audio con distintos niveles de
+energía y duraciones de silencio, y se compararon los cortes, la demora y el contenido de la transcripción.
+
+La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS) permanece por debajo
+de 0,008 durante 0,8 s. Un ruido sostenido también puede superar el umbral de energía. Por eso se incorporó Silero VAD,
+un detector de actividad de voz. Con un umbral de 0,5, el filtro cuenta los bloques que contienen habla y permite
+descartar fragmentos con actividad de voz insuficiente (Silero Team, 2026).
+
+También se probó que Silero decidiera dónde cortar. Con un umbral de 0,9 y un silencio de 0,3 s, la alternativa
+entregó antes la frase final y conservó más términos críticos en los diálogos guionados. A la vez, produjo más
+fragmentos y un mayor error de transcripción global. Se eligió el corte por energía con Silero como filtro porque
+conservó mejor la continuidad del texto en esos diálogos. La sección correspondiente del capítulo 8 presenta los
+resultados de ambas variantes.
+
+Los 0,8 s corresponden al cierre de un fragmento acústico. El agrupamiento posterior puede reunir varios fragmentos
+antes de cerrar un turno de quien llama y consultar al detector. El capítulo 4 describe ese segundo cierre.
+
+## 5.3. Elección del modelo de lenguaje
+
+Se ensayaron tres tamaños de Qwen 3.5 para evaluar qué se ganaba al usar más parámetros dentro de una misma familia.
+También se probó una cascada inicial que derivaba casos de un clasificador basado en RoBERTuito a Llama 3.2
+(Pérez et al., 2022). Estas alternativas permitieron comparar el costo de consultar al modelo con la capacidad de
+detectar indicios a partir de la transcripción disponible.
+
+Se eligió Gemma 4 E2B con pesos cuantizados en la variante Q4_K_M y sin ajustar sus parámetros con el corpus. En la
+comparación inicial sobre una muestra de desarrollo, avisó en todas las estafas de la muestra y produjo pocas
+falsas alarmas. Eso justificó ampliar las pruebas con ese modelo. Los ensayos posteriores midieron el costo de las
+consultas y permitieron ajustar las instrucciones y la política de aviso.
+La configuración evaluada consulta directamente a Gemma. Un clasificador previo podía reducir la cantidad de
+consultas, pero en desarrollo también evitaba que el modelo leyera tramos que necesitaba para advertir. El capítulo
+7 describe cómo se llegó a prescindir de ese filtro y el capítulo 8 presenta la comparación.
+
+La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El
+valor generado se usa como puntaje operativo y se compara con el umbral de aviso. El procedimiento mide el desempeño
+de esa decisión. La consulta del motivo se realiza al emitir el aviso, de modo que la explicación tenga un costo por
+llamada y el puntaje pueda obtenerse con una salida corta en cada consulta.
+
+## 5.4. Motores de inferencia y herramientas
+
+Ollama se usó como servidor de inferencia en la computadora de la demostración y en la máquina de Colab (Ollama,
+s. f.). En las pruebas móviles se utilizó `llama.cpp` con pesos en formato GGUF. Este motor permitió medir la
+ejecución en CPU y, en el iPhone, con Metal como interfaz de cómputo para la GPU (ggml-org, s. f.; Apple, s. f.).
+Se registraron por separado el entorno y la configuración de cada corrida porque los cambios de motor y de
+parámetros de ejecución podían modificar el puntaje de algunas consultas.
+
+Para reducir la demora en el teléfono se probó prellenar el comienzo fijo de la respuesta y dejar que el modelo
+generara el número del riesgo. La comparación midió la latencia y verificó la posición del primer aviso sobre los
+mismos diálogos. La evaluación final en Colab mantuvo la salida cortada después del campo de riesgo. El cambio en
+el teléfono se estudió como una optimización del costo de ejecución.
+
+Los experimentos y el cálculo de métricas se implementaron principalmente en Python. Se usaron Git y GitHub para
+versionar la implementación y coordinar el trabajo, y `unittest` y el ejecutor de pruebas de Node.js para automatizar
+verificaciones. Como recursos de evaluación sobre texto se incorporaron dos conjuntos externos, KorCCVi y
+CallCenterEN. Su selección, traducción y uso se detallan en la sección 6.3.3.
+
+---
+
+# Capítulo 6. Metodologías
+
+El equipo trabajó en ciclos de desarrollo y revisión. Para evaluar el detector se siguió un procedimiento distinto,
+con conjuntos separados para elegir la configuración y medirla. Esa separación permitió que las observaciones de
+desarrollo guiaran el diseño mientras el conjunto reservado se mantenía fuera de esas decisiones.
+
+## 6.1. Metodología de trabajo del equipo
+
+### 6.1.1. Trabajo iterativo y seguimiento por tickets
+
+Se adoptó una forma de trabajo ágil, con ciclos semanales. Los hitos agruparon resultados más amplios, como la primera
+integración o la evaluación final. Dentro de cada hito, el equipo dividió el trabajo en tickets de GitHub. Cada
+ticket describía un resultado observable y sus dependencias. Los integrantes tomaban tareas, trabajaban en ramas
+separadas y presentaban los cambios en solicitudes de integración para su revisión.
+
+Los resultados de una tarea podían cambiar el orden de las siguientes. Por ejemplo, la comparación con voces humanas
+motivó ensayos específicos de segmentación antes de cerrar la elección del reconocedor. Para que una decisión
+pudiera revisarse, se registraban las alternativas consideradas, la evidencia disponible y los límites de esa
+evidencia. Los experimentos conservaban sus entradas, parámetros y salidas de análisis en registros separados del
+seguimiento de tareas.
+
+### 6.1.2. Uso de asistentes de inteligencia artificial
+
+Se usaron asistentes de inteligencia artificial, entre ellos Claude, Codex y Gemini, como apoyo en la
+implementación, la revisión técnica, la búsqueda de fuentes y la redacción. En esos trabajos, la evidencia consistió
+en la fuente original consultada, las pruebas del código o los registros de ejecución, según correspondiera.
+La generación de conversaciones sintéticas y el procesamiento de los conjuntos externos también se apoyaron en
+modelos generativos. Se documentaron las instrucciones y se comprobaron la estructura de los archivos, la separación
+de los datos y la coherencia de las marcas. El alcance de la revisión humana varió según el conjunto y se especifica
+en las secciones siguientes.
+
+## 6.2. Revisión de literatura
+
+La revisión documental buscó identificar qué señales se usan para detectar vishing, cuándo pueden emitir un aviso
+los sistemas publicados y qué conjuntos de datos permiten estudiar esa oportunidad. También se consultaron trabajos
+sobre reconocimiento de voz, inferencia local, advertencias y restricciones de acceso al audio. El resultado se
+incorporó al marco teórico del capítulo 3 y sirvió para definir los escenarios del corpus y las medidas de
+anticipación.
+
+Se hicieron búsquedas por términos en español e inglés y consultas dirigidas a publicaciones académicas, repositorios
+de conjuntos de datos, documentación oficial y organismos argentinos. Se dio prioridad a fuentes primarias que
+permitieran verificar el método, la procedencia de los datos o las condiciones técnicas. Para comparar estudios se
+registró si evaluaban conversaciones completas o parciales, cómo habían formado sus conjuntos y qué medidas
+informaban. El registro de búsquedas cubre una parte del relevamiento. El trabajo presenta una revisión documental
+orientada a las preguntas de ingeniería.
+
+## 6.3. Metodología experimental
+
+### 6.3.1. Diseño de la evaluación y separación de datos
+
+La unidad de evaluación fue la conversación. El detector recibió en cada consulta el fragmento de conversación
+disponible hasta ese momento, con el rol de cada intervención. La clase y las marcas de referencia quedaron en
+archivos separados y se usaron para el análisis. En la configuración elegida, las consultas se hicieron en las
+líneas de quien llama y se detuvieron al primer aviso.
+
+Las alternativas se compararon sobre desarrollo. Para la evaluación final se fijaron el modelo, la instrucción,
+el umbral, los comparadores y las métricas antes de ejecutar el test. La instrucción final se eligió después de
+examinar resultados de desarrollo, por fuera de la regla escrita para seleccionar entre esas variantes. La reserva
+se mantuvo fuera de esa elección. Los dos comparadores principales fueron una variante anterior del detector y las
+reglas de palabras clave. Las proporciones se informaron con su incertidumbre y sin un criterio de aprobación.
+
+Antes de consultar al detector sobre la reserva se comprobó el formato de la respuesta y se volvió a correr sobre
+desarrollo para verificar si se obtenían resultados compatibles con las corridas de referencia. El primer intento se
+detuvo en ese control.
+Se reemplazó el valor de referencia único por el rango observado en corridas de desarrollo previas, con la misma
+tolerancia. Con ese cambio en el control y la configuración del detector ya fijada, se hizo una sola pasada oficial
+sobre el test. Las ejecuciones posteriores sobre esos casos se trataron como exploratorias.
+
+### 6.3.2. Construcción del corpus sintético
+
+Se definieron situaciones ficticias en español rioplatense a partir de modalidades documentadas, entre ellas la
+suplantación bancaria, el falso soporte y los engaños asociados con premios o beneficios. Cada situación indicó
+quién llamaba, por qué se producía el contacto y, cuando correspondía, qué pedido aparecía. A partir de ellas se
+generaron conversaciones con aclaraciones, objeciones y, en parte de los casos, una negativa o una interrupción.
+Algunas estafas se interrumpen antes de que se formule un pedido. La clase responde a la situación planteada y el
+detector solo dispone de los indicios que aparecen en la conversación.
+
+Para que la evaluación exigiera distinguir conversaciones parecidas, las legítimas incluyeron llamadas cotidianas,
+pedidos razonables y menciones de información sensible que nadie solicitaba. Por ejemplo, un comercio puede llamar
+para avisar que el código de retiro de un pedido se usa únicamente en el mostrador. El código
+aparece en la conversación, pero compartirlo por teléfono nunca forma parte del pedido. Estos casos se incluyeron
+para examinar si el detector distinguía el tema de la llamada de la acción que se le pedía a la persona.
+
+Al revisar la dirección de las llamadas, se observó que muchas legítimas del conjunto inicial eran iniciadas por
+la persona protegida, mientras que todas las estafas de esa reserva eran entrantes. El origen de la llamada podía
+anticipar la clase. Para la vista principal se prepararon legítimas entrantes de números no agendados, con
+conversaciones de extensión similar y una tanda separada para la reserva. Las legítimas anteriores se conservaron
+para un análisis aparte. Este cambio redujo el desequilibrio en quién llamaba. La generación en tandas distintas y
+el estilo compartido por los casos sintéticos siguieron siendo fuentes posibles de sesgo.
+
+Los casos y sus variantes se organizaron por situación de origen y la evaluación comprobó la identidad de los
+archivos mediante huellas digitales. Las particiones comparten familias de escenarios y un enfoque de generación.
+La separación documentada permite conocer qué casos intervinieron en cada etapa, mientras que el parentesco entre
+situaciones limita la independencia que se puede atribuir a los ejemplos.
+
+### 6.3.3. Conjuntos externos
+
+Para observar qué cambiaba al salir del corpus sintético se evaluaron dos fuentes de conversaciones reales. De
+KorCCVi se seleccionaron transcripciones de estafas coreanas con varios turnos y contexto suficiente para ubicar el
+primer pedido cuando era observable (selfcontrol7, s. f.). La selección conservó casos con comienzo registrado,
+fragmentos que empezaban con la conversación en curso y casos con un pedido dudoso o ausente. Se tradujeron al
+español neutro manteniendo el contexto coreano. Una parte de las marcas se preparó a partir de fichas humanas y el
+resto mediante asistentes de IA. La traducción se usó sin revisión bilingüe humana.
+
+De CallCenterEN se tomaron transcripciones en inglés de llamadas comerciales (Dao et al., 2025). Se hizo una
+selección reproducible por rubro y duración. El conjunto principal de legítimas quedó formado por llamadas de
+telecomunicaciones. A partir de las pausas de la transcripción se prepararon fragmentos, y asistentes de IA
+agruparon turnos, infirieron roles y tradujeron el contenido. La clasificación se hizo con dos anotaciones
+independientes por tanda y una tercera intervención en los desacuerdos pertinentes. La revisión y la adjudicación
+fueron automatizadas. Las ventas de seguros y equipamiento médico que quedaron en la zona gris se informaron por
+separado.
+
+KorCCVi permitió observar la detección sobre estafas reales traducidas y CallCenterEN aportó una medida de falsas
+alarmas para un tipo de llamada comercial legítima. Se informaron con denominadores propios. Las traducciones y la
+asignación de hablantes introducen incertidumbre, especialmente porque el detector se consulta al intervenir quien
+llama. Ambos conjuntos conservan el contexto de sus países de origen.
+
+### 6.3.4. Anotación y medidas de detección
+
+La referencia asignó a cada conversación una clase y, cuando correspondía, dos marcas. $T_R$ identifica el primer
+pedido riesgoso y $T_C$, su primer cumplimiento observable. La evidencia seleccionada ayuda a interpretar las marcas,
+que se usaron para contrastar el primer aviso $T_A$. La regla de evaluación fue la misma para la configuración
+seleccionada y sus comparadores.
+
+En el siguiente ejemplo ficticio, el detector emite su primer aviso después de leer la tercera línea.
+
+1. Quien llama. «Quería revisar un trámite con usted».
+2. Persona protegida. «¿Qué trámite?».
+3. Quien llama. «¿Me lee el código de verificación?».
+4. Persona protegida. «Prefiero hacer la consulta por mi cuenta».
+
+El pedido y el aviso quedan en la línea 3. El aviso cuenta como «a tiempo» y queda fuera del recuento «antes del
+pedido». Como la persona se negó, el cumplimiento queda sin marcar y el caso queda fuera del denominador de
+anticipación al cumplimiento.
+
+Para calcular la proporción de estafas avisadas se usaron todas las estafas. Para medir si el aviso llegó antes del
+pedido ($T_A < T_R$) o a tiempo ($T_A \leq T_R$) se usaron las estafas con pedido observable. Para medir el aviso
+antes del cumplimiento ($T_A < T_C$) se consideraron las estafas con cumplimiento observable. Dentro de cada
+denominador se conservaron los casos sin aviso. La tasa de falsas alarmas fue la proporción de llamadas legítimas
+que recibieron un aviso, desglosada también por tipo de legítima.
+
+En la evaluación sobre texto, la distancia entre eventos se expresó en líneas. La latencia por consulta se
+midió con el reloj de ejecución, independientemente de la ubicación textual del aviso. Las proporciones se
+informaron con intervalos del 95 % por el método de Wilson (1927). Para comparar los métodos sobre los mismos
+casos se usó la variante exacta de la prueba de McNemar (1947), basada en las conversaciones donde sus resultados
+discreparon.
+
+La revisión humana de las marcas sintéticas se limitó a una muestra de desarrollo elegida para examinar casos
+difíciles, con conocimiento previo de la clase en una parte. El test sintético se evaluó con la referencia del
+corpus. No hubo una anotación humana independiente del test ni una medida de acuerdo entre personas para esas
+marcas. Este límite afecta especialmente los casos en que el pedido se completa a lo largo de varias intervenciones.
+
+### 6.3.5. Ensayos con voz y en teléfonos
+
+Para comparar variantes del reconocedor se volvieron a procesar las mismas grabaciones, con cambios en el corte
+por energía, la duración de las pausas y el uso del filtro de voz. Se contrastaron las transcripciones con el
+texto de referencia y se midieron las tasas de error por palabra y por carácter, la conservación de términos
+críticos y la demora hasta cerrar el fragmento. Se usaron grabaciones de lectura y diálogos guionados con dos
+voces, bajo condiciones como voz baja, pausas y ruido de fondo. Las mediciones describen el reconocimiento
+en ese material. La evaluación final del detector se realizó sobre texto.
+
+En los teléfonos se usaron consultas de texto para medir latencia con entradas comparables. En el iPhone se
+contrastaron ejecuciones con CPU y con Metal. Otro ensayo comparó el detector solo con el detector y el
+reconocedor activos al mismo ritmo, con entradas separadas, para observar latencia y memoria durante la
+ejecución conjunta. La demostración VoIP ejercitó el recorrido desde el audio hasta el aviso por separado.
+
+### 6.3.6. Reproducibilidad y variabilidad
+
+En la evaluación final se registraron el conjunto y su partición, la versión del código, la configuración, la semilla,
+el modelo y su huella, el motor, el hardware y las salidas utilizadas por el análisis. Antes de la evaluación se
+comprobó la identidad de los archivos de la reserva mediante huellas SHA-256. La corrida produjo resultados por
+conversación y por consulta. Esto permitió recalcular las métricas y distinguir una salida inválida de una consulta
+válida con riesgo bajo. Una consulta inválida se registró como fallo técnico y no produjo aviso.
+
+En desarrollo se repitieron corridas para estimar cuánto podían cambiar las cifras con una misma configuración.
+Conservar el modelo y la semilla permitió repetir el procedimiento, y aun así se observaron diferencias entre
+sesiones y modos de ejecución. Por eso se registraron también el motor y sus parámetros, y se interpretaron las
+comparaciones pequeñas a la luz de la variación observada. En las pruebas de voz se conservaron las salidas de
+la comparación con diálogos guionados. La pérdida del audio original de esa corrida impide repetirla con las
+mismas grabaciones. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
+
+## 6.4. Pruebas y verificación del software
+
+Las pruebas unitarias verificaron comportamientos observables, como consolidar una transcripción parcial antes de
+agregarla al contexto, mantener separadas dos sesiones y emitir un solo aviso. Las pruebas de integración comprobaron
+que cada consulta recibiera únicamente el texto disponible hasta ese momento, que un fallo del servidor quedara
+registrado y que el cálculo de métricas tratara de forma consistente los casos con marcas ausentes. Se usaron
+respuestas simuladas del servidor para poder provocar errores de formato y verificar el manejo de esas condiciones.
+
+Se hicieron pruebas de humo con pocas entradas para confirmar que los componentes ejecutaban el recorrido previsto
+y entregaban resultados analizables. Antes de la evaluación final se ensayó el flujo completo de armado de conjuntos,
+ejecución y análisis con una reserva ficticia y un servidor simulado. Las pruebas de software verificaron el
+comportamiento del procedimiento. Las mediciones sobre datos y equipos reales se hicieron en los ensayos descritos
+en los capítulos 8 y 9.
+
+## 6.5. Ética y tratamiento de datos
+
+El corpus propio se escribió con identidades y situaciones ficticias. Las llamadas de prueba con voz humana fueron
+guionadas y se realizaron con participantes adultos que aceptaron la grabación. Los audios de esas sesiones y los
+consentimientos firmados se guardaron fuera del repositorio. La demostración de laboratorio conservó materiales
+de prueba para comparar transcripciones. El diseño de integración en el teléfono prevé procesar los datos de la
+llamada en el dispositivo y descartar el audio y el texto al terminar su uso.
+
+En los conjuntos externos se trabajó a partir de las transcripciones. En CallCenterEN se reemplazaron los
+marcadores de datos ocultos por valores ficticios, y el material de origen y las correspondencias quedaron en
+custodia separada. Los conjuntos traducidos se incorporaron al repositorio del proyecto. Las fuentes declaran
+restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Se registraron las versiones de origen
+y las limitaciones de la traducción y de la revisión de hablantes. El tratamiento previsto para una eventual
+integración se describe en el capítulo 4.
+
+---
+
 # Capítulo 7. Etapas del proyecto
 
 Este capítulo cuenta, una sola vez y en orden, cómo se llegó al sistema que describe el capítulo 4. El proyecto pasó por
@@ -940,8 +1252,8 @@ Administración Nacional de la Seguridad Social. (s. f.). *ANSES nunca solicita 
 bancaria*. Recuperado el 23 de septiembre de 2026, de
 https://www.anses.gob.ar/noticias/anses-nunca-solicita-datos-personales-claves-o-informacion-bancaria-0 [1, 3]
 
-† AIxBlock. (s. f.). *92k real-world call center scripts (English)* [Conjunto de datos]. Hugging Face.
-https://huggingface.co/datasets/AIxBlock/92k-real-world-call-center-scripts-english [3]
+AIxBlock. (s. f.). *92k real-world call center scripts (English)* [Ficha de conjunto de datos]. Hugging Face.
+Recuperado el 29 de noviembre de 2026, de https://huggingface.co/datasets/AIxBlock/92k-real-world-call-center-scripts-english [3, 6]
 
 Ampel, B., Samtani, S., & Chen, H. (2026). Automatically detecting voice phishing: A large audio model approach
 (VishGPT). *MIS Quarterly, 50*(2). https://aisel.aisnet.org/misq/vol50/iss2/9/ [1, 3]
@@ -949,6 +1261,9 @@ Ampel, B., Samtani, S., & Chen, H. (2026). Automatically detecting voice phishin
 Android Developers. (s. f.-a). *MediaRecorder.AudioSource*. https://developer.android.com/reference/android/media/MediaRecorder.AudioSource [2, 3]
 
 Android Developers. (s. f.-b). *Sharing audio input*. https://developer.android.com/media/platform/sharing-audio-input [2, 3]
+
+Apple. (s. f.). *Metal*. Apple Developer. Recuperado el 29 de noviembre de 2026, de
+https://developer.apple.com/metal/ [5]
 
 Apple Developer Technical Support. (2026, agosto). *Is there any supported API for a third party app to access live
 audio from a call it isn't itself carrying?* [Respuesta en foro]. Apple Developer Forums.
@@ -974,7 +1289,7 @@ https://www.galicia.ar/personas/educacion-financiera/alerta-por-estafa-de-pantal
 https://huggingface.co/datasets/BothBosu/scam-dialogue [3]
 
 Dao, H., Chawla, G., Banda, R., & DeLeeuw, C. (2025). *Real-world En call center transcripts dataset with PII redaction*
-[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3]
+[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3, 6]
 
 Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. En
 *Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3]
@@ -994,7 +1309,10 @@ Farafonova, L., Geng, Y., Abdullah, U., & Chiou, R. (2024). *In-call scam detect
 patente de EE. UU. N.º US 2024/0388655 A1). Google LLC. https://patents.google.com/patent/US20240388655A1/en [1, 3]
 
 Gemma Team, Google DeepMind. (2026). *Gemma 4 model card*. Recuperado el 6 de noviembre de 2026, de
-https://ai.google.dev/gemma/docs/core/model_card_4 [3]
+https://ai.google.dev/gemma/docs/core/model_card_4 [3, 5]
+
+ggml-org. (s. f.). *llama.cpp* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
+https://github.com/ggml-org/llama.cpp [5]
 
 Gobierno de la Nación Argentina. (2022). *Recomendaciones para evitar fraudes en WhatsApp*.
 https://www.argentina.gob.ar/sites/default/files/2022/07/recomendaciones_evitar_fraudes_whatsapp.pdf [1, 3]
@@ -1014,6 +1332,9 @@ https://arxiv.org/abs/2106.09685 [3]
 
 Hugging Face. (s. f.). *Cache strategies*. Transformers. Recuperado el 29 de noviembre de 2026, de
 https://huggingface.co/docs/transformers/en/kv_cache [3]
+
+K2-FSA. (s. f.). *sherpa-onnx* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
+https://github.com/k2-fsa/sherpa-onnx [5]
 
 Kauto. (s. f.-a). *Kauto*. Recuperado el 29 de noviembre de 2026, de https://kauto.app/ [1, 3]
 
@@ -1050,6 +1371,9 @@ https://arxiv.org/abs/2503.24115 [3]
 Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press.
 https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
 
+McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages.
+*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6]
+
 Ministerio de Seguridad de la Nación. (s. f.). *Recomendaciones para evitar estafas en internet*. Recuperado el 17 de
 septiembre de 2026, de https://www.argentina.gob.ar/seguridad/ciberdelito/recomendaciones-para-evitar-estafas-en-internet [3]
 
@@ -1066,11 +1390,13 @@ optimizing the accuracy and earliness. *IEEE Transactions on Neural Networks and
 https://doi.org/10.1109/TNNLS.2017.2764939 [3]
 
 NVIDIA. (s. f.). *Parakeet TDT 0.6B v3* [Ficha de modelo]. Hugging Face. Recuperado el 29 de noviembre de 2026, de
-https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3]
+https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3, 5]
+
+Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, de https://docs.ollama.com/ [5]
 
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
-European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3]
+European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3, 5]
 
 Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., & Tiangratanakul, N. (2026).
 *Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a small language model* (versión 2)
@@ -1084,8 +1410,10 @@ Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). Quantifying language model
 prompt design or: How I learned to start worrying about prompt formatting. En *International Conference on Learning
 Representations*. https://arxiv.org/abs/2310.11324 [3]
 
-† selfcontrol7. (s. f.). *Korean Voice Phishing Detection (KorCCVi v2)* [Conjunto de datos; transcripciones, no
-redistribuibles]. GitHub. https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection [3]
+selfcontrol7. (s. f.). *Data statement for Korean Call Content Vishing (KorCCVi)* [Ficha de datos]. GitHub.
+https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection/blob/93b5b07a9a73b20d2e686f82e5115ba850e21b9c/DATA.md [3, 6]
+
+Silero Team. (2026). *Silero VAD* [Repositorio de software]. GitHub. https://github.com/snakers4/silero-vad [5]
 
 † SentinelEdge. (2026). En *Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing:
 System Demonstrations*. https://aclanthology.org/2026.emnlp-demos.60/ [3]
@@ -1117,6 +1445,9 @@ https://github.com/Vicomtech/esport-corpus [3]
 
 Williams, C. K. I. (2021). The effect of class imbalance on precision-recall curves. *Neural Computation, 33*(4),
 853–857. https://doi.org/10.1162/neco_a_01362 [3]
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
+American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6]
 
 Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., & Hooi, B. (2024). Can LLMs express their uncertainty? An empirical
 evaluation of confidence elicitation in LLMs. En *International Conference on Learning Representations*.
