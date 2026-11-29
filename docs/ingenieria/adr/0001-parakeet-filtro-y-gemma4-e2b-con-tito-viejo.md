@@ -2,8 +2,7 @@
 
 - **Fecha:** 2026-11-03
 - **Estado:** Aceptada
-- **Participantes de la discusión:** equipo; la registra Luciano Grosso. El tutor dejó la arquitectura en manos del
-  equipo ([minuta del 2026-10-28](../../gestion/seguimientos/2026-10-28.md#3-minuta-y-resoluciones-del-profesor)).
+- **Participantes de la discusión:** equipo; la registra Luciano Grosso.
 - **Ámbito:** arquitectura
 
 > **Nota del 2026-11-07:** este ADR también fijaba el detector, con Tito viejo como compuerta de Gemma 4 E2B
@@ -17,7 +16,7 @@
 ## Contexto
 
 [D09](../../gestion/MAPA-DECISIONES.md#d09--elegir-asr-y-detector) pedía elegir el ASR. Tiene que correr en el
-dispositivo, porque el tutor descartó usar un modelo por API, y tiene que ir escribiendo mientras se habla. Zipformer
+dispositivo, porque descartamos usar un modelo por API, y tiene que ir escribiendo mientras se habla. Zipformer
 Kroko, el ASR inicial, transcribía mal la voz real.
 
 ## Decisión

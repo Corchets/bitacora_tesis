@@ -8,6 +8,18 @@ Estado al 2026-11-21. Lo que salió en la poda del 2026-11-21 está en el tag `a
 
 ## 1. El proceso en una página
 
+**Septiembre, antes de programar: qué investigamos.** La ventana de contexto y cuándo avisar
+([ventana y alerta](../investigacion/VENTANA-DE-CONTEXTO-Y-ALERTA.md)); la prefactibilidad técnica y legal: hardware,
+captura de audio en Android y Ley 25.326 ([prefactibilidad](../investigacion/PREFACTIBILIDAD-TECNICA.md),
+[captura de audio](../ingenieria/ALTERNATIVAS-CAPTURA-AUDIO.md), [privacidad](../corpus/PRIVACIDAD-DEL-SISTEMA.md)); los
+umbrales y las métricas de la detección temprana en la literatura
+([estado del arte](../investigacion/SINTESIS-ESTADO-DEL-ARTE.md)); las familias de manipulación
+([etiquetas y sus fuentes](../corpus/MANUAL-ANOTACION.md#de-dónde-salen)); y el recorte de modelos locales
+([primera investigación de modelos](../investigacion/PRIMERA-INVESTIGACION-MODELOS.md),
+[estrategia de compresión](../investigacion/ESTRATEGIA-MODELOS-NLP-Y-COMPRESION.md)). Con eso descartamos el altavoz
+como fuente de audio ([D05](../gestion/MAPA-DECISIONES.md#d05--elegir-la-fuente-de-audio-demostrable)) y armamos el
+laboratorio.
+
 **Septiembre: del clasificador al SLM.** El laboratorio dejó TF-IDF por un LLM/SLM local y probó encoders (RoBERTuito)
 y una cascada encoder → Llama 1B, que empeoró al encoder solo (E0). En octubre el SLM pasa a leer toda la
 transcripción en cada línea.
@@ -53,8 +65,7 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   y los CSV de [`laboratorio/resultados/`](../../experiments/laboratorio/resultados/GLOSARIO-COLUMNAS.md)
   (2026-09-24 encoders, 2026-09-28 cascada RoBERTuito → Llama 3.2 1B).
 - **Dejó:** la cascada empeoró al encoder solo (goteo 12/16 → 7/16, las mismas 5/10 falsas alarmas) y el SLM tardó
-  ~3,9 s por turno. El 2026-09-25 el laboratorio había dejado TF-IDF por un LLM/SLM local
-  ([bitácora 2026-09 semana 4](../gestion/bitacora/2026-09-semana-04.md)); en octubre nace `slm-directo` (E1, E2).
+  ~3,9 s por turno. El 2026-09-25 el laboratorio había dejado TF-IDF por un LLM/SLM local; en octubre nace `slm-directo` (E1, E2).
 - **Registro:** CAP-06 (antecedente), [ARQUITECTURA](../ingenieria/ARQUITECTURA.md).
 
 ### E1. Línea base de reglas (2026-10-13 → 2026-10-21)
@@ -218,7 +229,6 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
   sueltos `2026-11-06-a56-*`; Tito viejo 2.0, v4, JSON completo, 20 conversaciones).
 - **Dejó:** 7,85 s por actualización de mediana (p95 14,63 s) y 3,39 GiB de pico para Gemma. El JSON completo no entra
   en el presupuesto de tiempo: motiva E14 a E16.
-- **Registro:** REGISTRO-RIESGOS, [bitácora 2026-11 semana 1](../gestion/bitacora/2026-11-semana-01.md).
 
 ### E14. #143, primera vuelta: el primer token como puntaje (2026-11-06)
 
@@ -409,14 +419,10 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 - El [ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md) (alcance) y el
   [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) (reglas antes de correr) no
   están aceptados: así lo dice su estado, aunque la evaluación final se hizo con los dos.
-- La referencia con un modelo por API (#174): CAP-08 §8.7 la lista como pendiente y D03 la descarta.
-- La meta 80/15 ([RNF-06 de CAP-03](CAP-03-REQUISITOS-Y-ANALISIS.md)) es idea del equipo y al tutor le pareció bien;
+- La referencia con un modelo por API (#174): CAP-08 §8.7 la lista como pendiente; D03 la deja fuera del sistema y se corrió solo como exploración (§8.10 del esqueleto).
+- La meta 80/15 ([RNF-06 de CAP-03](CAP-03-REQUISITOS-Y-ANALISIS.md)) es idea del equipo;
   no es criterio de aprobación. La evaluación
   final se corrió sin criterios de aprobación.
-- Falta la minuta de la reunión del 2026-11-11 (el ADR 0003 dice que ese día se le explicó al tutor):
-  [`seguimientos/`](../gestion/seguimientos/README.md) termina en el 2026-10-28.
-- La bitácora de noviembre, [semana 2](../gestion/bitacora/2026-11-semana-02.md) y
-  [semana 3](../gestion/bitacora/2026-11-semana-03.md), tiene el objetivo sin completar y solo registra algunos avances.
 - La [lectura de la evaluación final](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md) de Luciano y la regla de pedido
   crítico (E20) no se discutieron en equipo.
 - D07 (taxonomía y evento crítico) sigue abierta; D08 quedó «resuelta con límites» el 2026-11-21.
@@ -434,5 +440,5 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 | Demo en vivo | [`experiments/voip/`](../../experiments/voip/README.md) (usa la configuración final y el ASR), con [replay](../../experiments/replay/README.md) |
 | ASR | [`experiments/asr-local/`](../../experiments/asr-local/README.md) y el [plan de voz real](../../experiments/asr-local/PLAN-VOZ-REAL.md) |
 | Mediciones en teléfono | A56: [E13](../../experiments/slm-directo/corridas/2026-11-06-a56-diagnostico.md), [congelada](../../experiments/slm-directo/corridas/2026-11-10_a56-congelada-latencia/README.md), [#172](../../experiments/slm-directo/corridas/2026-11-11_a56-latencia-172/README.md). iPhone: [detector](../../experiments/slm-directo/corridas/2026-11-20_iphone-15-pro-max-latencia/README.md), [ASR y detector](../../experiments/slm-directo/corridas/2026-11-21_iphone-15-pro-max-asr-y-detector/README.md), [solo el número](../../experiments/slm-directo/corridas/2026-11-21_solo-el-numero/README.md) |
-| Decisiones y hallazgos | [MAPA-DECISIONES](../gestion/MAPA-DECISIONES.md), [ADR](../ingenieria/adr/), [hallazgos](../hallazgos/README.md), [bitácora](../gestion/bitacora/README.md) |
+| Decisiones y hallazgos | [MAPA-DECISIONES](../gestion/MAPA-DECISIONES.md), [ADR](../ingenieria/adr/), [hallazgos](../hallazgos/README.md) |
 | Estructura del informe | [esqueleto](ESQUELETO-INFORME.md) y los capítulos de esta carpeta |

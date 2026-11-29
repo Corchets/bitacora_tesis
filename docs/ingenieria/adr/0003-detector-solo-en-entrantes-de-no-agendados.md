@@ -3,8 +3,7 @@
 - **Fecha:** 2026-11-06
 - **Estado:** propuesta sin discutir
 - **Participantes de la discusión:** el equipo, con Mateo Antenucci, en la segunda vuelta de
-  [#143](https://github.com/Corchets/bitacora_tesis/issues/143). Al tutor se le explica el 2026-11-11, sin pedirle que
-  lo confirme. Se registra en [#151](https://github.com/Corchets/bitacora_tesis/issues/151).
+  [#143](https://github.com/Corchets/bitacora_tesis/issues/143). Se registra en [#151](https://github.com/Corchets/bitacora_tesis/issues/151).
 - **Ámbito:** alcance
 
 ## Contexto

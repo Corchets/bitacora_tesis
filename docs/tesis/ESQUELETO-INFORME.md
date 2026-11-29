@@ -191,8 +191,7 @@ Una tabla por categoría, con estas columnas: qué es, para qué se usó y por q
 9. **Pruebas del software:** estrategia y alcance de las pruebas automáticas, sin código.
 10. **Ética y datos:** consentimiento, datos fuera del repositorio y descarte de audio.
 
-**Fuente:** [método de trabajo](../gestion/METODO-DE-TRABAJO.md),
-[protocolo de revisión](../investigacion/PROTOCOLO-REVISION.md) y la
+**Fuente:** [protocolo de revisión](../investigacion/PROTOCOLO-REVISION.md) y la
 [ficha de D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental),
 [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md),
 [diseño del corpus v2](../../experiments/slm-directo/casos/DISENO-CORPUS-V2.md),
@@ -239,8 +238,7 @@ Cierra con:
 - **Riesgos principales:** qué riesgo apareció y cómo se mitigó (una tabla).
 
 **Fuente:** [mapa del proceso](MAPA-DEL-PROCESO.md), etapas E0 a E21, una por una con su evidencia;
-[hallazgos](../hallazgos/README.md); [registro de riesgos](../gestion/REGISTRO-RIESGOS.md). La
-[bitácora](../gestion/bitacora/README.md) sirve para fechas, no para contenido.
+[hallazgos](../hallazgos/README.md). La tabla de riesgos ya está en el informe (§7.10).
 
 ### 8. Comparaciones
 

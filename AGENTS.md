@@ -31,13 +31,13 @@ Todo trabajo parte de un issue en GitHub Issues y se ejecuta en tres momentos:
 ### 1. Orientación y arranque
 
 - **Si no hay tarea clara o el usuario no sabe por dónde arrancar:** inspeccionar los issues abiertos del milestone activo en GitHub Issues, verificar bloqueos en [MAPA-DECISIONES.md](docs/gestion/MAPA-DECISIONES.md) y proponer la próxima tarea concreta de mayor impacto técnico.
-- **Si ya hay un issue asignado:** leer su objetivo y definición de terminado en [METODO-DE-TRABAJO.md](docs/gestion/METODO-DE-TRABAJO.md), autoasignarlo y cargar **únicamente** la referencia técnica que dispara la tarea (ver tabla _Dónde va cada cosa_).
+- **Si ya hay un issue asignado:** leer su objetivo y definición de terminado en el issue, autoasignarlo y cargar **únicamente** la referencia técnica que dispara la tarea (ver tabla _Dónde va cada cosa_).
 
 ### 2. Ejecución (Trabajo enfocado)
 
 - Trabajar **exclusivamente** sobre el problema técnico del issue (código en `src/`, experimentos en `experiments/` o textos en `docs/`).
 - Editar **únicamente** la fuente de verdad primaria afectada.
-- No tocar bitácoras ni archivos de gestión mientras se está programando o investigando.
+- No tocar archivos de gestión mientras se está programando o investigando.
 
 ### 3. Cierre (Barrido Documental e integración)
 
@@ -45,10 +45,8 @@ Al completar el objetivo, sincronizar el repositorio en este orden antes de cerr
 
 1. **Fuente de verdad:** verificar cambios, pruebas y enlaces relativos.
 2. **Hallazgos (`docs/hallazgos/`):** si el trabajo dejó un aprendizaje que cambia una decisión, el diseño o la tesis, registrarlo con la [plantilla](docs/hallazgos/PLANTILLA-HALLAZGO.md), sumar su fila al índice y marcar en la tesis lo que contradice.
-3. **Bitácora semanal (`docs/gestion/bitacora/AAAA-MM-semana-NN.md`):** registrar la fila en la tabla semanal con estado (`☑`) y agregar viñeta en _"Qué existe hoy que no existía la semana pasada"_ con el artefacto real generado.
-4. **Decisiones (`docs/gestion/MAPA-DECISIONES.md`):** actualizar estado si se resolvió una decisión abierta. Si congeló una decisión arquitectónica duradera, crear el ADR correspondiente en `docs/ingenieria/adr/`.
-5. **Riesgos (`docs/gestion/REGISTRO-RIESGOS.md`):** registrar mitigaciones o nuevos riesgos descubiertos.
-6. **Comentario para GitHub:** entregar el bloque Markdown listo para copiar y cerrar el issue (`Closes #N`, resumen, evidencia observable, decisiones y próxima acción).
+3. **Decisiones (`docs/gestion/MAPA-DECISIONES.md`):** actualizar estado si se resolvió una decisión abierta. Si congeló una decisión arquitectónica duradera, crear el ADR correspondiente en `docs/ingenieria/adr/`.
+4. **Comentario para GitHub:** entregar el bloque Markdown listo para copiar y cerrar el issue (`Closes #N`, resumen, evidencia observable, decisiones y próxima acción).
 
 ### Reglas de higiene
 
@@ -72,12 +70,8 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Plan general, alcance, cronograma**            | [`docs/propuesta/PLAN-DE-TRABAJO.md`](docs/propuesta/PLAN-DE-TRABAJO.md)                                                                                | **Lee:** para consultar metas, fases o exclusiones.<br/>**Actualiza:** solo si se aprueba un cambio de alcance o metodología.                                                          |
 | **Requisitos UNSTA, formato y defensa**          | [`docs/propuesta/REQUISITOS-ACADEMICOS.md`](docs/propuesta/REQUISITOS-ACADEMICOS.md)                                                                    | **Lee:** para pautas formales de entrega (A4, ~100 págs, tribunal).<br/>**Actualiza:** ante novedades administrativas de la facultad.                                                  |
-| **Método de trabajo y flujo de issues**          | [`docs/gestion/METODO-DE-TRABAJO.md`](docs/gestion/METODO-DE-TRABAJO.md)                                                                                | **Lee:** al planificar, crear, ejecutar o cerrar trabajo.                                                                                                                              |
-| **Avance semanal del equipo**                    | `docs/gestion/bitacora/AAAA-MM-semana-NN.md`                                                                                                            | **Actualiza:** al cerrar un issue o finalizar la semana, registrando qué se hizo y qué artefacto nuevo existe (ver [README](docs/gestion/bitacora/README.md)).                         |
-| **Reunión con el tutor (Ing. Rico)**             | `docs/gestion/seguimientos/AAAA-MM-DD.md`                                                                                                               | **Crea:** 24–48 h antes con dudas/consultas a llevar.<br/>**Actualiza:** dentro de las 24 h posteriores con la minuta de acuerdos (ver [README](docs/gestion/seguimientos/README.md)). |
 | **Decisiones abiertas o pendientes**             | [`docs/gestion/MAPA-DECISIONES.md`](docs/gestion/MAPA-DECISIONES.md)                                                                                    | **Lee:** antes de asumir opciones de diseño.<br/>**Actualiza:** cuando un issue resuelve o desbloquea una disyuntiva del proyecto.                                                     |
 | **Decisión arquitectónica duradera (ADR)**       | `docs/ingenieria/adr/NNNN-titulo.md`                                                                                                                    | **Crea:** solo cuando se congela una decisión técnica estructural permanente (ej. contratos de interfaz, pipeline de audio).                                                           |
-| **Riesgos del proyecto**                         | [`docs/gestion/REGISTRO-RIESGOS.md`](docs/gestion/REGISTRO-RIESGOS.md)                                                                                  | **Actualiza:** al descubrir un nuevo riesgo técnico/plataforma o validar una mitigación.                                                                                               |
 | **Privacidad del sistema y normativa**           | [`docs/corpus/PRIVACIDAD-DEL-SISTEMA.md`](docs/corpus/PRIVACIDAD-DEL-SISTEMA.md)                                                              | **Lee:** para fundamentar inferencia _on-device_, descarte de audio y Ley 25.326.                                                                                                      |
 | **Diseño del corpus y llamadas**                 | [`experiments/slm-directo/casos/DISENO-CORPUS-V2.md`](experiments/slm-directo/casos/DISENO-CORPUS-V2.md) y [ADR 0004](docs/ingenieria/adr/0004-legitimas-entrantes-nuevas-y-test-aparte.md) | **Lee:** para saber cómo se armaron las conversaciones de desarrollo y de test: familias, semillas, parentesco y reserva. |
 | **Catálogo de escenarios y fraudes**             | [`docs/corpus/CATALOGO-ESCENARIOS.csv`](docs/corpus/CATALOGO-ESCENARIOS.csv)                                                                  | **Actualiza:** al incorporar, modificar o descartar una semilla de llamada.                                                                                                            |
@@ -115,7 +109,7 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 
 - **Abrir o levantar la demo local:** leer primero [README.md §4](README.md#4-demo-local-de-llamadas-luciano), verificar la copia de trabajo del proceso que ocupa el puerto y contrastar el HTML servido con el de la copia indicada antes de entregar el enlace.
 
-- **Archivos:** los documentos de proceso en `MAYUSCULAS-CON-GUION.md`; bitácoras
-  `AAAA-MM-semana-NN.md`; seguimientos `AAAA-MM-DD.md`; ADRs `NNNN-titulo.md` con cuatro dígitos.
+- **Archivos:** los documentos de proceso en `MAYUSCULAS-CON-GUION.md`; ADRs `NNNN-titulo.md` con cuatro
+  dígitos.
 - **Fechas:** siempre absolutas (`2026-09-02`), nunca "la semana pasada".
 - **Enlaces:** relativos entre documentos, formato Markdown. Verificá que resuelvan.
