@@ -1,0 +1,20 @@
+{
+  "c-consejos-corte-riesgo": {
+    "lineas": 48,
+    "leidas": 48,
+    "errores": [],
+    "pasa": true
+  },
+  "c-intencion-corte-riesgo": {
+    "lineas": 48,
+    "leidas": 48,
+    "errores": [],
+    "pasa": true
+  },
+  "c-intencion-lista-corte-riesgo": {
+    "lineas": 48,
+    "leidas": 48,
+    "errores": [],
+    "pasa": true
+  }
+}
