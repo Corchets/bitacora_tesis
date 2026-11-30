@@ -2041,14 +2041,14 @@ avisos en estafas y 25 de las 27 falsas alarmas salieron de un riesgo de exactam
 que el modelo escriba 0,2 en lugar de 0,3 mueve casos de un lado al otro del umbral (sección 8.9).
 
 **Combinar detectores.** Antes de elegir el modelo final se probó si combinar detectores, con distintos umbrales y
-exigiendo que el riesgo persistiera durante varias líneas, alcanzaba la referencia que el equipo se había fijado
-entonces: avisar en el 95 % de las estafas con a lo sumo un 5 % de falsas alarmas. Las combinaciones se armaron con las
-salidas guardadas de las reglas y de Qwen 3.5, con tres operadores: que los dos detectores avisen en la misma línea, que
-avise cualquiera de los dos, o que avise el segundo después del primero. Para no elegir y medir sobre los mismos casos,
-cada combinación se eligió con una mitad de las conversaciones y se informó sobre la otra. Ninguna de las 517
-combinaciones alcanzó esa referencia en la mitad de selección. Con un límite de 5 % de falsas alarmas, la mejor
-combinación de reglas y modelo detectó 3 de 23 estafas en la mitad de informe. Las combinaciones solo cambiaban el
-punto en que se cambia detección por falsas alarmas.
+exigiendo que el riesgo persistiera durante varias líneas, mejoraba al mejor detector solo. Las combinaciones se
+armaron con las salidas guardadas de las reglas y de Qwen 3.5 de 2 mil millones de parámetros, sin volver a ejecutar
+los modelos, con tres operadores: que los dos detectores avisen en la misma línea, que avise cualquiera de los dos, o
+que avise el segundo después del primero. Contando cada detector solo y cada combinación, fueron 517 configuraciones.
+Para no elegir y medir sobre los mismos casos, cada configuración se eligió con una mitad de las conversaciones y se
+informó sobre la otra. Con un tope de 20 % de falsas alarmas, ninguna combinación superó al modelo solo, que detectó
+15 de 23 estafas en la mitad de informe, lejos del 80 % de la referencia (sección 2.6). Con topes más estrictos, la
+detección caía todavía más. Las combinaciones solo cambiaban el punto en que se cambia detección por falsas alarmas.
 
 **Qué se adoptó.** Una consulta al cerrar cada turno de quien llama, un solo aviso por llamada la primera vez que el
 riesgo alcanza 0,3 y un único detector. La regla de pedido crítico que se probó después de la evaluación final es una

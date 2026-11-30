@@ -11,11 +11,13 @@ Necesita matplotlib (ver requirements.txt de esta carpeta). Escribe un PNG por f
 Reglas del estilo (ver el §1 del esqueleto del informe):
 
 - cada figura es una función `fig_<capítulo>_<número>` que lee sus datos de la corrida que los produjo;
-- PNG a 300 ppp, del ancho del texto en A4 (16 cm), con tipografía con serifa;
+- PNG a 300 ppp, del ancho del texto en A4 (16 cm);
+- el mismo estilo que los diagramas (docs/tesis/figuras.css): tipografía sin serifa, la misma paleta y toda la letra
+  en 8 pt o más impresa;
 - rótulos en español y coma decimal;
-- sin título dentro de la imagen: el número, el título y la nota van en el texto del informe;
-- se lee en escala de grises: las alternativas van en grises, con trama o marcador distinto, y la configuración
-  adoptada siempre con el mismo color de acento (`ACENTO`).
+- sin título dentro de la imagen: el número, el título y la nota van en el texto del informe, en APA 7;
+- se lee también en escala de grises: cada serie tiene además trama, marcador o trazo distinto, y la configuración
+  adoptada va siempre con el naranja de acento (`ACENTO`), el mismo del detector en los diagramas.
 """
 from __future__ import annotations
 
@@ -36,29 +38,42 @@ SLM = RAIZ / "experiments" / "slm-directo"
 CORRIDAS = SLM / "corridas"
 
 ANCHO_CM = 16.0
-ACENTO = "#1b5e8c"  # la configuración adoptada; en escala de grises queda como un gris oscuro
-GRIS_OSCURO = "#3c3c3c"
+# Paleta de docs/tesis/figuras.css: el relleno es el de las cajas, un poco más intenso para que una barra se vea, y
+# el borde es el mismo. El naranja marca la configuración adoptada, como el detector en los diagramas.
+ACENTO = "#c4782f"
+ACENTO_RELLENO = "#f5d9b8"
+AZUL = "#5f77a3"
+AZUL_RELLENO = "#c9d6ee"
+VERDE = "#5f9a6e"
+GRIS_OSCURO = "#2b2b2b"
+GRIS_TEXTO = "#4a4a4a"
 GRIS_MEDIO = "#8c8c8c"
-GRIS_CLARO = "#c8c8c8"
+GRIS_CLARO = "#e3e3e3"
+GRIS_BORDE = "#9a9a9a"
 
 
 def estilo() -> None:
     """Estilo común de todos los gráficos del informe."""
     plt.rcParams.update({
-        "font.family": "serif",
-        "font.serif": ["Libertinus Serif", "Linux Libertine O", "Liberation Serif", "Noto Serif", "DejaVu Serif"],
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"],
         "font.size": 9,
         "axes.titlesize": 9,
+        "axes.titleweight": "bold",
         "axes.labelsize": 9,
-        "legend.fontsize": 8,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
+        "axes.labelcolor": GRIS_TEXTO,
+        "legend.fontsize": 8.5,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "xtick.color": GRIS_TEXTO,
+        "ytick.color": GRIS_TEXTO,
+        "text.color": GRIS_OSCURO,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "axes.edgecolor": GRIS_OSCURO,
+        "axes.edgecolor": GRIS_TEXTO,
         "axes.linewidth": 0.6,
         "axes.grid": True,
-        "grid.color": "#e4e4e4",
+        "grid.color": "#ececec",
         "grid.linewidth": 0.5,
         "axes.axisbelow": True,
         "legend.frameon": False,
@@ -127,16 +142,17 @@ def _metricas_corrida(carpeta: str, prompt: str = "tarea", prefijo: str | None =
 
 
 def _panel_escalera(ax, serie: list[tuple[str, str]], prefijo: str | None, titulo: str) -> None:
-    ancho = 0.36
+    ancho, separacion = 0.3, 0.22  # un poco de aire entre las barras para que no se pisen los rótulos
     for i, (tamano, carpeta) in enumerate(serie):
         m = _metricas_corrida(carpeta, prefijo=prefijo)
         estafas = 100 * m["vishing_con_aviso"] / m["vishing"]
         fa = 100 * m["falsas_alarmas"] / m["legitimas"]
-        ax.bar(i - ancho / 2, estafas, ancho, color=GRIS_OSCURO, label="Estafas avisadas" if i == 0 else None)
-        ax.bar(i + ancho / 2, fa, ancho, color="white", edgecolor=GRIS_OSCURO, hatch="////",
+        ax.bar(i - separacion, estafas, ancho, color=AZUL_RELLENO, edgecolor=AZUL, linewidth=0.8,
+               label="Estafas avisadas" if i == 0 else None)
+        ax.bar(i + separacion, fa, ancho, color=GRIS_CLARO, edgecolor=GRIS_BORDE, linewidth=0.8, hatch="////",
                label="Falsas alarmas" if i == 0 else None)
-        ax.text(i - ancho / 2, estafas + 1.5, f"{m['vishing_con_aviso']}/{m['vishing']}", ha="center", fontsize=6.5)
-        ax.text(i + ancho / 2, fa + 1.5, f"{m['falsas_alarmas']}/{m['legitimas']}", ha="center", fontsize=6.5)
+        ax.text(i - separacion, estafas + 1.5, f"{m['vishing_con_aviso']}/{m['vishing']}", ha="center", fontsize=8)
+        ax.text(i + separacion, fa + 1.5, f"{m['falsas_alarmas']}/{m['legitimas']}", ha="center", fontsize=8)
     ax.set_xticks(range(len(serie)), [t for t, _ in serie])
     ax.set_ylim(0, 110)
     ax.yaxis.set_major_locator(MultipleLocator(25))
@@ -179,13 +195,13 @@ def fig_8_2() -> Path:
 
     fig = figura(6.5)
     ax = fig.subplots()
-    ax.axvline(UMBRAL_ADOPTADO, color=ACENTO, linewidth=1.4, zorder=1)
-    ax.text(UMBRAL_ADOPTADO + 0.015, 103, f"umbral adoptado: {coma(UMBRAL_ADOPTADO)}", color=ACENTO, fontsize=8,
-            va="top")
-    ax.plot(umbral, estafas, color=GRIS_OSCURO, marker="o", markersize=3.5, linewidth=1.1, label="Estafas avisadas")
-    ax.plot(umbral, a_tiempo, color=GRIS_OSCURO, marker="s", markersize=3.2, linewidth=1.1, linestyle="--",
+    ax.axvline(UMBRAL_ADOPTADO, color=ACENTO, linewidth=1.6, zorder=1)
+    ax.text(UMBRAL_ADOPTADO + 0.015, 103, f"umbral adoptado: {coma(UMBRAL_ADOPTADO)}", color=ACENTO, fontsize=8.5,
+            fontweight="bold", va="top")
+    ax.plot(umbral, estafas, color=AZUL, marker="o", markersize=4, linewidth=1.4, label="Estafas avisadas")
+    ax.plot(umbral, a_tiempo, color=VERDE, marker="s", markersize=3.6, linewidth=1.4, linestyle="--",
             label="Avisos a tiempo (estafas con pedido)")
-    ax.plot(umbral, fa, color=GRIS_MEDIO, marker="^", markersize=3.5, linewidth=1.1, linestyle=":",
+    ax.plot(umbral, fa, color=GRIS_MEDIO, marker="^", markersize=4, linewidth=1.4, linestyle=":",
             label="Falsas alarmas")
     ax.set_xlabel("Umbral de aviso (riesgo escrito por el modelo)")
     ax.set_ylabel("Proporción de conversaciones")
@@ -233,16 +249,16 @@ def fig_8_3() -> Path:
     for y, (rotulo, archivo, clave, adoptada) in enumerate(filas):
         m = _medicion(archivo, clave)
         mediana, p95 = m["linea_med"] / 1000, m["linea_p95"] / 1000
-        color = ACENTO if adoptada else GRIS_CLARO
-        ax.barh(y, mediana, height=0.6, color=color, edgecolor=GRIS_OSCURO if not adoptada else ACENTO,
-                linewidth=0.5)
+        ax.barh(y, mediana, height=0.6, color=ACENTO_RELLENO if adoptada else GRIS_CLARO,
+                edgecolor=ACENTO if adoptada else GRIS_BORDE, linewidth=0.8)
         ax.plot([mediana, p95], [y, y], color=GRIS_OSCURO, linewidth=0.8)
         ax.plot(p95, y, marker="|", markersize=8, color=GRIS_OSCURO)
         # El rótulo no cruza la línea del criterio: si el trazo termina antes, va del otro lado de la línea.
         x_rotulo = p95 + 0.06 if p95 > CRITERIO_P95_S else max(p95 + 0.06, CRITERIO_P95_S + 0.06)
-        ax.text(x_rotulo, y, f"{coma(mediana, 2)} / {coma(p95, 2)} s", va="center", fontsize=7)
+        ax.text(x_rotulo, y, f"{coma(mediana, 2)} / {coma(p95, 2)} s", va="center", fontsize=8,
+                fontweight="bold" if adoptada else "normal")
     ax.axvline(CRITERIO_P95_S, color=GRIS_OSCURO, linewidth=0.8, linestyle="--", zorder=1)
-    ax.text(CRITERIO_P95_S + 0.04, len(filas) - 0.45, f"criterio: p95 ≤ {coma(CRITERIO_P95_S)} s", fontsize=7,
+    ax.text(CRITERIO_P95_S + 0.04, len(filas) - 0.45, f"criterio: p95 ≤ {coma(CRITERIO_P95_S)} s", fontsize=8,
             va="bottom")
     ax.set_yticks(range(len(filas)), [f[0] for f in filas])
     ax.set_xlabel("Segundos por línea de quien llama (barra: mediana; trazo: hasta el percentil 95)")
