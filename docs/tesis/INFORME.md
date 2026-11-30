@@ -912,83 +912,137 @@ se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y
 # Capítulo 5. Tecnologías
 
 La elección de las tecnologías dependió de dos condiciones. Por un lado, el reconocedor debía entregar texto mientras
-la conversación seguía y conservar palabras que podían cambiar el sentido de un pedido. Por otro, el detector debía
-poder consultar repetidamente un modelo de lenguaje dentro del presupuesto de memoria y tiempo de un teléfono.
-La Tabla 5.1 ubica cada entorno en el estudio. Las comparaciones entre alternativas se desarrollan en el capítulo 8.
-
-*Tabla 5.1. Entornos de ejecución y propósito de los ensayos.*
-
-| Entorno | Qué se ejecutó | Para qué se usó |
-|---|---|---|
-| Computadoras de desarrollo | Reconocedores locales y modelos de lenguaje en una Mac con M1 y en computadoras con GPU, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo de ejecución |
-| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
-| Demostración VoIP en la Mac | Parakeet con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
-| Samsung Galaxy A56 | Gemma 4 E2B con `llama.cpp` en Android, principalmente en CPU | Medir el tiempo por consulta y explorar ajustes del motor |
-| iPhone 15 Pro Max | `llama.cpp` en CPU y con Metal. En otro ensayo se ejecutó también Parakeet | Medir la latencia y observar el costo de ejecutar ambos componentes al mismo tiempo |
-
-Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. En la prueba combinada
-del iPhone, el reconocedor leyó audio preparado y el detector recibió las líneas de referencia al ritmo de ese audio.
-Esta disposición permitió medir la convivencia de los componentes con una carga comparable entre ensayos.
+la conversación seguía y conservar las palabras que pueden cambiar el sentido de un pedido, como «código» o una cifra
+dictada. Por otro, el detector debía consultar un modelo de lenguaje muchas veces por llamada sin salirse del
+presupuesto de memoria y tiempo de un teléfono. Este capítulo presenta, por categoría, qué tecnologías se usaron,
+para qué y por qué se eligieron o se descartaron. El orden en que se probaron está en el capítulo 7, y las mediciones
+que sostienen cada elección, en el capítulo 8.
 
 ## 5.1. Reconocimiento automático del habla
 
-Se eligió Parakeet TDT 0.6B v3, en una versión cuantizada a 8 bits, ejecutada de forma local mediante
-`sherpa-onnx` (NVIDIA, s. f.; K2-FSA, s. f.). El reconocedor trabaja sobre fragmentos de audio acumulados.
-Durante una intervención larga puede generar borradores a partir del fragmento disponible. Cuando este se cierra,
-se genera el texto final que pasa al armado de turnos.
+La Tabla 5.1 reúne los reconocedores y filtros de voz que se usaron en algún momento del trabajo.
 
-La elección se apoyó en la calidad de las transcripciones obtenidas con voz humana. La sección 7.5 describe
-el cambio desde Zipformer de Kroko y la prueba de usar Gemma 4 E2B para transcribir.
-La sección 8.1 presenta las comparaciones de reconocimiento.
+*Tabla 5.1. Tecnologías de reconocimiento de voz.*
 
-## 5.2. Silero y el corte por silencio
+| Tecnología | Qué es | Para qué se usó | Por qué se eligió o se descartó |
+|---|---|---|---|
+| Parakeet TDT 0.6B v3 (NVIDIA, s. f.) | Reconocedor multilingüe de 600 millones de parámetros, con transductor de token y duración (sección 3.3) | Transcribir cada fragmento de voz en la demostración y en los ensayos con voz | Transcribió mejor que Zipformer con voz humana, y con corte por energía dio el menor error de las variantes comparadas. **Elegido** |
+| Silero VAD (Silero Team, 2026) | Detector de actividad de voz basado en una red neuronal | Descartar los fragmentos sin habla antes de transcribirlos | Usado solo como filtro: para cerrar las frases, las partía en lugares inconvenientes. **Elegido como filtro** |
+| Zipformer de Kroko | Reconocedor que transcribe mientras la persona habla | Primera integración de punta a punta, con voz sintética | Con voz humana partió palabras y confundió términos críticos. **Descartado** |
+| Gemma 4 E2B como reconocedor | El mismo modelo del detector, que acepta audio | Probar si un solo modelo podía transcribir y detectar | Con el mismo audio, transcribió peor, perdió cifras y tardó más que Parakeet. **Descartado** |
+
+> **Falta fuente:** agregar a Referencias la ficha de Zipformer de Kroko.
+
+Parakeet se ejecutó en una versión cuantizada a 8 bits mediante `sherpa-onnx`, una biblioteca para ejecutar
+reconocedores de voz sin conexión (K2-FSA, s. f.). Trabaja sobre fragmentos acumulados. Durante una intervención larga
+puede producir borradores con el audio disponible, que la demostración muestra en pantalla. El detector, en cambio,
+recibe solo el texto final de cada fragmento, que se genera cuando el fragmento se cierra.
+
+La elección tiene tres límites. Se basó en nueve llamadas guionadas con dos voces, que orientan la decisión sin estimar
+el rendimiento general. El reconocedor siguió confundiendo términos como «token» y «CVV», y no permite fijar el idioma,
+de modo que en algunas frases escribe palabras en inglés o portugués. Además, en computadora llegó a ocupar 1 GB, el doble del techo de
+512 MB que la prefactibilidad había fijado para el reconocedor. En el iPhone de prueba, con el detector ejecutándose a
+la vez, ambos entraron en memoria (sección 7.7).
+
+## 5.2. Corte por silencio
 
 Una pausa breve puede ser una vacilación dentro de una misma frase. Si el sistema cierra el fragmento demasiado pronto,
 el reconocedor recibe menos contexto y puede separar una expresión que se entiende completa. Si espera demasiado, el
 texto llega más tarde.
 
-La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS) permanece por debajo
-de 0,008 durante 0,8 s. Un ruido sostenido también puede superar el umbral de energía. Por eso se incorporó Silero VAD,
-un detector de actividad de voz. Con un umbral de 0,5, el filtro cuenta los bloques que contienen habla y permite
-descartar fragmentos con actividad de voz insuficiente (Silero Team, 2026).
+La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS, por *root mean square*)
+permanece por debajo de 0,008 durante 0,8 s. Un ruido sostenido también puede superar ese umbral de energía. Por eso,
+antes de transcribir, Silero estima con un umbral de 0,5 qué bloques del fragmento contienen habla, y se descartan los
+fragmentos con actividad de voz insuficiente. El corte por energía se prefirió al corte por Silero porque produjo menos
+fragmentos y un error global menor en los diálogos guionados (sección 8.1).
 
-Se mantuvo el corte por energía porque dio transcripciones con menos fragmentación y menor error global en los
-diálogos guionados. La sección 7.5 sitúa esta decisión en la prueba con voz humana y la sección 8.1 compara los
-resultados.
+Los 0,8 s corresponden al cierre de un fragmento acústico. El armado de turnos puede reunir varios fragmentos antes de
+cerrar un turno de quien llama y consultar al detector. La sección 4.3 describe ese segundo cierre.
 
-Los 0,8 s corresponden al cierre de un fragmento acústico. El agrupamiento posterior puede reunir varios fragmentos
-antes de cerrar un turno de quien llama y consultar al detector. El capítulo 4 describe ese segundo cierre.
+## 5.3. Modelos de lenguaje
 
-## 5.3. Elección del modelo de lenguaje
+La Tabla 5.2 presenta los modelos de lenguaje y los codificadores de texto que se compararon como detectores o como
+parte de ellos.
 
-El detector usa Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) con pesos cuantizados en la variante Q4_K_M y sin
-ajustar sus parámetros con el corpus. Su desempeño en una muestra de desarrollo justificó ampliar las pruebas con
-ese modelo. La configuración evaluada lo consulta directamente al cerrar cada turno de quien llama, hasta que
-emite el primer aviso. El capítulo 7 describe los ensayos con Qwen 3.5, la cascada de RoBERTuito y Llama 3.2,
-y el descarte del filtro previo. El capítulo 8 presenta las comparaciones.
+*Tabla 5.2. Modelos de lenguaje y codificadores de texto.*
 
-La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El
-valor generado se usa como puntaje operativo y se compara con el umbral de aviso. El procedimiento mide el desempeño
-de esa decisión. La consulta del motivo se realiza al emitir el aviso, de modo que la explicación tenga un costo por
-llamada y el puntaje pueda obtenerse con una salida corta en cada consulta.
+| Modelo | Qué es | Para qué se usó | Por qué se eligió o se descartó |
+|---|---|---|---|
+| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector de la configuración final | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. Entra en la memoria de un teléfono de gama alta. **Elegido** |
+| Qwen 3.5, en tamaños de 0,8, 2, 4 y 9 mil millones de parámetros | Familia de modelos generativos abiertos | Estudiar cómo cambia la detección con el tamaño del modelo | El más grande no fue el mejor, y sin aceleración gráfica ninguno respondía a tiempo. **Descartado** |
+| Otros modelos de la comparación inicial | Variantes de las familias Gemma, Gemma 3, Gemma 3n y Gemma 4, desde 270 millones de parámetros, y dos tamaños de Qwen 3.5 | Elegir el modelo con las mismas veinte conversaciones | Ninguno superó a Gemma 4 E2B con el filtro previo. **Descartados** |
+| Llama 3.2 de mil millones de parámetros | Modelo generativo pequeño | Resolver los casos dudosos en una cascada con un codificador | La cascada detectó menos que el codificador solo. **Descartado** |
+| RoBERTuito (Pérez et al., 2022) | Codificador preentrenado con texto en español de redes sociales | Clasificador de texto y, después, base del filtro previo | Como clasificador no veía la dirección de la conversación. Como filtro dejaba puntos ciegos. **Descartado** |
+| bge-reranker-v2-m3 | Modelo que puntúa la afinidad entre dos textos | Detector sin entrenamiento, comparando la conversación con descripciones de estafa | Midió el tema de la conversación y no la intención. **Descartado** |
 
-## 5.4. Motores de inferencia y herramientas
+> **Falta fuente:** agregar a Referencias las fichas de Qwen 3.5, Llama 3.2 y bge-reranker-v2-m3.
 
-Ollama se usó como servidor de inferencia en la computadora de la demostración y en la máquina de Colab (Ollama,
-s. f.). En las pruebas móviles se utilizó `llama.cpp` con pesos en formato GGUF. Este motor permitió medir la
-ejecución en CPU y, en el iPhone, con Metal como interfaz de cómputo para la GPU (ggml-org, s. f.; Apple, s. f.).
-Se registraron por separado el entorno y la configuración de cada corrida porque los cambios de motor y de
-parámetros de ejecución podían modificar el puntaje de algunas consultas.
+En Gemma 4, la «E» del nombre indica parámetros efectivos. El modelo tiene 5100 millones de parámetros si se cuentan
+las tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones (Gemma Team, Google
+DeepMind, 2026). Se usó con pesos cuantizados en la variante Q4_K_M, de unos 4 bits por valor, y sin ajustar sus
+parámetros con el corpus. La ficha admite contextos de hasta 128 000 tokens. En la evaluación se fijó un contexto de
+4096 tokens, suficiente para las conversaciones sintéticas. Entre las llamadas reales, solo una llegó a ese tope. Una
+consulta que lo supera se registra como fallida (sección 4.4).
 
-Para reducir la demora en el teléfono se probó prellenar el comienzo fijo de la respuesta y dejar que el modelo
-generara el número del riesgo. La comparación midió la latencia y verificó la posición del primer aviso sobre los
-mismos diálogos. La evaluación final en Colab mantuvo la salida cortada después del campo de riesgo. El cambio en
-el teléfono se estudió como una optimización del costo de ejecución.
+La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El valor
+generado se usa como puntaje operativo y se compara con el umbral de aviso. Ese valor no está calibrado como una
+probabilidad (sección 3.5): lo que se evalúa es la decisión que produce. El motivo se pide en una segunda consulta, solo
+al emitir el aviso, de modo que la explicación tenga un costo por llamada y el puntaje se obtenga con una salida corta
+en cada consulta.
 
-Los experimentos y el cálculo de métricas se implementaron principalmente en Python. Se usaron Git y GitHub para
-versionar la implementación y coordinar el trabajo, y `unittest` y el ejecutor de pruebas de Node.js para automatizar
-verificaciones. Como recursos de evaluación sobre texto se incorporaron dos conjuntos externos, KorCCVi y
-CallCenterEN. Su selección, traducción y uso se detallan en la sección 6.3.3.
+## 5.4. Motores de inferencia
+
+Un mismo modelo puede ejecutarse con distintos motores, y el motor influye en la demora y, en algunos casos, en el
+puntaje. La Tabla 5.3 resume los que se usaron.
+
+*Tabla 5.3. Motores de inferencia.*
+
+| Motor | Qué es | Dónde se usó | Por qué |
+|---|---|---|---|
+| Ollama (Ollama, s. f.) | Servidor local que descarga, carga y consulta modelos de lenguaje | Computadoras de desarrollo, demostración y evaluación final | Permite fijar el modelo por su huella digital, la semilla y la temperatura, y reutiliza el prefijo de la conversación entre consultas |
+| `llama.cpp` (ggml-org, s. f.) | Biblioteca en C y C++ que ejecuta modelos en formato GGUF | Teléfonos Android e iOS | Compila para ambos sistemas sin depender de un servidor y permite medir el costo en el propio equipo |
+| Metal (Apple, s. f.) | Interfaz de Apple para cálculo en la GPU | iPhone, a través de `llama.cpp` | Aceleró la consulta unas 2,5 veces respecto de la CPU del mismo equipo |
+
+En todas las corridas se registraron el motor, su versión y sus parámetros, porque cambiarlos podía modificar el riesgo
+de algunas consultas aunque el modelo y la instrucción fueran los mismos (sección 7.7). Las consultas usaron temperatura
+cero y una semilla fija, para que la misma transcripción produjera la misma respuesta en el mismo entorno.
+
+Para reducir la demora en el teléfono se probó escribir de antemano el comienzo fijo de la respuesta y dejar que el
+modelo generara solo el número del riesgo. La comparación midió la latencia y verificó la posición del primer aviso
+sobre los mismos diálogos. La evaluación final, en cambio, mantuvo la salida cortada después del campo de riesgo. El
+cambio en el teléfono se estudió como una optimización del costo de ejecución.
+
+## 5.5. Equipos de prueba
+
+La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propósito.
+
+*Tabla 5.4. Equipos de prueba y propósito de cada ensayo.*
+
+| Equipo | Qué se ejecutó | Para qué se usó |
+|---|---|---|
+| Computadoras de desarrollo: Mac con procesador M1 y computadoras con GPU | Reconocedores y modelos de lenguaje, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo |
+| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
+| Mac de la demostración | Parakeet con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
+| Samsung Galaxy A56, gama media | Gemma 4 E2B con `llama.cpp` en la CPU | Medir el tiempo por consulta y explorar ajustes del motor |
+| iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; en otro ensayo, también Parakeet | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
+
+Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. Los primeros miden qué
+detecta el sistema y cuándo. Los segundos miden cuánto tarda y cuánta memoria ocupa. En la prueba combinada del iPhone,
+el reconocedor leyó audio preparado y el detector recibió las líneas de referencia al ritmo de ese audio. Esa
+disposición permitió medir la convivencia de los dos componentes con una carga comparable entre ensayos, aunque no
+reemplaza al recorrido completo, en el que el detector recibiría la transcripción del reconocedor.
+
+## 5.6. Herramientas de desarrollo y datos
+
+Los experimentos, el cálculo de métricas y la demostración se implementaron principalmente en Python. Las pruebas
+automáticas usaron `unittest` y, para la interfaz web de la demostración, el ejecutor de pruebas de Node.js. Git y
+GitHub se usaron para versionar el código, los datos de evaluación y la documentación, y para coordinar el trabajo
+mediante tickets y solicitudes de integración (sección 6.1). La evaluación final se ejecutó en Google Colab, con un
+cuaderno que fija la versión del código y comprueba la identidad de los conjuntos antes de correr.
+
+Como recursos de evaluación sobre texto se incorporaron dos conjuntos externos: KorCCVi, con transcripciones de estafas
+reales en coreano, y CallCenterEN, con llamadas legítimas de centros de atención en inglés. Su selección, traducción y
+uso se describen en la sección 6.3.3.
 
 ---
 
