@@ -30,7 +30,7 @@ se cuentan por clase acá.
 | Reserva del corpus v2 (`CV2-T-*`) | 200 | `casos/texto/` y `casos/referencia/`, partición `test_reservado` | `--particion test_reservado`; se miró una sola vez, en la evaluación final del 2026-11-19 |
 | Legítimas de test de #45 | 56 | `casos/legitimas-entrantes-test.jsonl` | no está en formato de casos: `conjuntos.py preparar --reserva <raíz del repo>` la arma para la evaluación final |
 | Procedencia de los sets externos | — | [`casos/externo/procedencia/`](externo/procedencia/): manifiestos, filtro de KorCCVi, prompts y fichas ([relevamiento](../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md)) | no son casos; lo que se corrió está en `casos/externo/` |
-| Sets externos | 124 | [`casos/externo/`](externo/README.md): 33 estafas coreanas (#144), 16 de inglés, 33 legítimas reales y 42 de zona gris de CallCenterEN | `conjuntos.py` los arma; las coreanas y las legítimas reales entraron en la evaluación final |
+| Sets externos | 124 | [`casos/externo/`](externo/README.md): 33 estafas coreanas (#144, solo referencias: los textos están en la custodia), 16 de inglés, 33 legítimas reales y 42 de zona gris de CallCenterEN | `conjuntos.py` los arma; las coreanas y las legítimas reales entraron en la evaluación final |
 | Ejemplos del panel VoIP | 4 | `experiments/asr-local/audio/*-tts-estereo.wav`, fuera de Git (`asr-local/sintetizar_par.py`) | desde el panel; son audio sintético, sin valor de evaluación |
 | Llamadas con voz real (#94) | — | `experiments/voip/llamadas/` de la copia que corrió el servidor, fuera de Git | `replay.py --actualizaciones <llamada>/actualizaciones.jsonl` |
 

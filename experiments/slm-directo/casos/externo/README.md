@@ -7,7 +7,7 @@ Están fuera de `casos/texto/` para no entrar en desarrollo. Procedencia, criter
 | Carpeta | Casos | Líneas | Clase en la referencia | Fuente |
 |---|---:|---:|---|---|
 | `ingles/` | 16 | 467 | 9 estafas, 4 legítimas, 1 dudosa y 2 sin clase | YouTube (BothBosu), derechos sin verificar |
-| `coreano/` | 33 | 6238 | 33 estafas: 27 con `T_R` y 16 con `T_C` | KorCCVi v2, KO-01 a KO-33 |
+| `coreano/` | 33 | 6238 | 33 estafas: 27 con `T_R` y 16 con `T_C` | KorCCVi v2, KO-01 a KO-33. Sin `texto/` desde el 2026-11-30 |
 | `legitimas-reales/set-legitimas/` | 33 | 780 | 33 legítimas (telecomunicaciones) | CallCenterEN, CC BY-NC 4.0 |
 | `legitimas-reales/set-zona-gris/` | 42 | 2293 | 42 `legitima_dificil` (Medicare), no cuentan como FA | CallCenterEN, CC BY-NC 4.0 |
 
@@ -18,7 +18,7 @@ coreanas de Luciano.
 
 - **Inglés:** copia exacta del set local; los textos coinciden con `MANIFIESTO-TEXTO.json`. Solo 2 de
   los 16 son entrantes: el resto queda fuera del alcance de #151 y se informa aparte.
-- **Coreano:** es el set congelado completo. Los 68 archivos coinciden con su
+- **Coreano:** sin los textos desde el 2026-11-30 (ver el aviso de derechos). Hasta entonces era el set congelado completo; los 68 archivos coinciden con su
   [manifiesto](procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json).
 
 > **Aviso: 24 de las 33 referencias de coreano no tienen ficha.** KO-10 a KO-33 llevan un pre-marcado
@@ -30,6 +30,8 @@ coreanas de Luciano.
 > de la fuente pide no redistribuir el original ni sus derivados. Estas traducciones se publican por
 > decisión de Luciano del 2026-11-18, sin permiso de la fuente ni del FSS. El set ya no está en
 > custodia: cualquiera puede leer conversaciones y referencias antes de la corrida.
+>
+> **Nota del 2026-11-30: los 33 textos coreanos salieron del repo porque la fuente pide no redistribuir derivados. Siguen en la custodia (`data/private/issue-144/set-coreano/texto/`), con las huellas del manifiesto; en el repo quedan referencias, roles, correspondencia y procedencia. Para correrlas: `conjuntos.py` o `COLAB_EXTERNO` con esa carpeta.
 
 > **Aviso: derechos de las legítimas reales.** La ficha de CallCenterEN prohíbe redistribuir
 > («Commercial use, resale, or redistribution is prohibited»). Las traducciones se publican por

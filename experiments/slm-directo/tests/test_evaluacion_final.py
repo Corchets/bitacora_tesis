@@ -282,9 +282,11 @@ class TestConjuntos(_ConReserva):
             conjuntos.preparar_externo(custodia, self.tmp / "ext3")
         self.assertEqual(len([k for k in json.loads(conjuntos.MANIFIESTO_EXTERNO.read_text(encoding="utf-8"))
                               if k.startswith("texto/")]), 33)
-        # Las 33 coreanas que están en el repo desde el 2026-11-18 (e58c5dc) son el set congelado entero.
-        repo = conjuntos.preparar_externo(RAIZ / "casos/externo/coreano", self.tmp / "ext-repo")
-        self.assertEqual((len(repo.ids), repo.datos["fuentes"]["casos"]), (33, "33 de 33 del set congelado"))
+        # Los textos coreanos salieron del repo el 2026-11-30; si está la custodia local, tiene que ser el set entero.
+        custodia_real = RAIZ.parents[1] / "data/private/issue-144/set-coreano"
+        if (custodia_real / "texto").is_dir():
+            repo = conjuntos.preparar_externo(custodia_real, self.tmp / "ext-repo")
+            self.assertEqual((len(repo.ids), repo.datos["fuentes"]["casos"]), (33, "33 de 33 del set congelado"))
 
 
     def test_las_legitimas_reales_son_los_dos_sets_congelados(self):

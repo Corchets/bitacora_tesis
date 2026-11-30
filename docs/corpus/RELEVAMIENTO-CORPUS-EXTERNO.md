@@ -639,7 +639,7 @@ salientes.
 > **Actualización posterior del 2026-11-18:** Luciano decidió publicar también KO-10 a KO-33, para que
 > el set congelado esté completo en [`casos/externo/coreano/`](../../experiments/slm-directo/casos/externo/README.md).
 > Los 68 archivos coinciden con el manifiesto. Lo anterior vale ahora para las 33 conversaciones:
-> ninguna está en custodia y la tabla entre KO y EXT es pública. **Las 24 nuevas no tienen ficha:** su
+> ninguna está en custodia y la tabla entre KO y EXT es pública. *(Nota del 2026-11-30: los 33 textos coreanos salieron del repo porque la fuente pide no redistribuir derivados. Siguen en la custodia (`data/private/issue-144/set-coreano/texto/`), con las huellas del manifiesto; en el repo quedan referencias, roles, correspondencia y procedencia. Lo que se publicó entre el 18 y el 30 de noviembre sigue en el historial de Git.)* **Las 24 nuevas no tienen ficha:** su
 > referencia es el pre-marcado de IA de §8.2 (`revision_humana: false`). Antes de publicarlas se buscaron
 > teléfonos, documentos y nombres de la víctima, y no aparecieron: esos datos son los ficticios del
 > armado. Quedan detalles indirectos que trae la fuente, como una universidad (KO-14), un barrio

@@ -24,7 +24,7 @@ import csv, hashlib, importlib.util, json, os, pathlib, shutil, subprocess, sys,
 
 REPO = pathlib.Path(os.environ.get('COLAB_REPO', '/content/bitacora_tesis'))
 COMMIT = os.environ['COLAB_COMMIT']
-EXTERNO = os.environ.get('COLAB_EXTERNO') or str(REPO / 'experiments/slm-directo/casos/externo/coreano')
+EXTERNO = os.environ['COLAB_EXTERNO']  # desde 2026-11-30, la carpeta de la custodia: los textos coreanos no están en el repo
 head = subprocess.check_output(['git', '-C', str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
 print('Commit:', head)
 if head != COMMIT:

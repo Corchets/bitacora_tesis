@@ -37,7 +37,7 @@ FUERA_DE_DESARROLLO = [
      "([relevamiento](../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md))",
      "no son casos; lo que se corrió está en `casos/externo/`"),
     ("Sets externos", "124",
-     "[`casos/externo/`](externo/README.md): 33 estafas coreanas (#144), 16 de inglés, "
+     "[`casos/externo/`](externo/README.md): 33 estafas coreanas (#144, solo referencias: los textos están en la custodia), 16 de inglés, "
      "33 legítimas reales y 42 de zona gris de CallCenterEN",
      "`conjuntos.py` los arma; las coreanas y las legítimas reales entraron en la evaluación final"),
     ("Ejemplos del panel VoIP", "4",

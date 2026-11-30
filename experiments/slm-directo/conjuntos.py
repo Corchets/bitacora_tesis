@@ -306,8 +306,8 @@ def preparar_externo(origen: Path, destino: Path, *, manifiesto: Path | None = N
     """El set externo de #144: estafas coreanas de KorCCVi, traducidas y marcadas.
 
     Formato del set congelado (experiments/laboratorio/armar_set_coreano.py): texto/EXT-NNN.txt,
-    roles-protegida.json y referencia/EXT-NNN.json. Las 33 están en el repo desde el 2026-11-18
-    (casos/externo/coreano); también sirve la carpeta de la custodia:
+    roles-protegida.json y referencia/EXT-NNN.json. Los textos salieron del repo el 2026-11-30 (la fuente
+    pide no redistribuir derivados): se arma desde la carpeta de la custodia (data/private/issue-144/set-coreano);
     cada texto y cada referencia se comprueban contra casos/externo/procedencia/MANIFIESTO-144-SET-COREANO-2026-11-11.json,
     y roles-protegida.json tiene que cubrir exactamente esos casos (en el repo es un recorte, con otro hash).
     Todo es estafa y va a la vista principal.
