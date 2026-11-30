@@ -285,6 +285,12 @@ del [mapa](MAPA-DEL-PROCESO.md#2-las-etapas) y [CAP-08](CAP-08-RESULTADOS-EXPERI
 9. Respuesta a las preguntas de investigación.
 10. Amenazas a la validez: datos generados, referencia sin acuerdo entre anotadores, una sola corrida, transcripción
     escrita en vez de ASR.
+    - **Límite de la cifra de falsas alarmas** (Mateo, 2026-11-30): las legítimas generadas las escribió el equipo, sin
+      un criterio claro de cómo enfocarlas, y muchas son casos difíciles a propósito: un número desconocido que llama y
+      pide datos o menciona códigos. En el uso real esa llamada es rara, así que la tasa medida no estima cuántas
+      falsas alarmas vería una persona; probablemente la sobreestima. Decir también el criterio del equipo: pesa más
+      no dejar pasar una estafa que evitar un aviso en una llamada legítima que pide información, y una falsa alarma
+      se juzga por el tipo de llamada (cotidiana o de venta, o parecida a una estafa), no solo por la cantidad.
 11. Implicaciones de ingeniería, éticas y de uso.
 
 **Fuente:** [evaluación final](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/README.md) y su
@@ -366,8 +372,10 @@ Git), que ya explica cómo implementar cada mejora; el comentario de trabajo fut
 Mientras sigan así, describir lo que pasó sin presentarlo como decisión tomada:
 
 - El alcance ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) y las reglas
-  escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) no
-  están aceptados, aunque la evaluación final se hizo con los dos.
+  escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) están
+  aceptados: todos los ADR lo están desde el 2026-11-30. Los casos que el alcance deja afuera van en la sección 2.4.
+- La comparación con Gemini entra en el 8.10 como resultado exploratorio
+  ([D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución), 2026-11-28). No es un modo del sistema.
 - La meta 80/15 es del equipo y no es criterio de aprobación: la evaluación final corrió sin criterios de aprobación.
 - [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) (taxonomía y evento crítico) sigue
   abierta: no hay referencia humana revisada ni medida de acuerdo.

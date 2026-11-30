@@ -109,7 +109,7 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
   historial, memoria entre sesiones, reputación y dirección entrante/saliente quedan
   fuera de sus entradas. La ventana y la política de alerta siguen abiertas en D08.
 - **Alcance del detector (2026-11-06, decisión del equipo; [ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md),
-  pendiente de aceptar):** el detector corre solo en llamadas entrantes de números no agendados. La app decide si lo
+  aceptado el 2026-11-28):** el detector corre solo en llamadas entrantes de números no agendados. La app decide si lo
   activa, y el modelo sigue recibiendo solo la transcripción. El historial, la memoria entre llamadas y la reputación
   del número siguen afuera.
 - **Público (2026-10-04, confirmado por Mateo; antecedente superado por la
@@ -124,12 +124,12 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 - **Alternativa con modelo por API (JEV), descartada (2026-10-28):**
   no entra en la tesis como modo del sistema: la transcripción no sale del teléfono. La inferencia sigue siendo
   100 % local.
-- **Modelo por API como comparación (2026-11-30, decisión de Ignacio Albarracin al redactar el capítulo 8):** la
-  comparación exploratoria con Gemini sobre desarrollo
-  ([corrida](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md),
-  [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md)) entra en el informe como lo
-  que es: una comparación, sin marca de propuesta. Se descarta por un solo motivo, que el sistema dejaría de ser 100 %
-  local y dependería de un tercero. Sigue fuera del sistema como modo de funcionamiento.
+- **Modelo remoto como referencia de comparación (2026-11-28, confirmado por Mateo):** la comparación con Gemini sobre
+  conversaciones de desarrollo ([H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md))
+  entra en el informe como resultado exploratorio. No es un modo del sistema.
+- **Cómo se presenta (2026-11-30, Ignacio Albarracin, al redactar el capítulo 8):** el 8.10 la presenta como una
+  comparación, sin marca de propuesta. Se descarta por un solo motivo: el sistema dejaría de ser 100 % local y
+  dependería de un tercero.
 - **Cómo seguir:** toda nueva funcionalidad se contrasta contra la lista de
   exclusiones aprobada.
 
@@ -268,12 +268,12 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   el acuerdo del equipo, y adoptar otro prompt implica reabrir el [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md).
 - **Nota del 2026-11-21, qué quedó fijado antes del test:**
   - **Alcance:** llamadas entrantes de números no agendados
-    ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md), que sigue como propuesta sin discutir).
+    ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md), aceptado el 2026-11-28).
   - **Corpus y particiones:** legítimas entrantes nuevas y test aparte
     ([ADR 0004](../ingenieria/adr/0004-legitimas-entrantes-nuevas-y-test-aparte.md)). Luciano verificó las particiones el
     2026-11-11, en [#33](https://github.com/Corchets/bitacora_tesis/issues/33).
   - **Reglas para elegir:** escritas antes de correr, con la reserva mirada una sola vez
-    ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md), que sigue como propuesta sin discutir).
+    ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md), aceptado el 2026-11-30).
   - **Política de alerta:** un aviso por llamada, en la primera consulta con riesgo ≥ 0,3
     ([ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md)). Se consulta al cerrar cada turno de
     quien llama ([ADR 0007](../ingenieria/adr/0007-consulta-al-cerrar-cada-turno-de-otra.md)), con la salida cortada tras el riesgo
