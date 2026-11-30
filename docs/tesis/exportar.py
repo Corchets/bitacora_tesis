@@ -4,11 +4,12 @@
 Uso, desde la raíz del repositorio:
 
     python3 docs/tesis/exportar.py               # versión limpia, sin marcas de edición
-    python3 docs/tesis/exportar.py --con-marcas  # deja las marcas, para revisar en equipo
+    python3 docs/tesis/exportar.py --con-marcas  # deja las marcas, para revisar en equipo; copia el PDF a docs/tesis/
 
 Necesita pandoc y typst (`brew install pandoc typst`). Si está `mmdc` (mermaid-cli),
 dibuja las figuras Mermaid; si no, deja un aviso en su lugar.
-Escribe en artifacts/, que Git ignora.
+Escribe en artifacts/, que Git ignora. Con --con-marcas copia además el PDF a docs/tesis/INFORME-con-marcas.pdf,
+que sí va en Git: es la versión que lee el equipo.
 """
 import argparse
 import re
@@ -126,6 +127,9 @@ def main() -> None:
         salto.write_text(SALTO_PAGINA_WORD, encoding="utf-8")
         comun[1] = str(fuente_word)
         subprocess.run(comun + ["-B", str(salto), "-o", str(docx)], check=True)
+    if args.con_marcas:
+        shutil.copyfile(pdf, AQUI / pdf.name)
+        print(f"Copiado a {(AQUI / pdf.name).relative_to(RAIZ)}: subilo en el mismo PR que el cambio del informe.")
     print(f"Listo: {pdf.relative_to(RAIZ)} y {docx.relative_to(RAIZ)}")
 
 

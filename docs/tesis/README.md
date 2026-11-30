@@ -1,5 +1,13 @@
 # Informe final: índice y estado
 
+**Para leer el informe:**
+
+- [`INFORME.md`](INFORME.md): el texto vigente, un solo archivo. Es lo único que se edita.
+- [`INFORME-con-marcas.pdf`](INFORME-con-marcas.pdf): el mismo texto en PDF, con las marcas que el equipo tiene que
+  revisar («Estado: propuesta sin discutir», «Corregir»). Se regenera con `python3 docs/tesis/exportar.py --con-marcas`
+  y se sube en el mismo PR que cambia el informe.
+- La versión limpia, para entregar, sale con `python3 docs/tesis/exportar.py` en `artifacts/`, fuera de Git.
+
 > **Nota del 2026-11-25:** el informe se reescribe con la estructura nueva del [esqueleto](ESQUELETO-INFORME.md) (11 capítulos, ordenados por tema y no por fecha). Los `CAP-*.md` de esta carpeta y la tabla de abajo quedan como material de partida, no como base a corregir.
 
 **Para redactar:** empezá por el [mapa del proceso](MAPA-DEL-PROCESO.md), la guía de las etapas del trabajo y de dónde está la evidencia de cada una. Antes de escribir resultados, discusión o conclusiones, leé los [hallazgos](../hallazgos/README.md).

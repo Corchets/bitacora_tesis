@@ -100,6 +100,7 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 - **Se cuenta lo que se hizo.** Lo que no se hizo va como límite o exclusión, sin la historia de lo que se pensaba hacer. Sin reuniones, nombres, issues ni códigos internos: las reglas completas están en el [esqueleto §1](docs/tesis/ESQUELETO-INFORME.md#1-criterios).
 - **Lo que el equipo no decidió no se da por resuelto:** queda en el texto como `> **Estado: propuesta sin discutir.**`, `> **Corregir:**` o `> **Falta fuente:**`.
 - **Exportar a PDF y Word:** `python3 docs/tesis/exportar.py` (necesita `brew install pandoc typst`). Saca las marcas y escribe en `artifacts/`, fuera de Git; con `--con-marcas` las deja.
+- **Para leer en equipo:** el informe se lee en [`INFORME.md`](docs/tesis/INFORME.md) y en [`INFORME-con-marcas.pdf`](docs/tesis/INFORME-con-marcas.pdf), que muestra las marcas pendientes. Todo PR que cambia el informe regenera ese PDF con `python3 docs/tesis/exportar.py --con-marcas` y lo sube junto con el cambio.
 
 ## Convenciones
 
