@@ -271,7 +271,67 @@ def fig_8_3() -> Path:
     return guardar(fig, "fig-8-3-latencia-telefonos")
 
 
-FIGURAS = {"fig_8_1": fig_8_1, "fig_8_2": fig_8_2, "fig_8_3": fig_8_3}
+# ---------------------------------------------------------------------------------------------------------------
+# Figura 9.1. Falsas alarmas por tipo de legítima: legítimas generadas de la reserva y legítimas reales.
+# Fuente: analisis-salida.md de la evaluación final, que escribió analizar.py; fila de la configuración evaluada en
+# las secciones «Test reservado» y «Legítimas reales (CallCenterEN)».
+# ---------------------------------------------------------------------------------------------------------------
+
+EVALUACION_FINAL = CORRIDAS / "2026-11-12_evaluacion-final" / "analisis-salida.md"
+CONFIG_EVALUADA = "`c-consejos-corte-riesgo`"
+TIPOS_LEGITIMA = [  # (rótulo, columna de la tabla de cifras)
+    ("Cotidianas", "FA cotidiana"),
+    ("Con un pedido\nrazonable", "FA pedido_razonable"),
+    ("Con una mención\nsin pedido", "FA mencion_sin_pedido"),
+    ("Todas", "FA"),
+]
+
+
+def _cifras_evaluacion(seccion: str) -> dict[str, tuple[int, int]]:
+    """Fracciones de la configuración evaluada en la tabla «Cifras» de una sección de analisis-salida.md."""
+    texto = EVALUACION_FINAL.read_text(encoding="utf-8")
+    bloque = texto.split(f"## {seccion}", 1)[1].split("\n## ", 1)[0]
+    tabla = bloque.split("### Cifras", 1)[1].split("\n### ", 1)[0]
+    filas = [linea for linea in tabla.splitlines() if linea.startswith("|")]
+    encabezado = [c.strip() for c in filas[0].strip("|").split("|")]
+    (fila,) = [f for f in filas if f.split("|")[1].strip() == CONFIG_EVALUADA]
+    celdas = [c.strip() for c in fila.strip("|").split("|")]
+    cifras = {}
+    for columna, celda in zip(encabezado, celdas):
+        if "/" in celda:
+            parte, total = celda.split(",")[0].split("/")
+            cifras[columna] = (int(parte), int(total))
+    return cifras
+
+
+def fig_9_1() -> Path:
+    series = [
+        ("Legítimas generadas de la reserva", _cifras_evaluacion("Test reservado"), GRIS_OSCURO, None),
+        ("Legítimas reales de centros de atención", _cifras_evaluacion("Legítimas reales"), "white", "////"),
+    ]
+    fig = figura(7.5)
+    ax = fig.subplots()
+    ancho = 0.36
+    for j, (rotulo, cifras, color, trama) in enumerate(series):
+        for i, (_, columna) in enumerate(TIPOS_LEGITIMA):
+            parte, total = cifras[columna]
+            x = i + (j - 0.5) * ancho
+            ax.bar(x, 100 * parte / total, ancho, color=color, edgecolor=GRIS_OSCURO, hatch=trama,
+                   label=rotulo if i == 0 else None)
+            ax.text(x, 100 * parte / total + 2, f"{parte}/{total}", ha="center", fontsize=7)
+    ax.axvline(len(TIPOS_LEGITIMA) - 1.5, color=GRIS_CLARO, linewidth=0.8)
+    ax.set_xticks(range(len(TIPOS_LEGITIMA)), [r for r, _ in TIPOS_LEGITIMA])
+    ax.set_ylabel("Legítimas con al menos un aviso")
+    ax.set_ylim(0, 112)
+    ax.yaxis.set_major_locator(MultipleLocator(25))
+    ax.yaxis.set_major_formatter(formato_porcentaje())
+    ax.grid(axis="x", visible=False)
+    fig.legend(*ax.get_legend_handles_labels(), loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    return guardar(fig, "fig-9-1-falsas-alarmas-por-tipo")
+
+
+FIGURAS = {"fig_8_1": fig_8_1, "fig_8_2": fig_8_2, "fig_8_3": fig_8_3, "fig_9_1": fig_9_1}
 
 
 def main(argv: list[str]) -> None:
