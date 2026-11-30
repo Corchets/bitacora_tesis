@@ -32,6 +32,7 @@ author:
 
 ## Índice de tablas {.unlisted .unnumbered}
 
+- [Tabla 2.1. Casos que el alcance deja afuera y cómo se contemplan](#24-alcance).
 - [Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones](#38-datos-para-detectar-vishing).
 - [Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos](#39-sistemas-existentes).
 - [Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno](#41-requisitos-que-guían-el-diseño).
@@ -263,13 +264,26 @@ contacto lo inició la propia persona. Los pedidos de claves o códigos de verif
 (BCRA, s. f.-a). El criterio de activación usa la dirección de la llamada y la agenda. El modelo recibe únicamente la
 transcripción de la conversación en curso.
 
-Este recorte deja fuera la llamada saliente que se inicia por indicación de un desconocido, ya sea tras un mensaje o
-porque el interlocutor pidió que se lo llame a otro número. También queda fuera la llamada que la persona devuelve
-después de un corte y la que aparenta provenir de un contacto agendado.
+**Casos que este alcance no cubre.** Limitar el detector a las llamadas entrantes de números no agendados deja afuera
+cuatro situaciones. La Tabla 2.1 dice qué se hizo o qué se propone para cada una.
+
+**Tabla 2.1**
+
+*Casos que el alcance deja afuera y cómo se contemplan*
+
+| Caso | Por qué queda afuera | Qué se hizo o qué se propone |
+|---|---|---|
+| Quien llama pide cortar y llamar enseguida a otro número que dicta | La segunda llamada es saliente | **Hecho:** el prompt cuenta ese pedido entre los de riesgo, así que el aviso puede salir en la primera llamada, que sí se analiza. **Propuesto:** si en una llamada analizada hubo aviso o se dictó un número, analizar también la llamada saliente que la persona haga en los minutos siguientes. Es una regla de la aplicación, y exige recordar un dato entre llamadas |
+| La llamada se corta y la persona vuelve a llamar al mismo número | La segunda llamada es saliente | **Propuesto:** la misma regla. La llamada de vuelta a un número no agendado que acaba de llamar se analiza como continuación de la primera |
+| El primer contacto es un mensaje o un resultado de un buscador que lleva a la persona a llamar | La llamada es saliente desde el principio | **Propuesto:** ampliar el alcance a las llamadas salientes a números no agendados, con la dirección de la llamada como dato para el modelo. No se hizo porque vuelve a incluir las consultas que inicia la persona, y el corpus no tiene estafas salientes para medirlo |
+| Llama un contacto agendado cuya línea o cuenta fue robada, o un número agendado falsificado | El número está en la agenda | Sin mitigación en este trabajo. Hace falta verificar quién llama, que es otro problema (sección 2.5) |
+
+Ninguna de las propuestas se implementó ni se midió. Se retoman en el capítulo 11.
 
 **Procesamiento.** El detector estudiado está pensado para ejecutar en el teléfono la transcripción, la estimación del
 riesgo y la presentación del aviso. En ese recorrido, toda la inferencia es local. El audio y la transcripción permanecen
-en el dispositivo y se descartan al terminar el análisis.
+en el dispositivo y se descartan al terminar el análisis. El sistema no consulta modelos remotos: uno se usó solo como
+referencia de comparación en un experimento (sección 8.10).
 
 **Detección y aviso.** Cada consulta usa lo transcripto hasta ese momento de la llamada actual. Al incorporar un turno de
 quien llama, el modelo actualiza la estimación. Si alcanza el umbral de aviso, se registra la primera advertencia de esa
@@ -623,7 +637,8 @@ interlocutores de que está habilitada. Google indica que el audio y la transcri
 sin conservarse ni enviarse fuera de él. La disponibilidad depende del equipo, del país y de la tarjeta SIM. La
 documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.; Google, 2025).
 Samsung también documentó una función integrada en la aplicación Teléfono de equipos Galaxy compatibles, con dos
-niveles de aviso durante la llamada (Samsung Electronics, 2025).
+niveles de aviso durante la llamada (Samsung Electronics, 2025). En Corea del Sur, además, operadores móviles ofrecen
+servicios de detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
 
 La solicitud de patente *In-call scam detection* describe opciones de diseño que podrían acompañar una alerta,
 como un motivo basado en lo que se dijo o preguntas que ayuden a verificar la identidad del interlocutor
@@ -1431,7 +1446,8 @@ Para no consultar al modelo en cada línea se armó un filtro previo con el mism
 modificar y una regresión logística encima. El filtro examinaba cada línea en unos 30 ms y despertaba al modelo de
 lenguaje solo ante contenido sensible. Se entrenó dos veces. La primera versión aprendió a separar estafas de legítimas
 con 5520 textos sintéticos cortos, cada uno leído por separado. La segunda se reentrenó para leer cada línea junto con
-lo dicho antes en la llamada, pero con ella el detector avisó en solo 2 de 10 estafas, y se descartó. Con el filtro se
+lo dicho antes en la llamada, pero casi no despertaba al modelo y le hizo perder la mayoría de las estafas, y se
+descartó. Con el filtro se
 compararon diez modelos sobre veinte conversaciones, en tres condiciones: sin filtro, con la primera versión y con la
 segunda. La combinación de Gemma 4 E2B con el filtro avisó en las 10 estafas
 y en ninguna de las 10 legítimas, con 144 consultas en lugar de las 376 que requería consultar en cada línea
@@ -1485,8 +1501,8 @@ punto ciego. El filtro se había entrenado para distinguir estafas de legítimas
 pasar todo lo sensible, también en las legítimas. La pista que el filtro le agregaba al modelo, además, le hacía perder
 estafas (sección 8.4). El filtro se retiró.
 
-**El puntaje.** Se probó leer la probabilidad que el modelo asigna al primer token de su respuesta, en lugar del
-número que escribe, para obtener un puntaje continuo. Detectó 26 de 46 estafas contra 29 del riesgo escrito, y no se
+**El puntaje.** Se probó leer la probabilidad que el modelo asigna a la respuesta afirmativa, es decir, al primer
+token de su respuesta, en lugar del número que escribe, para obtener un puntaje continuo. Detectó 26 de 46 estafas contra 29 del riesgo escrito, y no se
 adoptó (sección 8.6). El modelo, además, escribía casi siempre los mismos pocos valores, sobre todo 0,3. Para que esa
 probabilidad sirva como puntaje habría que ajustar el modelo a la tarea con ajuste fino, que queda como mejora futura
 (capítulo 11).
@@ -1537,9 +1553,9 @@ entonces, el motor y sus parámetros se trataron como parte de la configuración
 
 La referencia pasó luego a un teléfono de gama alta, un iPhone 15 Pro Max, con aceleración por Metal. La configuración
 final respondió en 0,79 s de mediana por línea, con un percentil 95 de 1,03 s. Con el reconocedor ejecutándose al mismo
-tiempo, la latencia del detector no empeoró y el consumo máximo de memoria de ambos fue de 1,39 GiB. Sin
-cable, la batería bajó del 75 % al 70 % en unos 15 min. La prueba encadenó llamadas sin pausa, con el reconocedor y el
-detector trabajando todo el tiempo, así que representa un uso más intenso que el de un día normal. Por último, se
+tiempo, la latencia del detector no empeoró y la memoria que el sistema le cuenta a la aplicación llegó
+a 1,39 GiB con los dos componentes. Esa pasada, sin cable, también dio una primera idea del consumo de batería
+(sección 8.8). Por último, se
 probó escribir de antemano el comienzo de la respuesta para que el modelo genere solo el número del riesgo. La demora
 por línea bajó a 0,54 s en el iPhone, y en las 150 conversaciones de desarrollo, ejecutadas en una computadora, los
 avisos aparecieron en las mismas líneas (sección 8.6).
@@ -1566,7 +1582,9 @@ completos y su discusión están en el capítulo 9.
 
 Después de la evaluación se probaron trece candidatos sobre los conjuntos reales, entre instrucciones nuevas y
 políticas de aviso, con la regla escrita antes de cada corrida. Ninguno redujo las falsas alarmas reales sin perder
-estafas: cambiar la instrucción modificó cuánto avisa el detector, no a quién. La misma configuración, ejecutada con las
+estafas: cambiar la instrucción modificó cuánto avisa el detector, no a quién. Más tarde se probaron otras dos variantes de la
+instrucción, pensadas para los pedidos de código y de clave que el detector dejaba pasar, y tampoco pasaron la regla
+escrita antes de correr. La misma configuración, ejecutada con las
 conversaciones en otro orden, cambió el riesgo en el 8 % de las consultas y movió hasta seis casos de una cifra.
 También se probó sumar al modelo una regla que solo observa si quien llama pide dictar un código, transferir o
 instalar algo. Esa regla subió los avisos a tiempo de 53 a 64 de 80 sin sumar falsas alarmas, pero se escribió después
@@ -1694,8 +1712,7 @@ Parakeet escribe cuando recibe un fragmento de ruido o de respiración. A cambio
 más tarde, porque espera la pausa completa. La opción A reconoció más términos críticos. El error por palabra se midió
 contra el guion, y las personas cambiaron algunas palabras al hablar, así que sirve para comparar A con B y no como
 valor absoluto. Con nueve llamadas, cuatro guiones y dos voces, el resultado orienta la elección sin estimar el
-rendimiento general. El audio original se perdió después de la medición, de modo que no puede repetirse con las
-mismas grabaciones.
+rendimiento general.
 
 **Un solo modelo para escuchar y detectar.** Gemma 4 E2B acepta audio, por lo que se probó si podía reemplazar a
 Parakeet y ahorrar un componente en el teléfono. Se compararon los dos sobre el mismo audio sintético: 155 turnos de
@@ -2127,7 +2144,10 @@ modelo, que se lee desde el almacenamiento; contando todo, la memoria residente 
 detector leyó el texto de referencia y no la transcripción del reconocedor, y generó la respuesta cortada completa, no
 solo el número. En las mediciones de la Figura 8.3, el iPhone estuvo conectado a la corriente y llegó al estado térmico
 *serious*, el segundo más alto de los cuatro que informa iOS.
-No se midió el consumo de batería. Como una aplicación de iOS no puede acceder al audio de una llamada telefónica, el
+En esas mediciones no se midió la batería. En la pasada conjunta,
+sin cable, bajó del 75 % al 70 % en unos 15 min. La prueba encadenó llamadas sin pausa, con los dos componentes
+trabajando todo el tiempo, así que representa un uso más intenso que el de un día normal y no alcanza para estimar el
+consumo. Como una aplicación de iOS no puede acceder al audio de una llamada telefónica, el
 iPhone permite medir el hardware y no un producto (sección 4.6). El recorrido completo en un Android de gama alta
 tampoco se midió.
 
@@ -2209,9 +2229,10 @@ sin revisión humana. Además, la diferencia no se puede atribuir solo al tamañ
 motor, el razonamiento y el formato de la respuesta.
 
 **Qué se adoptó.** El detector sigue siendo local. La comparación muestra que un modelo de mayor escala avisaría antes y
-con menos falsas alarmas, pero ese modelo no es viable para este sistema por un solo motivo: se ejecuta en
-servidores de un tercero. Para consultarlo, la transcripción de la llamada tendría que salir del teléfono, lo que
-contradice el requisito de procesamiento local (sección 4.1) y el tratamiento de datos previsto (sección 4.5). La
+con menos falsas alarmas, pero ese modelo no es viable para este sistema, sobre todo por un motivo: se
+ejecuta en servidores de un tercero. Para consultarlo, la transcripción de la llamada tendría que salir del teléfono, lo que
+contradice el requisito de procesamiento local (sección 4.1) y el tratamiento de datos previsto (sección 4.5). Además,
+el detector dependería de la red y cada consulta tendría un costo (Tabla 4.5). La
 comparación queda como referencia de cuánto podría mejorar un detector local más capaz, que es una de las mejoras
 futuras del capítulo 11.
 
