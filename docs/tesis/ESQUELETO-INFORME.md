@@ -274,6 +274,12 @@ del [mapa](MAPA-DEL-PROCESO.md#2-las-etapas) y [CAP-08](CAP-08-RESULTADOS-EXPERI
 9. Respuesta a las preguntas de investigación.
 10. Amenazas a la validez: datos generados, referencia sin acuerdo entre anotadores, una sola corrida, transcripción
     escrita en vez de ASR.
+    - **Límite de la cifra de falsas alarmas** (Mateo, 2026-11-30): las legítimas generadas las escribió el equipo, sin
+      un criterio claro de cómo enfocarlas, y muchas son casos difíciles a propósito: un número desconocido que llama y
+      pide datos o menciona códigos. En el uso real esa llamada es rara, así que la tasa medida no estima cuántas
+      falsas alarmas vería una persona; probablemente la sobreestima. Decir también el criterio del equipo: pesa más
+      no dejar pasar una estafa que evitar un aviso en una llamada legítima que pide información, y una falsa alarma
+      se juzga por el tipo de llamada (cotidiana o de venta, o parecida a una estafa), no solo por la cantidad.
 11. Implicaciones de ingeniería, éticas y de uso.
 
 **Fuente:** [evaluación final](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/README.md) y su
