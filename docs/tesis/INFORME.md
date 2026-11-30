@@ -70,16 +70,31 @@ provide evidence for studying future integration with a phone's calling function
 **Keywords.** Vishing, incremental detection, false alarms, automatic speech recognition, small language models,
 on-device inference.
 
+# Agradecimientos
+
+> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
+
 # Índices de figuras y tablas
 
 ## Figuras
 
+- [Figura 4.1. Componentes del sistema y sentido en que circula la información](#42-vista-general).
+- [Figura 4.2. Una llamada en el tiempo](#43-recorrido-de-una-llamada-en-el-tiempo).
 - [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
 
 ## Tablas
 
 - [Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones](#38-datos-para-detectar-vishing).
 - [Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos](#39-sistemas-existentes).
+- [Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno](#41-requisitos-que-guían-el-diseño).
+- [Tabla 4.2. Entrada, salida y responsabilidad de cada componente](#44-componentes).
+- [Tabla 4.3. Tratamiento de cada dato en el producto previsto](#45-privacidad-por-diseño).
+- [Tabla 4.4. Entornos en que se usa la arquitectura y qué permite mostrar cada uno](#46-prototipo-frente-a-producto).
+- [Tabla 4.5. Alternativas de arquitectura que no se adoptaron](#47-alternativas-descartadas).
+- [Tabla 5.1. Tecnologías de reconocimiento de voz](#51-reconocimiento-automático-del-habla).
+- [Tabla 5.2. Modelos de lenguaje y codificadores de texto](#53-modelos-de-lenguaje).
+- [Tabla 5.3. Motores de inferencia](#54-motores-de-inferencia).
+- [Tabla 5.4. Equipos de prueba y propósito de cada ensayo](#55-equipos-de-prueba).
 - [Tabla 7.1. Evolución de la configuración, por componente](#79-cómo-evolucionó-la-configuración).
 - [Tabla 7.2. Riesgos principales y su desenlace](#710-riesgos-principales).
 
@@ -88,15 +103,23 @@ on-device inference.
 | Sigla o símbolo | Significado |
 |---|---|
 | ANSES | Administración Nacional de la Seguridad Social |
+| API | Interfaz de programación de aplicaciones |
 | ASR | Reconocimiento automático del habla |
 | BCRA | Banco Central de la República Argentina |
 | CER | Tasa de error por carácter |
 | CPU | Unidad central de procesamiento |
+| ERDE | Error de detección temprana de riesgo |
+| F1 | Media armónica de la precisión y la sensibilidad |
+| GGUF | Formato de archivo de pesos para `llama.cpp` |
 | GPU | Unidad de procesamiento gráfico |
+| JSON | Notación de objetos de JavaScript, formato de datos estructurados |
 | LLM | Modelo de lenguaje grande |
+| LoRA | Adaptación de bajo rango, técnica de ajuste fino |
+| QLoRA | Adaptación de bajo rango sobre un modelo cuantizado |
 | RMS | Valor cuadrático medio del audio |
 | RTF | Factor de tiempo real, cociente entre el tiempo de cómputo y la duración del audio |
 | SLM | Modelo de lenguaje pequeño |
+| TDT | Transductor de token y duración |
 | TF-IDF | Frecuencia del término ponderada por la inversa de su frecuencia documental |
 | TTS | Síntesis de voz a partir de texto |
 | UNSTA | Universidad del Norte Santo Tomás de Aquino |
@@ -345,7 +368,7 @@ Durante una llamada, la apariencia de autoridad puede establecerse antes de que 
 quien llama se presenta como personal del banco, atribuye el contacto a un movimiento sospechoso e insiste en que
 la persona permanezca en línea, la sucesión de intervenciones aporta evidencia sobre la intención. Se distinguen tres
 elementos de interés. Las **maniobras** son recursos de persuasión, como la suplantación, la urgencia o el
-aislamiento. El **pedido de alto riesgo** es la acción que se intenta inducir, como revelar un código de
+aislamiento. El **pedido riesgoso** es la acción que se intenta inducir, como revelar un código de
 verificación o autorizar una transferencia. El **cumplimiento** ocurre cuando la persona realiza la acción
 solicitada.
 
@@ -387,9 +410,9 @@ la persona habla. Según el sistema, las hipótesis parciales pueden revisarse c
 transcripción por segmentos comienza cuando se cierra un fragmento, por ejemplo, al detectar una pausa. En ese caso,
 se dispone del fragmento completo al iniciar el reconocimiento, a costa de esperar hasta su cierre. El transductor
 de token y duración (TDT, por *token-and-duration transducer*) descrito por Xu et al. (2023) estima qué unidad de
-texto emitir y cuántos pasos avanzar en el audio. En la configuración evaluada se usó Parakeet TDT 0.6B v3 (NVIDIA, s. f.). El sistema cerró los segmentos
-mediante un umbral de energía y usó Silero como filtro de voz antes de transcribirlos con Parakeet. Las comparaciones
-de reconocimiento se presentan en el capítulo 8.
+texto emitir y cuántos pasos avanzar en el audio. En la configuración evaluada se usó
+Parakeet TDT 0.6B v3 (NVIDIA, s. f.), que se describe en el capítulo 5 junto con la forma de cortar los segmentos.
+Las comparaciones de reconocimiento se presentan en el capítulo 8.
 
 **Detección de actividad de voz.** Para delimitar los fragmentos hay que decidir qué es voz y qué es silencio o
 ruido. La forma más simple es un umbral de energía: si la energía de la señal queda por debajo de un valor durante un
@@ -696,7 +719,8 @@ orden en que se llegó a esta se cuentan en el capítulo 7.
 ## 4.1. Requisitos que guían el diseño
 
 Los requisitos salen del problema planteado en el capítulo 1 y del alcance del capítulo 2. Algunos describen qué tiene
-que hacer el sistema y otros fijan condiciones que limitan cómo puede hacerlo. La Tabla 4.1 los reúne junto con la
+que hacer el sistema y otros fijan condiciones que limitan cómo puede hacerlo. En adelante, la persona protegida es
+quien atiende la llamada en el teléfono donde se ejecuta el detector. La Tabla 4.1 los reúne junto con la
 decisión de diseño que cada uno impone.
 
 *Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno.*
@@ -712,8 +736,8 @@ decisión de diseño que cada uno impone.
 | Entrar en la memoria del teléfono. | No funcional | El reconocedor y el detector tienen que caber juntos en la memoria que el sistema operativo le concede a una aplicación. |
 | No conservar el contenido de la llamada. | No funcional | El audio y la transcripción se mantienen en memoria durante la llamada y se descartan al terminar. |
 
-Los dos últimos requisitos no funcionales se tensan entre sí. Un modelo más grande podría detectar mejor, pero ocupa
-más memoria y tarda más en responder. Las mediciones en teléfono que permiten ubicar la configuración frente a estos
+Los requisitos de ritmo y de memoria se tensan con la calidad de la detección. Un modelo más grande podría detectar
+mejor, pero ocupa más memoria y tarda más en responder. Las mediciones en teléfono que permiten ubicar la configuración frente a estos
 criterios están en la sección 8.8.
 
 ## 4.2. Vista general
@@ -802,10 +826,9 @@ recorrido. Los párrafos siguientes explican las decisiones que no se deducen de
 | Aviso a la persona | La decisión de avisar y, después, el motivo | El aviso en pantalla | Mostrar el aviso sin interrumpir la llamada y agregar el motivo cuando llega |
 
 **Filtro de voz y corte de frases.** Se combinan dos criterios. La frase se cierra cuando la energía de la señal queda
-por debajo de un umbral durante 0,8 s, y un detector de actividad de voz decide si el fragmento contiene habla antes de
-transcribirlo. El detector de actividad de voz por sí solo partía las frases en lugares inconvenientes, y sin él se
-transcribía el ruido (sección 8.1). El reconocedor es Parakeet, que transcribe cada frase completa al cerrarse (sección
-3.3).
+por debajo de un umbral durante 0,8 s, y un detector de actividad de voz descarta los fragmentos sin habla antes de
+transcribirlos. El reconocedor es Parakeet, que transcribe cada frase al cerrarse. La sección 5.2 justifica esa
+combinación.
 
 **Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E2B, usado sin ajuste fino y sin ningún componente previo que
 filtre las líneas. Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
@@ -847,7 +870,7 @@ dirige solo a ella. El sistema no interviene en el audio de la llamada.
 
 El prototipo de laboratorio se aparta de este tratamiento en un punto. Para poder medir, guarda el audio y la
 transcripción de cada llamada de prueba en un almacenamiento separado del código, con el consentimiento de quienes
-participaron y con datos ficticios (capítulo 6). Esa conservación responde a la necesidad del experimento y no forma
+participaron y con datos ficticios (sección 6.5). Esa conservación responde a la necesidad del experimento y no forma
 parte del diseño del producto.
 
 ## 4.6. Prototipo frente a producto
@@ -893,7 +916,7 @@ se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y
 
 *Tabla 4.5. Alternativas de arquitectura que no se adoptaron.*
 
-| Alternativa | Por qué se descartó | Evidencia |
+| Alternativa | Por qué no se adoptó | Evidencia |
 |---|---|---|
 | Reglas de palabras clave como detector | No distinguen la mención de un código o de un banco de un pedido riesgoso, y avisan en muchas llamadas legítimas. Se conservan como referencia de comparación. | Sección 8.2 |
 | Cascada de un clasificador de texto hacia un modelo de lenguaje | Detectó menos que el clasificador solo. La señal está en el rumbo de la conversación, que el clasificador no ve. | Sección 8.2 |
@@ -902,7 +925,7 @@ se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y
 | Leer la probabilidad que el modelo asigna a la respuesta | No detectó más que el riesgo escrito. Usarla como puntaje requeriría ajuste fino. | Sección 8.6 |
 | Pedir la respuesta completa, con el motivo, en cada consulta | Avisa en las mismas líneas y tarda más en cada consulta. | Sección 8.6 |
 | Consultar en cada frase de los dos lados | Duplica las consultas sin mejorar la detección ni la anticipación. | Sección 8.7 |
-| Sumar reglas de palabras clave al modelo | La ganancia en estafas avisadas no compensó el aumento de falsas alarmas. | Sección 8.7 |
+| Combinar las reglas de palabras clave con el modelo mediante umbrales y persistencia | La ganancia en estafas avisadas no compensó el aumento de falsas alarmas. La regla de pedido crítico, probada después de la evaluación final, es otra propuesta (sección 7.8). | Sección 8.7 |
 | Usar el mismo modelo de lenguaje como reconocedor de voz | Transcribió peor, perdió cifras dictadas y fue más lento que Parakeet. | Sección 8.1 |
 | Que el modelo escuche el audio directamente | Una llamada de varios minutos no entra en su contexto, y sin transcripción no hay motivo ni registro para medir. No se midió. | Capítulo 11 |
 | Un modelo de mayor escala consultado por API | La transcripción saldría del teléfono, el detector dependería de la red y cada consulta tendría un costo. Contradice el requisito de procesamiento local. | Sección 8.10 |
@@ -1109,9 +1132,8 @@ reglas de palabras clave. Las proporciones se informaron con su incertidumbre y 
 
 Antes de consultar al detector sobre la reserva se comprobó el formato de la respuesta y se volvió a correr sobre
 desarrollo para verificar si se obtenían resultados compatibles con las corridas de referencia. El primer intento se
-detuvo en ese control.
-Se reemplazó el valor de referencia único por el rango observado en corridas de desarrollo previas, con la misma
-tolerancia. Con ese cambio en el control y la configuración del detector ya fijada, se hizo una sola pasada oficial
+detuvo en ese control, antes de consultar la reserva. Se reemplazó el valor de referencia único por el rango observado
+en corridas de desarrollo previas, con la misma tolerancia. El cambio se decidió solo con datos de desarrollo. Con ese cambio en el control y la configuración del detector ya fijada, se hizo una sola pasada oficial
 sobre el test. Las ejecuciones posteriores sobre esos casos se trataron como exploratorias.
 
 ### 6.3.2. Construcción del corpus sintético
@@ -1257,8 +1279,11 @@ guardaron fuera del repositorio. En el repositorio quedaron los guiones, las con
 
 Los conjuntos externos se prepararon a partir de transcripciones. En CallCenterEN se sustituyeron los marcadores
 de datos ocultos por valores ficticios y se guardaron aparte los archivos de origen y correspondencia. Las
-versiones traducidas se incorporaron al repositorio del proyecto. Las fichas de ambas fuentes indican restricciones
-de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.).
+fichas de ambas fuentes indican restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Las traducciones
+de KorCCVi se guardaron fuera del repositorio, y en él quedaron solo las marcas y la procedencia de cada caso.
+
+> **Corregir:** las traducciones de CallCenterEN siguen en el repositorio público, aunque su ficha prohíbe
+> redistribuirlas. El equipo tiene que decidir si salen antes de la entrega y ajustar este párrafo.
 
 ---
 
@@ -1763,7 +1788,7 @@ Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, 
 
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
-European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3]
+European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3, 5]
 
 Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., & Tiangratanakul, N. (2026).
 *Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a small language model* (versión 2)
