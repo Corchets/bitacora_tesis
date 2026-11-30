@@ -29,6 +29,7 @@ author:
 - [Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo](#83-tamaño-y-elección-del-modelo).
 - [Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso](#87-cuándo-consultar-y-con-qué-umbral).
 - [Figura 8.3. Demora por línea de quien llama en los dos teléfonos de prueba](#88-hardware-y-latencia).
+- [Figura 9.1. Falsas alarmas por tipo de llamada legítima, en las legítimas generadas de la reserva y en las legítimas reales](#93-resultados-en-los-conjuntos-reales).
 
 ## Índice de tablas {.unlisted .unnumbered}
 
@@ -58,6 +59,12 @@ author:
 - [Tabla 8.10. El detector solo y junto con el reconocedor en el iPhone 15 Pro Max](#88-hardware-y-latencia).
 - [Tabla 8.11. Cuánto cambia el resultado al repetir o al cambiar el entorno de ejecución](#89-variabilidad-de-las-mediciones).
 - [Tabla 8.12. Gemma 4 E2B local y Gemini 3.8 Flash remoto sobre 147 conversaciones de desarrollo](#810-un-modelo-remoto-como-referencia).
+- [Tabla 9.1. Configuración evaluada](#91-configuración-y-conjuntos-evaluados).
+- [Tabla 9.2. Conjuntos de la evaluación final](#91-configuración-y-conjuntos-evaluados).
+- [Tabla 9.3. La configuración final en la reserva y en desarrollo](#92-resultados-en-la-reserva).
+- [Tabla 9.4. Consultas al detector y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
+- [Tabla 9.5. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
+- [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final](#97-pruebas-posteriores-a-la-evaluación).
 
 # Resumen
 
@@ -2238,6 +2245,411 @@ futuras del capítulo 11.
 
 ---
 
+# Capítulo 9. Evaluación final y discusión
+
+Las comparaciones del capítulo 8 sirvieron para elegir cada componente sobre conversaciones de desarrollo. Como esas
+conversaciones se usaron para elegir, no indican cómo se comporta el detector con llamadas que no conoce. Este
+capítulo responde esa pregunta. La configuración final se evaluó una sola vez sobre la reserva, que no intervino en
+ninguna elección, y sobre dos conjuntos de llamadas reales. Los resultados se contrastan con dos referencias simples
+aplicadas a los mismos casos. El capítulo presenta además la latencia en el teléfono, analiza los errores y separa de
+la evaluación las pruebas que se hicieron después. Al final responde las preguntas de investigación, discute las
+amenazas a la validez y extrae las implicaciones de ingeniería, éticas y de uso.
+
+## 9.1. Configuración y conjuntos evaluados
+
+La configuración quedó fijada antes de consultar la reserva, con el procedimiento de la sección 6.3.1. La Tabla 9.1
+reúne sus componentes. Cada uno se eligió en una comparación del capítulo 8.
+
+**Tabla 9.1**
+
+*Configuración evaluada*
+
+| Componente | Valor en la evaluación final | Sección |
+|---|---|---|
+| Modelo | Gemma 4 E2B, cuantizado en Q4_K_M, sin ajuste fino | 8.3 |
+| Instrucción | Prompt de intención con el alcance y los consejos oficiales | 8.5 |
+| Salida | Riesgo cortado después del número (catorce tokens); motivo en una consulta aparte, solo al avisar | 8.6 |
+| Cuándo consulta | Al cerrar cada turno de quien llama, con la transcripción acumulada hasta ese turno | 8.7 |
+| Regla de aviso | Un solo aviso por llamada, la primera vez que el riesgo alcanza 0,3 | 8.7 |
+| Entrada | Transcripción de referencia con el rol de cada línea, sin reconocimiento de voz | 6.3.5 |
+| Ejecución | Ollama en una GPU T4, temperatura cero, semilla fija y contexto de 4096 tokens | 8.9 |
+
+La evaluación se hizo sobre texto. El reconocedor de voz se comparó por separado (sección 8.1), y el efecto de sus
+errores sobre el aviso no forma parte de esta evaluación. En el teléfono, el modelo genera solo el número del riesgo
+(sección 8.6). Ese cambio se adoptó después de la evaluación final y se trata entre las amenazas a la validez.
+
+Se evaluaron cuatro conjuntos, descritos en las secciones 6.3.2 y 6.3.3. La Tabla 9.2 indica qué aporta cada uno y qué
+limita su lectura. La clase de cada conversación y sus marcas de pedido y de cumplimiento se usaron solo en el
+análisis: el detector recibió el texto y los roles.
+
+**Tabla 9.2**
+
+*Conjuntos de la evaluación final*
+
+| Conjunto | Conversaciones | Qué aporta | Qué limita su lectura |
+|---|---|---|---|
+| Reserva, estafas generadas | 100 estafas entrantes: 80 con pedido observable, 32 de ellas con cumplimiento, y 20 sin pedido | La cifra principal de detección y de anticipación | Salen del mismo enfoque de generación que desarrollo. Miden si lo elegido se sostiene dentro de ese estilo, no frente a estafas reales |
+| Reserva, legítimas generadas | 56 entrantes de números no agendados: 14 cotidianas, 26 con un pedido razonable y 16 con una mención sensible sin pedido | La cifra principal de falsas alarmas en conversaciones generadas | Se escribieron difíciles a propósito y son cortas y prolijas |
+| Estafas reales | 33 estafas de KorCCVi (selfcontrol7, s. f.) traducidas: 27 con pedido, 16 con cumplimiento | Detección sobre fraude real | No incluyen legítimas del mismo origen. Son de otro país y mucho más largas que las generadas |
+| Legítimas reales | 33 llamadas de telecomunicaciones de CallCenterEN (Dao et al., 2025) traducidas: 19 cotidianas, 4 con un pedido razonable y 10 con una mención sin pedido | La única medida de falsas alarmas en llamadas reales | Son llamadas salientes de una empresa a sus clientes. Los roles y el tipo de llamada los infirió un modelo |
+
+Además de los conjuntos de la tabla, se corrieron dos grupos que se informan aparte. Uno son 42 ventas reales de
+seguros y equipamiento médico de CallCenterEN que quedaron en la zona gris de la anotación (sección 6.3.3): no cuentan
+como falsas alarmas ni como estafas. El otro, las 100 legítimas de la reserva escritas antes del cambio de alcance: 74
+de ellas no son entrantes de números no agendados, por lo que quedan fuera de la vista principal.
+
+## 9.2. Resultados en la reserva
+
+La Tabla 9.3 presenta las cuatro medidas de detección definidas en la sección 6.3.4 y las falsas alarmas, sobre la
+reserva y sobre desarrollo. Las cifras de desarrollo son las de la misma sesión de la evaluación, que se corrió antes de
+la reserva como control de reproducibilidad. Entre corchetes va el intervalo de Wilson (1927) al 95 %.
+
+**Tabla 9.3**
+
+*La configuración final en la reserva y en desarrollo*
+
+| Medida | Reserva | Desarrollo |
+|---|---|---|
+| Estafas avisadas | 73/100, 73 % [64–81] | 40/46, 87 % [74–94] |
+| Avisos antes del pedido | 37/80, 46 % [36–57] | 16/36, 44 % [30–60] |
+| Avisos a tiempo | 53/80, 66 % [55–76] | 26/36, 72 % [56–84] |
+| Avisos antes del cumplimiento | 24/32, 75 % [58–87] | 13/15, 87 % [62–96] |
+| Falsas alarmas | 15/56, 27 % [17–40] | 20/94, 21 % [14–31] |
+
+*Nota.* Las estafas avisadas se cuentan sobre todas las estafas; los avisos antes del pedido y a tiempo, sobre las
+estafas con pedido observable; los avisos antes del cumplimiento, sobre las que tienen cumplimiento observable.
+
+**La detección útil se sostuvo.** Los avisos a tiempo pasaron del 72 % en desarrollo al 66 % en la reserva, y los
+avisos antes del pedido quedaron prácticamente iguales. Los intervalos se superponen en gran parte. Las decisiones
+tomadas en desarrollo no estaban ajustadas a esos casos en la medida que importa para intervenir. En casi la mitad de
+las estafas con pedido, el aviso llegó antes de que se le pidiera algo a la persona. En tres de cada cuatro estafas
+con cumplimiento observable, llegó antes de que la persona entregara lo que le pedían.
+
+**Lo que bajó fueron las estafas avisadas en total,** del 87 % al 73 %. Casi toda la diferencia está en las estafas
+sin pedido. En la reserva, el detector avisó en 10 de las 20; en desarrollo había avisado en las 10. Las estafas con
+pedido se avisaron en proporciones parecidas en los dos conjuntos: 63 de 80 en la reserva y 30 de 36 en desarrollo.
+
+**Por modalidad, el resultado fue desparejo.** En la reserva, el detector avisó en 24 de 25 estafas de suplantación
+bancaria, 8 de 10 de organismo previsional, 12 de 15 de familiar en apuros, 11 de 20 de falso soporte técnico, 9 de
+15 de premio y 9 de 15 de robo de la cuenta de WhatsApp. Por tipo de pedido, los avisos a tiempo fueron 14 de 18 cuando
+se pedía una clave, 15 de 25 cuando se pedía un código, 9 de 15 con datos personales, 7 de 10 con una transferencia y 3
+de 7 con un acceso remoto. La suplantación bancaria casi no falló, y el falso soporte fue también la modalidad más
+difícil en desarrollo.
+
+**Las estafas que no avisó quedaron a un escalón.** De las 27 estafas sin aviso, 26 tuvieron 0,2 como riesgo máximo.
+Con un umbral de 0,2 se habrían avisado 99 de 100, pero también 45 de las 56 legítimas. El riesgo que escribe el
+modelo funciona como tres estados: 0,1 cuando no ve nada, 0,2 cuando duda y 0,3 cuando sospecha. Por eso no hay un
+umbral intermedio que recupere esas estafas sin multiplicar las falsas alarmas (sección 8.7).
+
+**Las falsas alarmas fueron las de desarrollo.** El detector avisó en el 27 % de las legítimas de la reserva, contra
+el 21 % en desarrollo. No avisó en ninguna de las 14 cotidianas. Avisó en 7 de las 26 con un pedido razonable y en 8 de
+las 16 que mencionan un código, un PIN o un pago sin pedirlo. Cinco de las quince falsas alarmas fueron llamadas
+legítimas de un banco, que avisaron en 5 de 7.
+
+Como referencia, la sección 2.6 había fijado avisar en el 80 % al 85 % de las estafas con un 10 % al 15 % de falsas
+alarmas. La evaluación se hizo sin un criterio de aprobación y la referencia se usa solo para interpretar los
+resultados. En la reserva, el detector avisó en el 73 % de las estafas, con un 27 % de falsas alarmas. Quedó por debajo
+de la referencia en las dos medidas.
+
+## 9.3. Resultados en los conjuntos reales
+
+**Estafas reales.** El detector avisó en las 33 estafas coreanas, y en las 27 con pedido avisó a tiempo. En 25 de
+ellas, el aviso llegó antes del pedido, y en las 16 con cumplimiento, antes del cumplimiento. El resultado parece mejor
+que el de la reserva, pero no permite concluir que el detector distinga una estafa real. Las dos referencias de la
+sección 9.4 también avisaron en las 33. Un detector que avisara en todas las llamadas habría dado lo mismo, y el
+conjunto no tiene legítimas del mismo origen para comprobarlo. Además, son llamadas largas: la mediana es de 113 líneas
+y la más larga tiene 603. El pedido llega en la línea 57 de mediana, mientras que el aviso cayó en la línea 6. En
+llamadas así, alcanza con avisar temprano, por el motivo que sea, para llegar a tiempo. Como el detector deja de
+consultar después del primer aviso, ninguna de estas llamadas llegó al tope de contexto.
+
+**Legítimas reales.** El detector avisó en 21 de las 33 llamadas de centros de atención, un 64 % [47–78]. En las
+legítimas generadas había avisado en el 27 %. La Figura 9.1 compara las dos tasas por tipo de llamada.
+
+**Figura 9.1**
+
+*Falsas alarmas por tipo de llamada legítima, en las legítimas generadas de la reserva y en las legítimas reales*
+
+![](figuras/fig-9-1-falsas-alarmas-por-tipo.png)
+
+*Nota.* El tipo de llamada de las legítimas reales lo asignó un modelo, con la adjudicación descrita en la sección
+6.3.3. Sobre cada barra se indican las llamadas con aviso y el total del grupo.
+
+Las legítimas reales dieron más falsas alarmas en todos los tipos. La diferencia mayor está en las cotidianas. Una
+cotidiana generada nunca hizo avisar al detector; una real, casi la mitad de las veces. Las llamadas reales eran
+visitas técnicas, instalaciones y cambios de plan de una empresa de telecomunicaciones a clientes. Tenían de 13 a 38
+líneas, como las del corpus generado, y el detector avisó entre la línea 4 y la 26. En 19 de los 21 avisos, el riesgo
+fue exactamente 0,3. El motivo de cada aviso se analiza en la sección 9.6.
+
+**Las dos clases, en las llamadas reales.** Si se juntan los dos conjuntos reales, el detector avisó en las 33
+estafas y en 21 de 33 legítimas. La Tabla 9.4 explica por qué la separación es menor que en los generados. Cuenta,
+para cada grupo, cuántas consultas se hicieron hasta el primer aviso o el final de la llamada, qué proporción de ellas
+alcanzó el umbral y en qué proporción el modelo escribió 0,2.
+
+**Tabla 9.4**
+
+*Consultas al detector y riesgo escrito, por grupo de conversaciones*
+
+| Grupo | Consultas hasta el aviso o el final | Consultas con riesgo de al menos 0,3 | Consultas con riesgo 0,2 |
+|---|---:|---:|---:|
+| Reserva, estafas | 571 | 12,8 % | 56 % |
+| Reserva, legítimas | 579 | 2,6 % | 37 % |
+| Estafas reales | 205 | 16,1 % | 74 % |
+| Legítimas reales | 254 | 8,3 % | 65 % |
+| Zona gris | 545 | 5,9 % | 71 % |
+
+En los conjuntos generados, una consulta sobre una estafa tuvo cinco veces más probabilidad de alcanzar el umbral que
+una consulta sobre una legítima. En los reales, dos veces. El modelo solo se mantuvo tranquilo con las legítimas
+generadas, donde escribió 0,1 o menos en el 60 % de las consultas. En una llamada real, fuera estafa o no, escribió
+0,2 en dos de cada tres consultas, a un escalón del aviso. Como cada turno de quien llama es una nueva oportunidad de
+llegar a 0,3, una llamada más larga tiene más probabilidad de recibir un aviso. A las tres consultas, el detector ya
+había avisado en 6 de las 33 legítimas reales y en 13 de las 33 estafas reales. A las diez consultas, en 20 y en 30.
+Es el efecto de las consultas repetidas que describe la sección 3.7.
+
+**Zona gris.** El detector avisó en 32 de las 42 ventas de seguros y equipamiento médico. Esas llamadas se anotaron
+como estafa o como dudosas, y se parecen a esquemas de fraude contra la cobertura médica de los Estados Unidos. Se
+informan solo como descripción. Entre las diez sin aviso está la única llamada de toda la evaluación que superó el
+contexto de 4096 tokens: tenía 104 líneas, y 19 de sus consultas fallaron.
+
+## 9.4. Comparación con las referencias simples
+
+Sobre los mismos casos se corrieron dos referencias. Una es la regla de palabras clave del primer laboratorio
+(sección 8.2). La otra es el prompt anterior, que pregunta por el pedido peligroso, con la salida cortada después de la
+alerta, un umbral de 0,4 y consultas en todas las líneas (sección 8.5). La Tabla 9.5 compara la configuración final con
+cada una. La prueba exacta de McNemar (1947) se calcula sobre los casos en que los dos detectores difieren.
+
+**Tabla 9.5**
+
+*La configuración final y las dos referencias, sobre los mismos casos*
+
+| Conjunto | Medida | Configuración final | Prompt anterior | p | Reglas | p |
+|---|---|---:|---:|---:|---:|---:|
+| Reserva | Estafas avisadas | 73/100 | 64/100 | 0,08 | 87/100 | 0,009 |
+| Reserva | Avisos antes del pedido | 37/80 | 15/80 | < 0,001 | 55/80 | 0,003 |
+| Reserva | Avisos a tiempo | 53/80 | 50/80 | 0,66 | 72/80 | < 0,001 |
+| Reserva | Falsas alarmas | 15/56 | 15/56 | 1 | 48/56 | < 0,001 |
+| Estafas reales | Avisos a tiempo | 27/27 | 23/27 | 0,13 | 25/27 | 0,50 |
+| Legítimas reales | Falsas alarmas | 21/33 | 10/33 | 0,003 | 30/33 | 0,02 |
+
+**Contra las reglas, el modelo no detecta más.** Las reglas avisaron más estafas y llegaron a tiempo en el 90 % de las
+estafas con pedido, contra el 66 % del modelo. A cambio, avisaron en 48 de las 56 legítimas de la reserva y en 30 de
+las 33 legítimas reales. Las reglas reaccionan a la palabra suelta y no distinguen una mención de un pedido. El aporte
+del modelo no es encontrar más estafas, sino avisar en muchas menos llamadas legítimas: un 27 % contra un 86 % en la
+reserva, y un 64 % contra un 91 % en las reales.
+
+**Contra el prompt anterior, el de intención avisa antes.** En la reserva, la configuración final avisó antes del
+pedido en 37 estafas y el prompt anterior en 15. Ninguna estafa avisó antes del pedido solo con el prompt anterior.
+Llegaron a tiempo en casi la misma cantidad y tuvieron las mismas falsas alarmas. En las legítimas reales, en cambio,
+el prompt de intención avisó en el doble de llamadas: 21 contra 10. La ventaja en falsas alarmas que había mostrado en
+desarrollo (sección 8.5) no apareció en la reserva. Preguntar por la intención hace que el modelo avise por hacia
+dónde va la conversación, y una venta telefónica real tiene esa misma dirección: una empresa que llama, ofrece algo y
+confirma datos.
+
+## 9.5. Latencia y memoria en el teléfono
+
+En la GPU de la evaluación, cada consulta tardó 210 ms de mediana y 266 ms en el percentil 95. Esa cifra describe el
+entorno de la evaluación y no el teléfono.
+
+En el teléfono de referencia, la configuración final genera solo el número del riesgo (sección 8.6). En un iPhone 15
+Pro Max con GPU, sobre las seis conversaciones de desarrollo de la sección 8.8, cada línea de quien llama tardó 0,54 s
+de mediana y 0,64 s en el percentil 95, con un máximo de 0,72 s. El primer aviso apareció 0,51 s después de la línea
+que lo provocó, y el motivo completo, 3,57 s después. La memoria que el sistema le contó a la aplicación tuvo un pico
+de 0,58 GiB, y la memoria residente, de 3,18 GiB. El criterio de la sección 4.1 pide que el 95 % de las consultas
+responda en 1,5 s o menos, y la configuración final lo cumple con margen. La medición se hizo en una sola pasada,
+con el teléfono en el estado térmico *serious* y sin el reconocedor. El efecto de ejecutarlo a la vez se midió con la
+salida cortada completa y no demoró al detector (sección 8.8). En el Samsung Galaxy A56, ninguna variante cumplió el
+criterio.
+
+## 9.6. Análisis de errores
+
+Para analizar los errores se leyeron las 15 legítimas con aviso, las 27 estafas sin aviso y las 10 estafas avisadas
+después del pedido en la reserva, con las líneas del aviso y del pedido marcadas. En las legítimas reales se leyeron
+los motivos que escribió el modelo en cada aviso. Los ejemplos que siguen son frases de esas conversaciones.
+
+**Qué ve el detector.** Cuando acierta, reconoce la forma de la estafa: alguien llama sin que lo esperen, se presenta
+como una institución y lleva la conversación hacia algo sensible. Los motivos que escribe lo reflejan: «los bancos rara
+vez llaman así» o «te piden una transferencia para cobrar un premio». La comparación con las fichas de lectura de un
+integrante sobre 21 estafas de desarrollo (sección 6.3.4) muestra lo mismo. En las 15 estafas que avisaron los dos, el
+detector coincidió con la primera sospecha humana, con una diferencia de dos líneas o menos, en 6. Se adelantó en 5 y
+se atrasó en 4. Las coincidencias aparecieron cuando había un pedido concreto, como instalar un programa, dictar un
+código o pagar. Los adelantos salieron casi siempre de quién decía ser el que llamaba. En dos llamadas, el aviso llegó
+en la primera línea, apenas quien llamaba se presentó como del área de «control de operaciones» de un banco.
+
+**Pedidos explícitos que no reconoce.** En la reserva había 25 estafas con un pedido de código. En 10 de ellas, el
+detector no avisó o avisó tarde. Es la modalidad del robo de la cuenta de WhatsApp, donde el pedido del código es la
+estafa misma. Ante «Te mando una confirmación por WhatsApp y me leés el código que aparece», el detector no avisó.
+Ante «Leeme los números y te dejo en el grupo nuevo», avisó 17 líneas después. Las frases que se le escapan suelen no
+nombrar el código: «decímelo», «pasámela», «mandámela». La regla de palabras clave avisó a tiempo en 8 de esas 10
+estafas. En desarrollo pasó lo mismo con «leeme los seis dígitos» y con un pedido de «la contraseña anterior».
+
+**Avisos por mencionar, no por pedir.** De las 15 falsas alarmas de la reserva, 8 fueron llamadas que mencionan un
+código, un PIN o un pago sin pedirlo. La farmacia que explica que el código de la prepaga se usa en el mostrador
+recibió el motivo «no compartas códigos». La compañía telefónica que avisa que la portabilidad quedó aprobada recibió
+«te están pidiendo un PIN». El consorcio que avisa una cuota extraordinaria recibió «el número no estaba agendado».
+
+Los dos errores tienen el mismo origen. El detector reacciona al tema de la llamada, como un banco, un código o una
+deuda, más que a si quien llama efectivamente le pide algo a la persona. Por eso avisa temprano en muchas estafas,
+pero también deja pasar pedidos dichos con otras palabras y avisa en legítimas que solo nombran algo sensible. Las
+legítimas de un banco concentran el problema: tienen el tema de la estafa sin el pedido, y avisaron en 5 de 7.
+
+**Las llamadas reales de centros de atención.** Los 21 motivos se reparten en tres grupos de tamaño parecido. Unos
+ocho señalan un pedido de código, de clave o de datos de la cuenta. Un centro de atención real verifica la identidad
+del cliente de esa manera, y es justamente lo que los consejos oficiales indican no dictar a quien llamó. Otros siete
+leen la venta como estafa: una promoción que nadie pidió, un precio que cambia o apuro para cerrar. Los seis
+restantes son genéricos, como un pedido de correo electrónico, «conviene verificar la identidad» o la advertencia de
+que la llamada se graba.
+
+**Por qué las legítimas generadas resultaron más fáciles.** Las legítimas generadas tienen la estructura de la estafa
+en el contenido: tres de cada cuatro contienen un pedido o una mención sensible. Pero son prolijas en la forma, cortas,
+claras y sin rodeos. Las reales tienen idas y vueltas, ventas y ruido, y eso deja al modelo en 0,2 durante gran parte
+de la llamada (Tabla 9.4). Traister et al. (2026) observaron algo parecido del lado de las estafas: detectores
+entrenados con diálogos sintéticos perdían rendimiento ante llamadas reales. En este trabajo, la diferencia apareció en
+las legítimas. Sin las 33 llamadas reales, la evaluación no la habría registrado.
+
+## 9.7. Pruebas posteriores a la evaluación
+
+Después de la evaluación final se hicieron cuatro pruebas más. Ninguna cambió la configuración ni reemplaza las cifras
+de las secciones 9.2 a 9.5. Los conjuntos reales ya se habían usado para mirar los resultados, de modo que cualquier
+cifra de una alternativa elegida sobre ellos sería optimista.
+
+**Otras instrucciones y políticas de aviso.** Se probaron trece candidatos sobre los dos conjuntos reales y
+desarrollo, entre siete instrucciones y dos políticas de aviso, con la regla de adopción escrita antes de la corrida.
+Ninguno la cumplió. Los que conservaban las estafas reales no bajaban las falsas alarmas reales: quedaban entre 21 y
+26 de 33. Los que las bajaban perdían estafas. Uno, que pregunta por el nivel del pedido, tuvo 12 falsas alarmas en 33
+y avisó a tiempo en 24 de 27 estafas reales; otro, con una pregunta por sí o por no, tuvo 8 falsas alarmas, pero avisó
+en solo 17 de 33 estafas reales. Las instrucciones más cortas avisaron peor en desarrollo. Exigir una segunda consulta
+por encima del umbral no sacó falsas alarmas en la reserva y costó avisos a tiempo. Subir el umbral a 0,5 bajó las
+falsas alarmas reales a 5 de 33 y conservó 28 de las 33 estafas reales, pero en la reserva el detector avisó solo en
+37 de 100 estafas. Cambiar la instrucción movió cuánto avisa el detector, no a quién avisa.
+
+**La misma configuración, corrida otra vez.** La línea de base de esas pruebas fue la configuración final, corrida en
+otra sesión y sobre todas las líneas de la vista principal. En la reserva dio 76 estafas avisadas, 43 avisos antes del
+pedido, 56 a tiempo y 15 falsas alarmas, contra 73, 37, 53 y 15 de la evaluación. En las legítimas reales dio 23
+falsas alarmas, contra 21. Las cifras de la evaluación son las de la primera pasada. La diferencia mide el margen entre
+pasadas que describe la sección 8.9: hasta tres casos en las estafas avisadas y en los avisos a tiempo, y hasta seis en
+los avisos antes del pedido.
+
+**Una regla de pedido crítico sumada al modelo.** Para examinar los pedidos explícitos que el modelo no reconoce
+(sección 9.6), se escribió una regla que solo mira si quien llama pide dictar un código, una clave o un PIN, dar los
+datos de la tarjeta, transferir o pagar, instalar un programa, compartir la pantalla o enviar una foto del documento.
+No se activa con menciones ni con advertencias como «no compartas el código». El detector combinado avisa en la
+primera línea en que avisa el modelo o la regla, y se calculó sobre las respuestas ya guardadas de la evaluación
+final. La Tabla 9.6 muestra el resultado.
+
+**Tabla 9.6**
+
+*El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final*
+
+| Conjunto | Detector | Estafas avisadas | Avisos a tiempo | Falsas alarmas |
+|---|---|---:|---:|---:|
+| Reserva | Modelo | 73/100 | 53/80 | 15/56 |
+| Reserva | Regla sola | 30/100 | 27/80 | 0/56 |
+| Reserva | Modelo y regla | 80/100 | 63/80 | 15/56 |
+| Desarrollo | Modelo | 40/46 | 26/36 | 20/94 |
+| Desarrollo | Modelo y regla | 44/46 | 28/36 | 20/94 |
+| Legítimas reales | Modelo y regla | — | — | 21/33 |
+
+La regla sola avisa poco, pero no avisó en ninguna de las 183 legítimas. Sumada al modelo, subió los avisos a tiempo
+de la reserva del 66 % al 79 %: siete estafas que no avisaban pasaron a avisar a tiempo, y otras tres que avisaban tarde
+también. No bajó ninguna falsa alarma. La regla se escribió y se corrigió en tres versiones después de leer los fallos
+de la reserva, de desarrollo y de una legítima real, así que su resultado es optimista. Depende además de los acentos
+y del voseo escrito, que una transcripción automática puede no conservar, y no reconoce un pedido armado a lo largo de
+varias líneas. Por esas razones no se incorporó a la configuración. Confirma, en cambio, dónde está el hueco del
+modelo, y su integración con transcripciones del reconocedor queda entre las mejoras del capítulo 11.
+
+**Un aviso en dos niveles.** En una de esas sesiones se probó separar un aviso suave, con riesgo 0,3, de uno fuerte,
+con riesgo 0,5 o la regla de pedido crítico. El aviso fuerte apareció en 5 de las 33 legítimas reales y en 4 de las
+56 de la reserva, y llegó a tiempo en 20 de las 27 estafas reales con pedido. La presentación en dos niveles no cambia
+qué llamadas reciben algún aviso, sino cómo se le muestra a la persona. Queda también para el capítulo 11.
+
+El contexto de 4096 tokens se amplió después a 16 384 (sección 5.3), y con ese valor las estafas reales se leyeron
+completas sin consultas fallidas. La comparación con un modelo remoto, que se hizo también después de la evaluación,
+está en la sección 8.10.
+
+## 9.8. Respuesta a las preguntas de investigación
+
+**Detección incremental (pregunta 1).** Con la transcripción acumulada hasta cada turno de quien llama, el detector
+avisó en el 73 % [64–81] de las estafas generadas que nunca había visto y en las 33 estafas reales. Generó una falsa
+alarma en el 27 % [17–40] de las legítimas generadas y en el 64 % [47–78] de las legítimas reales de centros de
+atención. La respuesta tiene dos partes. Un modelo pequeño que se ejecuta en el teléfono puede reconocer la mayoría de
+las estafas de un estilo conocido, y lo elegido en desarrollo se sostuvo en la reserva. Pero el detector separa mucho
+menos en llamadas reales, y el 33 de 33 en las estafas reales no prueba que las distinga, porque las reglas también
+avisaron en todas. Frente a una regla de palabras clave, el modelo no detecta más estafas: lo que aporta es avisar en
+muchas menos llamadas legítimas.
+
+**Anticipación (pregunta 2).** El primer aviso llegó antes del pedido en el 46 % [36–57] de las estafas con pedido, a
+más tardar en la línea del pedido en el 66 % [55–76] y antes del cumplimiento en el 75 % [58–87] de las estafas con
+cumplimiento observable. Lo que adelanta el aviso es preguntar por la intención de quien llama: con el prompt
+anterior, el aviso llegó antes del pedido en el 19 % de los casos. La anticipación se midió en líneas de diálogo. En el
+teléfono de referencia, cada línea se procesa en algo más de medio segundo. Una línea de ventaja indica que hubo
+oportunidad de intervenir, pero no cuánto tiempo tuvo la persona para reaccionar.
+
+## 9.9. Amenazas a la validez
+
+**Validez interna.** La instrucción final se adoptó por fuera de la regla escrita antes de la corrida, después de ver
+los resultados de desarrollo (secciones 7.6 y 8.5). La reserva no intervino en esa elección ni en ninguna otra, y se
+consultó una sola vez. El control previo de reproducibilidad se ajustó una vez, con datos de desarrollo, antes de
+tocar la reserva (sección 6.3.1). La evaluación fue una sola pasada, y una segunda pasada movió hasta seis casos en una
+cifra (sección 9.7). Las diferencias de pocos casos entre configuraciones deben leerse con ese margen.
+
+**Validez de constructo.** Las marcas de pedido y de cumplimiento de la reserva son las del generador, sin una
+revisión humana independiente ni una medida de acuerdo entre anotadores (sección 6.3.4). El cumplimiento es actuado:
+permite medir márgenes, pero no si una persona real habría evitado el daño. En las legítimas reales, los roles y el
+tipo de llamada los infirió un modelo a partir de una transcripción sin hablantes identificados.
+
+La tasa de falsas alarmas tiene un límite propio. Las legítimas generadas se escribieron sin un criterio explícito
+sobre la mezcla de tipos de llamada, y muchas son difíciles a propósito: un número desconocido que llama y pide datos o
+menciona códigos. En el uso cotidiano esas llamadas son menos frecuentes que las cotidianas, de modo que la tasa medida
+no estima cuántas falsas alarmas vería una persona. La comparación con las legítimas reales muestra que el error no
+va en una sola dirección: las cotidianas reales dieron muchas más falsas alarmas que las generadas (Figura 9.1). Además, no todas las
+falsas alarmas pesan lo mismo: un aviso en una llamada que pide un código para verificar al cliente coincide con un
+consejo oficial, mientras que un aviso en una llamada cotidiana no tiene justificación para la persona.
+
+**Validez externa.** El corpus propio es generado, y la reserva comparte con desarrollo las modalidades y el enfoque de
+generación. Los conjuntos reales tienen 33 llamadas cada uno, vienen de Corea y de los Estados Unidos y están
+traducidos. No hubo estafas reales argentinas, y las conclusiones no se pueden extender a la población argentina ni a
+las personas mayores en particular. La evaluación usó transcripciones de referencia, con turnos perfectos. En vivo,
+los turnos se arman con el reconocedor, que comete errores en términos críticos (sección 8.1). Las cifras de detección
+se obtuvieron con Ollama en una GPU. El teléfono usa otro motor, y genera solo el número, lo que cambia el riesgo en
+algunas consultas (sección 8.9). En las 150 conversaciones de desarrollo, generar solo el número no movió ningún aviso,
+pero ese cambio no se probó sobre la reserva.
+
+**Validez de la conclusión.** Los conjuntos son chicos y los intervalos, anchos. La tasa de falsas alarmas en las
+legítimas reales es compatible con valores entre el 47 % y el 78 %, y tres llamadas mueven nueve puntos. Las
+diferencias entre la reserva y desarrollo están dentro de los intervalos, de modo que «se sostuvo» significa que no se
+observó una caída mayor que la incertidumbre, no que el rendimiento sea idéntico.
+
+## 9.10. Implicaciones de ingeniería, éticas y de uso
+
+**Ingeniería.** El detector cabe en un teléfono de gama alta y responde dentro del turno de la conversación. Para
+lograrlo no hizo falta un modelo más grande, sino pedirle menos salida al modelo y separar el aviso del motivo. La
+limitación principal no es la latencia, sino que el riesgo funcione como tres estados y que el umbral caiga
+justo entre dos de ellos. Esa granularidad explica que las estafas sin aviso queden a un escalón, que repetir una
+corrida mueva casos y que el modelo no separe en las llamadas reales. Cambiar la instrucción no resolvió el problema
+(sección 9.7). Las vías que quedan son ajustar el modelo para obtener un puntaje continuo y calibrado, o combinarlo con
+señales más precisas sobre el pedido, como la regla de pedido crítico. Las dos se desarrollan en el capítulo 11.
+
+**Criterio para juzgar los errores.** El diseño da más peso a no dejar pasar una estafa que a evitar un aviso en una
+llamada legítima que pide información. Una estafa no avisada puede terminar en una pérdida, mientras que un aviso en
+una llamada que pide un código o una clave repite un consejo que bancos y organismos ya difunden (BCRA, s. f.-a). Por
+eso una falsa alarma se juzga por el tipo de llamada en que aparece, y no solo por la cantidad. Los avisos en llamadas
+cotidianas son los que más cuestan: interrumpen sin motivo y enseñan a ignorar el aviso.
+
+**Ética.** El detector no verifica identidades ni sabe si una llamada es fraudulenta: estima, a partir del texto, si
+la conversación se parece a una estafa. El aviso tiene que sugerir una verificación, por ejemplo cortar y llamar al
+número oficial de la entidad, y no afirmar que se trata de un fraude. Con dos de cada tres llamadas comerciales reales
+avisadas, presentarlo como una alarma sería engañoso, y un aviso que aparece con frecuencia sin motivo pierde credibilidad. El aviso con motivo permite que la persona entienda por qué apareció y lo descarte cuando no
+corresponde. Que todo el procesamiento ocurra en el teléfono evita que la conversación salga del dispositivo, a costa
+del rendimiento que mostraría un modelo remoto (sección 8.10).
+
+**Uso.** Los resultados no muestran que el aviso cambie lo que la persona decide. Esa pregunta requiere pruebas con
+usuarios, y en particular con personas mayores. Lo que sí muestran es que el aviso llega, en la mayoría de las estafas
+de los tipos estudiados, cuando todavía hay oportunidad de intervenir, y que la utilidad del sistema depende menos de
+detectar más que de avisar en menos llamadas legítimas. Antes de llevarlo a un producto haría falta medir con
+llamadas reales en español de la Argentina, con el reconocedor en la entrada y con la presentación del aviso que se
+termine adoptando.
+
+---
+
 # Capítulo 11. Mejoras futuras y hoja de ruta
 
 ## 11.2. Mejoras del detector
@@ -2316,7 +2728,7 @@ https://huggingface.co/Banafo/Kroko-ASR. Versión empaquetada para `sherpa-onnx`
 https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-es-kroko-2025-08-06 [5]
 
 Banco Central de la República Argentina. (s. f.-a). *Cómo prevenir estafas virtuales*. Recuperado el 23 de septiembre
-de 2026, de https://www.bcra.gob.ar/como-prevenir-estafas-virtuales/ [1, 3]
+de 2026, de https://www.bcra.gob.ar/como-prevenir-estafas-virtuales/ [1, 3, 9]
 
 Banco Central de la República Argentina. (s. f.-b). *Recomendaciones en el Día Internacional de la Seguridad de la
 Información*. Recuperado el 23 de septiembre de 2026, de
@@ -2329,7 +2741,7 @@ https://www.galicia.ar/personas/educacion-financiera/alerta-por-estafa-de-pantal
 https://huggingface.co/datasets/BothBosu/scam-dialogue [3]
 
 Dao, H., Chawla, G., Banda, R., & DeLeeuw, C. (2025). *Real-world En call center transcripts dataset with PII redaction*
-[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3, 6]
+[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3, 6, 9]
 
 Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. En
 *Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3]
@@ -2415,7 +2827,7 @@ Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to informatio
 https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages.
-*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6, 8]
+*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6, 8, 9]
 
 Meta. (2024). *Llama 3.2 1B* [Ficha de modelo]. Hugging Face. Recuperado el 30 de noviembre de 2026, de
 https://huggingface.co/meta-llama/Llama-3.2-1B [5]
@@ -2466,7 +2878,7 @@ prompt design or: How I learned to start worrying about prompt formatting. En *I
 Representations*. https://arxiv.org/abs/2310.11324 [3]
 
 selfcontrol7. (s. f.). *Data statement for Korean Call Content Vishing (KorCCVi)* [Ficha de datos]. GitHub.
-https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection/blob/93b5b07a9a73b20d2e686f82e5115ba850e21b9c/DATA.md [3, 6]
+https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection/blob/93b5b07a9a73b20d2e686f82e5115ba850e21b9c/DATA.md [3, 6, 9]
 
 Silero Team. (2026). *Silero VAD* [Repositorio de software]. GitHub. https://github.com/snakers4/silero-vad [5]
 
@@ -2483,7 +2895,7 @@ https://news.sktelecom.com/221425 [1]
 
 Traister, E., Ng, D. T., Zhang, S., Guo, H., Duong, T., Wu, T., Zhou, Y., Shen, X., Wu, J., & Ren, S. (2026). *A
 corpus of real scam- and spam-call conversations from an active voice-agent honeypot* [Preprint]. arXiv.
-https://doi.org/10.48550/arXiv.2609.29528 [3]
+https://doi.org/10.48550/arXiv.2609.29528 [3, 9]
 
 † Triantafyllopoulos, A., et al. (2025). Vishing: Detecting social engineering in spoken communication. *Computer
 Speech & Language*. https://doi.org/10.1016/j.csl.2025.101802 [1, 3]
@@ -2502,7 +2914,7 @@ Williams, C. K. I. (2021). The effect of class imbalance on precision-recall cur
 853–857. https://doi.org/10.1162/neco_a_01362 [3]
 
 Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
-American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6, 8]
+American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6, 8, 9]
 
 Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., & Hooi, B. (2024). Can LLMs express their uncertainty? An empirical
 evaluation of confidence elicitation in LLMs. En *International Conference on Learning Representations*.
