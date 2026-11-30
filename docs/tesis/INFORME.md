@@ -62,10 +62,9 @@ author:
 - [Tabla 9.1. Configuración evaluada](#91-configuración-y-conjuntos-evaluados).
 - [Tabla 9.2. Conjuntos de la evaluación final](#91-configuración-y-conjuntos-evaluados).
 - [Tabla 9.3. La configuración final en la reserva y en desarrollo](#92-resultados-en-la-reserva).
-- [Tabla 9.4. Falsas alarmas por mes según el volumen supuesto de llamadas legítimas de números no agendados](#92-resultados-en-la-reserva).
-- [Tabla 9.5. Consultas al detector y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
-- [Tabla 9.6. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
-- [Tabla 9.7. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final](#97-pruebas-posteriores-a-la-evaluación).
+- [Tabla 9.4. Consultas al detector y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
+- [Tabla 9.5. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
+- [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final](#97-pruebas-posteriores-a-la-evaluación).
 
 # Resumen
 
@@ -2347,29 +2346,6 @@ el 21 % en desarrollo. No avisó en ninguna de las 14 cotidianas. Avisó en 7 de
 las 16 que mencionan un código, un PIN o un pago sin pedirlo. Cinco de las quince falsas alarmas fueron llamadas
 legítimas de un banco, que avisaron en 5 de 7.
 
-**Cuántas falsas alarmas vería una persona.** La tasa por llamada no dice por sí sola cuántos avisos falsos recibiría
-alguien en un mes, porque eso depende de cuántas llamadas legítimas de números desconocidos atiende. No se encontró una
-fuente sobre ese volumen para la población argentina. La Tabla 9.4 aplica la tasa de la reserva a varios volúmenes
-supuestos.
-
-**Tabla 9.4**
-
-*Falsas alarmas por mes según el volumen supuesto de llamadas legítimas de números no agendados*
-
-| Llamadas legítimas de números no agendados por semana | Falsas alarmas por mes |
-|---:|---|
-| 1 | 1,2 [0,7–1,7] |
-| 3 | 3,5 [2,2–5,1] |
-| 5 | 5,8 [3,7–8,6] |
-| 10 | 11,6 [7,3–17,2] |
-| 20 | 23,2 [14,7–34,3] |
-
-*Nota.* Se aplica la tasa de falsas alarmas de las 56 legítimas generadas de la reserva, con su intervalo de Wilson
-al 95 %. La sección 9.9 explica por qué esa tasa no representa la mezcla de llamadas de una persona.
-
-Con cinco llamadas por semana, serían unas seis falsas alarmas por mes. La sección 9.3 muestra que en llamadas reales
-la tasa por llamada fue más alta.
-
 Como referencia, la sección 2.6 había fijado avisar en el 80 % al 85 % de las estafas con un 10 % al 15 % de falsas
 alarmas. La evaluación se hizo sin un criterio de aprobación y la referencia se usa solo para interpretar los
 resultados. En la reserva, el detector avisó en el 73 % de las estafas, con un 27 % de falsas alarmas. Quedó por debajo
@@ -2405,11 +2381,11 @@ líneas, como las del corpus generado, y el detector avisó entre la línea 4 y 
 fue exactamente 0,3. El motivo de cada aviso se analiza en la sección 9.6.
 
 **Las dos clases, en las llamadas reales.** Si se juntan los dos conjuntos reales, el detector avisó en las 33
-estafas y en 21 de 33 legítimas. La Tabla 9.5 explica por qué la separación es menor que en los generados. Cuenta,
+estafas y en 21 de 33 legítimas. La Tabla 9.4 explica por qué la separación es menor que en los generados. Cuenta,
 para cada grupo, cuántas consultas se hicieron hasta el primer aviso o el final de la llamada, qué proporción de ellas
 alcanzó el umbral y en qué proporción el modelo escribió 0,2.
 
-**Tabla 9.5**
+**Tabla 9.4**
 
 *Consultas al detector y riesgo escrito, por grupo de conversaciones*
 
@@ -2438,10 +2414,10 @@ contexto de 4096 tokens: tenía 104 líneas, y 19 de sus consultas fallaron.
 
 Sobre los mismos casos se corrieron dos referencias. Una es la regla de palabras clave del primer laboratorio
 (sección 8.2). La otra es el prompt anterior, que pregunta por el pedido peligroso, con la salida cortada después de la
-alerta, un umbral de 0,4 y consultas en todas las líneas (sección 8.5). La Tabla 9.6 compara la configuración final con
+alerta, un umbral de 0,4 y consultas en todas las líneas (sección 8.5). La Tabla 9.5 compara la configuración final con
 cada una. La prueba exacta de McNemar (1947) se calcula sobre los casos en que los dos detectores difieren.
 
-**Tabla 9.6**
+**Tabla 9.5**
 
 *La configuración final y las dos referencias, sobre los mismos casos*
 
@@ -2525,7 +2501,7 @@ que la llamada se graba.
 **Por qué las legítimas generadas resultaron más fáciles.** Las legítimas generadas tienen la estructura de la estafa
 en el contenido: tres de cada cuatro contienen un pedido o una mención sensible. Pero son prolijas en la forma, cortas,
 claras y sin rodeos. Las reales tienen idas y vueltas, ventas y ruido, y eso deja al modelo en 0,2 durante gran parte
-de la llamada (Tabla 9.5). Traister et al. (2026) observaron algo parecido del lado de las estafas: detectores
+de la llamada (Tabla 9.4). Traister et al. (2026) observaron algo parecido del lado de las estafas: detectores
 entrenados con diálogos sintéticos perdían rendimiento ante llamadas reales. En este trabajo, la diferencia apareció en
 las legítimas. Sin las 33 llamadas reales, la evaluación no la habría registrado.
 
@@ -2557,9 +2533,9 @@ los avisos antes del pedido.
 datos de la tarjeta, transferir o pagar, instalar un programa, compartir la pantalla o enviar una foto del documento.
 No se activa con menciones ni con advertencias como «no compartas el código». El detector combinado avisa en la
 primera línea en que avisa el modelo o la regla, y se calculó sobre las respuestas ya guardadas de la evaluación
-final. La Tabla 9.7 muestra el resultado.
+final. La Tabla 9.6 muestra el resultado.
 
-**Tabla 9.7**
+**Tabla 9.6**
 
 *El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final*
 
@@ -2624,8 +2600,7 @@ La tasa de falsas alarmas tiene un límite propio. Las legítimas generadas se e
 sobre la mezcla de tipos de llamada, y muchas son difíciles a propósito: un número desconocido que llama y pide datos o
 menciona códigos. En el uso cotidiano esas llamadas son menos frecuentes que las cotidianas, de modo que la tasa medida
 no estima cuántas falsas alarmas vería una persona. La comparación con las legítimas reales muestra que el error no
-va en una sola dirección: las cotidianas reales dieron muchas más falsas alarmas que las generadas (Figura 9.1). Por
-eso, la Tabla 9.4 debe leerse como una escala de órdenes de magnitud y no como una predicción. Además, no todas las
+va en una sola dirección: las cotidianas reales dieron muchas más falsas alarmas que las generadas (Figura 9.1). Además, no todas las
 falsas alarmas pesan lo mismo: un aviso en una llamada que pide un código para verificar al cliente coincide con un
 consejo oficial, mientras que un aviso en una llamada cotidiana no tiene justificación para la persona.
 
