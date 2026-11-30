@@ -47,7 +47,9 @@ modelo sigue recibiendo solo la transcripción, y el prompt dice el alcance como
 
   Las mitigaciones propuestas están en
   [ideas pendientes, §0 bis](../../../experiments/slm-directo/corridas/2026-11-06_puntaje-token-2/IDEAS-PENDIENTES.md#0-bis-el-estafador-que-te-hace-llamar-a-vos).
-- La demo por Meet no tiene número ni agenda. Falta decidir cómo se declara ahí el alcance.
+- La demo por Meet no tiene número ni agenda. Se declara como límite (2026-11-30): cada llamada de prueba se trata como
+  entrante de un número no agendado, y la activación por dirección y agenda no se probó en ningún entorno (sección 4.6
+  del [informe](../../tesis/INFORME.md#46-prototipo-frente-a-producto)).
 
 **Para reconsiderarla:** que dentro del alcance haya tantas falsas alarmas como afuera, o que una fuente muestre que la
 devolución de llamada es frecuente en Argentina.
