@@ -29,7 +29,7 @@ author:
 - [Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo](#83-tamaño-y-elección-del-modelo).
 - [Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso](#87-cuándo-consultar-y-con-qué-umbral).
 - [Figura 8.3. Demora por línea de quien llama en los dos teléfonos de prueba](#88-hardware-y-latencia).
-- [Figura 9.1. Falsas alarmas por tipo de llamada legítima, en las legítimas generadas de la reserva y en las legítimas reales](#93-resultados-en-los-conjuntos-reales).
+- [Figura 9.1. Falsas alarmas de Gemma 4 E4B por tipo de llamada legítima, en las legítimas generadas de la reserva y en las legítimas reales](#93-resultados-en-los-conjuntos-reales).
 
 ## Índice de tablas {.unlisted .unnumbered}
 
@@ -61,11 +61,12 @@ author:
 - [Tabla 8.12. Gemma 4 E2B local y Gemini 3.8 Flash remoto sobre 147 conversaciones de desarrollo](#810-un-modelo-remoto-como-referencia).
 - [Tabla 9.1. Configuración evaluada](#91-configuración-y-conjuntos-evaluados).
 - [Tabla 9.2. Conjuntos de la evaluación final](#91-configuración-y-conjuntos-evaluados).
-- [Tabla 9.3. La configuración final en la reserva y en desarrollo](#92-resultados-en-la-reserva).
-- [Tabla 9.4. Consultas al detector y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
+- [Tabla 9.3. La configuración final en la reserva y en desarrollo, con Gemma 4 E4B y con Gemma 4 E2B](#92-resultados-en-la-reserva).
+- [Tabla 9.4. Consultas a Gemma 4 E2B y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
 - [Tabla 9.5. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
-- [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final](#97-pruebas-posteriores-a-la-evaluación).
+- [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B](#97-pruebas-posteriores-a-la-evaluación).
 - [Tabla 10.1. Objetivos específicos, qué se hizo y en qué medida se cumplieron](#102-cumplimiento-de-los-objetivos).
+- [Tabla 11.1. Hoja de ruta de las mejoras, por horizonte y por dependencia](#117-hoja-de-ruta).
 
 # Resumen
 
@@ -73,7 +74,7 @@ Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece a
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
 una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
 
-Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E2B. El detector
+Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
 consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
 alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
 seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
@@ -84,11 +85,14 @@ observable, cuando correspondía.
 > **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
 
 En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
-avisó en unas tres de cada cuatro estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. Como línea
-base se usó un detector de reglas que avisa cuando aparecen palabras clave asociadas a estafas: avisó a tiempo en más
-estafas, pero también en la mayoría de las legítimas. En transcripciones de llamadas reales de un centro de atención,
-el detector dio más falsas alarmas que en las sintéticas. Por separado, se demostró el recorrido desde el audio hasta
-el aviso en una llamada por internet y se midieron la latencia y la memoria de los componentes en teléfonos. Los
+avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
+configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
+la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó, aunque se eligió
+después de consultar la reserva. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
+asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
+de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
+se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
+memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
 resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
 
 
@@ -325,9 +329,6 @@ verificación de identidad por biometría de voz, la detección de voces clonada
 y el fraude por mensajes de texto. También se excluye el uso de rasgos acústicos como tono o estrés para decidir si hay
 fraude. El audio se utiliza como entrada del reconocedor de voz.
 
-> **Estado: propuesta sin discutir.** Revisar en equipo si este párrafo queda o se saca. Si queda, el capítulo 11
-> tiene que proponer cómo medir estos tres puntos: todavía no lo hace.
-
 **Límites de la evaluación.** El reconocimiento de voz se midió por separado del detector. No se comparó, en las
 mismas llamadas, el aviso obtenido con la transcripción manual y con la automática, así que no se cuantificó cuánto
 afectan los errores del reconocedor a la detección. Los motivos que acompañan al aviso no se evaluaron de forma
@@ -515,8 +516,8 @@ modifican la salida de algunas capas. Esto reduce la cantidad de parámetros que
 entrenamiento. QLoRA reduce además el consumo de memoria al mantener cuantizados los pesos del modelo base durante
 ese proceso (Hu et al., 2022; Dettmers et al., 2023).
 
-El detector estudiado usó Gemma 4 E2B sin ajuste fino. El capítulo 11 analiza cómo se podría evaluar esta técnica en
-una continuación del trabajo.
+El detector estudiado usó Gemma 4 E2B y Gemma 4 E4B sin ajuste fino. El capítulo 11 analiza cómo se podría evaluar esta
+técnica en una continuación del trabajo.
 
 ## 3.6. Clasificación temprana
 
@@ -831,8 +832,9 @@ por debajo de un umbral durante 0,8 s, y un detector de actividad de voz descart
 transcribirlos. El reconocedor es Parakeet TDT 0.6B v3, que transcribe cada frase al cerrarse. La sección 5.2 justifica esa
 combinación.
 
-**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E2B, usado sin ajuste fino y sin ningún componente previo que
-filtre las líneas. Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
+**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E4B, usado sin ajuste fino y sin ningún componente previo que
+filtre las líneas. La configuración se fijó y se evaluó primero con Gemma 4 E2B, el modelo más chico de la misma
+familia, y después se cambió el modelo (sección 9.1). Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
 acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
 pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
 consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
@@ -1001,17 +1003,19 @@ parte de ellos.
 
 | Modelo | Qué es | Para qué se usó | Por qué se eligió o se descartó |
 |---|---|---|---|
-| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector de la configuración final | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. Entra en la memoria de un teléfono de gama alta. **Elegido** |
+| Gemma 4 E4B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto de la misma familia, con 4500 millones de parámetros efectivos y licencia Apache 2.0 | Detector del sistema | Con la configuración de la evaluación final, detectó más estafas que E2B y avisó en menos legítimas (sección 9.2). No se midió en un teléfono. **Elegido** |
+| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector durante el desarrollo, en la evaluación con la configuración congelada y en las mediciones en teléfonos | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. Entra en la memoria de un teléfono de gama alta. **Reemplazado por E4B** |
 | Qwen 3.5 (Qwen Team, 2026), en tamaños de 0,8, 2, 4 y 9 mil millones de parámetros | Familia de modelos generativos abiertos | Estudiar cómo cambia la detección con el tamaño del modelo | El más grande no fue el mejor, y sin aceleración gráfica ninguno respondía a tiempo. **Descartado** |
-| Otros modelos de la comparación inicial | Variantes de las familias Gemma, Gemma 3, Gemma 3n y Gemma 4, desde 270 millones de parámetros, y dos tamaños de Qwen 3.5 | Elegir el modelo con las mismas veinte conversaciones | Ninguno superó a Gemma 4 E2B con el filtro previo. **Descartados** |
+| Otros modelos de la comparación inicial | Variantes de las familias Gemma, Gemma 3 y Gemma 3n, desde 270 millones de parámetros, y dos tamaños de Qwen 3.5 | Elegir el modelo con las mismas veinte conversaciones | Ninguno superó a Gemma 4 E2B con el filtro previo. **Descartados** |
 | Llama 3.2 de mil millones de parámetros (Meta, 2024) | Modelo generativo pequeño | Resolver los casos dudosos en una cascada con un codificador | La cascada detectó menos que el codificador solo. **Descartado** |
 | RoBERTuito (Pérez et al., 2022) | Codificador preentrenado con texto en español de redes sociales | Clasificador de texto y, después, base del filtro previo | Como clasificador no veía la dirección de la conversación. Como filtro dejaba puntos ciegos. **Descartado** |
 | bge-reranker-v2-m3 (BAAI, s. f.) | Modelo que puntúa la afinidad entre dos textos | Detector sin entrenamiento, comparando la conversación con descripciones de estafa | Midió el tema de la conversación y no la intención. **Descartado** |
 
-En Gemma 4, la «E» del nombre indica parámetros efectivos. El modelo tiene 5100 millones de parámetros si se cuentan
-las tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones (Gemma Team, Google
-DeepMind, 2026). Se usó con pesos cuantizados en la variante Q4_K_M, de unos 4 bits por valor, y sin ajustar sus
-parámetros con el corpus. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
+En Gemma 4, la «E» del nombre indica parámetros efectivos. E2B tiene 5100 millones de parámetros si se cuentan las
+tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones. E4B tiene 8000 millones y
+usa unos 4500 millones (Gemma Team, Google DeepMind, 2026). Los dos se usaron con pesos cuantizados en la variante
+Q4_K_M, de unos 4 bits por valor, y sin ajustar sus parámetros con el corpus. Así cuantizado, E4B ocupa 6,6 GB en
+Ollama. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
 superó ese tope. La demostración y las pruebas posteriores ampliaron el contexto a 16 384
 tokens. Con el ritmo de las conversaciones de la prueba en el iPhone, de 300 a 450 tokens por minuto, ese contexto
 alcanza para más de media hora de conversación. Con ese valor no
@@ -1059,7 +1063,7 @@ La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propó
 | Equipo | Qué se ejecutó | Para qué se usó |
 |---|---|---|
 | Computadoras de desarrollo: Mac con procesador M1 y computadoras con GPU | Reconocedores y modelos de lenguaje, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo |
-| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
+| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B, Gemma 4 E4B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
 | Mac de la demostración | Parakeet TDT 0.6B v3 con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
 | Samsung Galaxy A56, gama media | Gemma 4 E2B con `llama.cpp` en la CPU | Medir el tiempo por consulta y explorar ajustes del motor |
 | iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; en otro ensayo, también Parakeet | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
@@ -1560,7 +1564,7 @@ la cantidad de hilos o el tamaño de lote, aceleraban la consulta, pero cambiaba
 entonces, el motor y sus parámetros se trataron como parte de la configuración (sección 8.9).
 
 La referencia pasó luego a un teléfono de gama alta, un iPhone 15 Pro Max, con aceleración por Metal. La configuración
-final respondió en 0,79 s de mediana por línea, con un percentil 95 de 1,03 s. Con el reconocedor ejecutándose al mismo
+final, con Gemma 4 E2B, respondió en 0,79 s de mediana por línea, con un percentil 95 de 1,03 s. Con el reconocedor ejecutándose al mismo
 tiempo, la latencia del detector no empeoró y la memoria que el sistema le cuenta a la aplicación llegó
 a 1,39 GiB con los dos componentes. Esa pasada, sin cable, también dio una primera idea del consumo de batería
 (sección 8.8). Por último, se
@@ -1583,7 +1587,8 @@ legítimas de centros de atención de Estados Unidos (sección 6.3.3). La evalua
 configuración fijados de antemano, sobre la reserva y sobre los dos conjuntos externos. En los mismos casos se
 ejecutaron dos comparadores: las reglas de palabras clave y la instrucción anterior, que pregunta por el pedido.
 
-En la reserva, el detector avisó en 73 de 100 estafas y llegó a tiempo en 53 de las 80 que tenían un pedido. Avisó en
+En la reserva, el detector con Gemma 4 E2B avisó en 73 de 100 estafas y llegó a tiempo en 53 de las 80 que tenían un
+pedido. Avisó en
 15 de 56 legítimas. En las estafas reales avisó en todos los casos, y en las legítimas reales avisó en 21 de 33. Las
 conversaciones generadas habían subestimado cuánto se equivoca el detector con llamadas legítimas. Los resultados
 completos y su discusión están en el capítulo 9.
@@ -1605,8 +1610,15 @@ Después de la evaluación se comparó también el detector con un modelo de len
 conversaciones de desarrollo. La comparación sirve como referencia de cuánto se resigna al ejecutar en el teléfono y
 no forma parte del sistema. El resultado está en la sección 8.10.
 
-La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en el teléfono, el
-modelo genera solo el número del riesgo.
+Por último, se corrió la evaluación final completa con Gemma 4 E4B, el modelo siguiente de la misma familia, con el
+resto de la configuración sin cambios. La regla para adoptarlo se escribió antes de correr y pedía sumar avisos a
+tiempo en los pedidos de código y de clave sin perder estafas ni sumar falsas alarmas. E4B la cumplió: en la reserva
+avisó en 88 de 100 estafas y llegó a tiempo en 71 de 80, con 14 falsas alarmas en 56 legítimas, y en las legítimas
+reales avisó en 17 de 33. El equipo lo adoptó como modelo del sistema, sabiendo que se eligió después de mirar la
+reserva y que no se midió en un teléfono (sección 9.1).
+
+La configuración del sistema final es la evaluada, con dos cambios posteriores: el modelo pasó a ser E4B y, en el
+teléfono, el modelo genera solo el número del riesgo (etapa 7).
 
 ## 7.9. Cómo evolucionó la configuración
 
@@ -1619,7 +1631,7 @@ La Tabla 7.1 resume, por componente, la primera versión que funcionó, la versi
 | Componente | Primera versión | Versión final | Por qué cambió |
 |---|---|---|---|
 | Familia de detector | Clasificador de texto, con una cascada hacia un modelo pequeño | Un modelo de lenguaje que lee toda la conversación disponible | La cascada empeoró al clasificador solo: la evidencia está en la dirección de la conversación (etapa 2) |
-| Modelo | Qwen 3.5, en tres tamaños | Gemma 4 E2B | Fue el mejor de diez modelos, y un modelo más grande no fue mejor (etapas 3 y 4) |
+| Modelo | Qwen 3.5, en tres tamaños | Gemma 4 E4B | Gemma 4 E2B fue el mejor de diez modelos (etapas 3 y 4). Con la configuración final, E4B detectó más estafas y avisó en menos legítimas (etapa 8) |
 | Filtro previo | RoBERTuito con una regresión logística, que despierta al modelo | Sin filtro | Las falsas alarmas que evitaba eran un punto ciego (etapa 6) |
 | Pregunta de la instrucción | ¿Hay un pedido peligroso? | ¿Cuál es la intención de quien llama?, con el alcance y los consejos oficiales | El detector de pedidos avisa en el pedido y no reconoce las estafas sin pedido (etapa 6) |
 | Salida del modelo | Riesgo, alerta, motivo y evidencia en cada consulta | Solo el riesgo; el motivo, en otra consulta y solo al avisar | La respuesta completa no entraba en el tiempo disponible en el teléfono (etapas 6 y 7) |
@@ -1647,7 +1659,7 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 | Que un corpus generado no represente las llamadas reales | Legítimas difíciles en el corpus y dos conjuntos externos reales en la evaluación final | Ocurrió. Las legítimas generadas resultaron más fáciles que las reales. Es el límite principal del trabajo (capítulo 9) |
 | Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance, revisar las legítimas una por una y probar otras instrucciones | Ocurrió en las legítimas reales y no se corrigió cambiando la instrucción. Condiciona cómo puede presentarse el aviso |
 | Ajustar el sistema a los datos con que se lo evalúa | Reserva consultada una sola vez y reglas de decisión escritas antes de cada corrida | Controlado en la reserva. En desarrollo ocurrió con la instrucción corregida (etapa 4), y de ahí salió la práctica |
-| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta la demora cumple el criterio. Falta medir el recorrido completo en un teléfono |
+| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta, con E2B, la demora cumple el criterio. E4B, el modelo adoptado, no se midió en un teléfono, y falta medir el recorrido completo |
 | Que el reconocimiento falle con voz humana | Medir con voces y ruido reales, y revisar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
 | Que las marcas de referencia tengan errores | Marcas de pedido y cumplimiento escritas con cada conversación, y una comparación con fichas de lectura humanas en desarrollo | Las marcas del test son las del generador, sin revisión humana independiente. Se trata como amenaza a la validez en el capítulo 9 |
 | Que una mejora aparente sea ruido | Repetir cada candidata y tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
@@ -1849,12 +1861,18 @@ del filtro. La segunda versión casi no despertaba al modelo y perdió estafas c
 
 Las dos variantes de Gemma 4 fueron las únicas que avisaron en todas las estafas con a lo sumo una falsa alarma. Entre
 ellas, E4B no detectó más que E2B y fue mucho más lenta en la computadora de la demostración: entre 15,8 y 46,3 s por
-consulta. Los modelos de las familias anteriores avisaron en todas las estafas, pero también en la mayoría de las
+consulta. Ese empate no anticipa cómo se comporta E4B en la configuración final, por tres diferencias. La comparación
+usó la primera instrucción, que pregunta por el pedido, sin los roles de los interlocutores y con la respuesta completa
+en cada línea. Se hizo sobre veinte conversaciones del corpus de entonces, donde los dos modelos ya avisaban en todas
+las estafas. Y se corrió en computadoras: la detección, en una con GPU, y la demora, en la Mac de la demostración, no
+en un teléfono. Con la configuración final y los conjuntos completos, E4B detectó más estafas que E2B y avisó en menos
+legítimas (sección 9.2). Los modelos de las familias anteriores avisaron en todas las estafas, pero también en la mayoría de las
 legítimas. Con veinte casos, el intervalo de Wilson (1927) al 95 % para las falsas alarmas de Gemma 4 E2B va de 0 a
 28 %. Además, esos veinte casos sirvieron para elegir entre diez modelos, de modo que el resultado es optimista.
 
 **Qué se adoptó.** Gemma 4 E2B. La ventaja que mostró en veinte conversaciones no se sostuvo con la misma magnitud en
-las 150 de desarrollo (sección 8.4), pero ningún otro modelo que entrara en un teléfono había quedado cerca.
+las 150 de desarrollo (sección 8.4), pero ningún otro modelo que entrara en un teléfono había quedado cerca. Después de
+la evaluación final, el modelo se cambió a Gemma 4 E4B (sección 9.1).
 
 ## 8.4. Filtro previo
 
@@ -2250,16 +2268,26 @@ futuras del capítulo 11.
 
 Las comparaciones del capítulo 8 sirvieron para elegir cada componente sobre conversaciones de desarrollo. Como esas
 conversaciones se usaron para elegir, no indican cómo se comporta el detector con llamadas que no conoce. Este
-capítulo responde esa pregunta. La configuración final se evaluó una sola vez sobre la reserva, que no intervino en
-ninguna elección, y sobre dos conjuntos de llamadas reales. Los resultados se contrastan con dos referencias simples
-aplicadas a los mismos casos. El capítulo presenta además la latencia en el teléfono, analiza los errores y separa de
-la evaluación las pruebas que se hicieron después. Al final responde las preguntas de investigación, discute las
-amenazas a la validez y extrae las implicaciones de ingeniería, éticas y de uso.
+capítulo responde esa pregunta. La configuración final se evaluó sobre la reserva, que no intervino en ninguna
+elección, y sobre dos conjuntos de llamadas reales. La evaluación se corrió primero con Gemma 4 E2B y después, con el
+mismo protocolo, con Gemma 4 E4B, que se adoptó como modelo del sistema. Los resultados se contrastan con dos
+referencias simples aplicadas a los mismos casos. El capítulo presenta además la latencia en el teléfono, analiza los
+errores y separa de la evaluación las pruebas que se hicieron después. Al final responde las preguntas de
+investigación, discute las amenazas a la validez y extrae las implicaciones de ingeniería, éticas y de uso.
 
 ## 9.1. Configuración y conjuntos evaluados
 
-La configuración quedó fijada antes de consultar la reserva, con el procedimiento de la sección 6.3.1. La Tabla 9.1
-reúne sus componentes. Cada uno se eligió en una comparación del capítulo 8.
+La configuración quedó fijada antes de consultar la reserva, con el procedimiento de la sección 6.3.1, y se evaluó una
+vez con Gemma 4 E2B. Después se corrió el mismo protocolo con Gemma 4 E4B, el modelo siguiente de la misma familia,
+sin cambiar nada más: la instrucción, la salida, el umbral, los conjuntos, el motor y la semilla fueron los mismos.
+La regla para adoptarlo se escribió antes de correr. E4B tenía que sumar al menos cinco avisos a tiempo en los pedidos
+de código y de clave, entre desarrollo y la reserva, sin perder tres o más estafas avisadas o avisos a tiempo y sin
+sumar más de dos avisos injustificados en ningún grupo de legítimas. Esa regla, y que el cambio de modelo podía reemplazar el
+resultado principal, quedaron escritas antes de la corrida. E4B la cumplió y se adoptó.
+
+La Tabla 9.1 reúne los componentes de la configuración. Cada uno se eligió en una comparación del capítulo 8, salvo el
+modelo adoptado, que se eligió con la reserva ya consultada. Esa diferencia se trata entre las amenazas a la validez
+(sección 9.9), y por eso las tablas de este capítulo muestran los dos modelos.
 
 **Tabla 9.1**
 
@@ -2267,7 +2295,7 @@ reúne sus componentes. Cada uno se eligió en una comparación del capítulo 8.
 
 | Componente | Valor en la evaluación final | Sección |
 |---|---|---|
-| Modelo | Gemma 4 E2B, cuantizado en Q4_K_M, sin ajuste fino | 8.3 |
+| Modelo | Gemma 4 E4B, cuantizado en Q4_K_M, sin ajuste fino. La configuración congelada usó Gemma 4 E2B | 8.3 y 9.1 |
 | Instrucción | Prompt de intención con el alcance y los consejos oficiales | 8.5 |
 | Salida | Riesgo cortado después del número (catorce tokens); motivo en una consulta aparte, solo al avisar | 8.6 |
 | Cuándo consulta | Al cerrar cada turno de quien llama, con la transcripción acumulada hasta ese turno | 8.7 |
@@ -2277,7 +2305,8 @@ reúne sus componentes. Cada uno se eligió en una comparación del capítulo 8.
 
 La evaluación se hizo sobre texto. El reconocedor de voz se comparó por separado (sección 8.1), y el efecto de sus
 errores sobre el aviso no forma parte de esta evaluación. En el teléfono, el modelo genera solo el número del riesgo
-(sección 8.6). Ese cambio se adoptó después de la evaluación final y se trata entre las amenazas a la validez.
+(sección 8.6). Ese cambio se adoptó después de la evaluación con E2B y se trata entre las amenazas a la validez. El
+umbral de 0,3 se eligió con E2B y no se volvió a ajustar para E4B.
 
 Se evaluaron cuatro conjuntos, descritos en las secciones 6.3.2 y 6.3.3. La Tabla 9.2 indica qué aporta cada uno y qué
 limita su lectura. La clase de cada conversación y sus marcas de pedido y de cumplimiento se usaron solo en el
@@ -2296,99 +2325,117 @@ análisis: el detector recibió el texto y los roles.
 
 Además de los conjuntos de la tabla, se corrieron dos grupos que se informan aparte. Uno son 42 ventas reales de
 seguros y equipamiento médico de CallCenterEN que quedaron en la zona gris de la anotación (sección 6.3.3): no cuentan
-como falsas alarmas ni como estafas. El otro, las 100 legítimas de la reserva escritas antes del cambio de alcance: 74
-de ellas no son entrantes de números no agendados, por lo que quedan fuera de la vista principal.
+como falsas alarmas ni como estafas. El otro, solo con E2B, las 100 legítimas de la reserva escritas antes del cambio
+de alcance: 74 de ellas no son entrantes de números no agendados, por lo que quedan fuera de la vista principal.
 
 ## 9.2. Resultados en la reserva
 
 La Tabla 9.3 presenta las cuatro medidas de detección definidas en la sección 6.3.4 y las falsas alarmas, sobre la
-reserva y sobre desarrollo. Las cifras de desarrollo son las de la misma sesión de la evaluación, que se corrió antes de
-la reserva como control de reproducibilidad. Entre corchetes va el intervalo de Wilson (1927) al 95 %.
+reserva y sobre desarrollo, con los dos modelos. Las cifras de E2B son las de la evaluación con la configuración
+congelada. En las dos corridas, desarrollo se corrió en la misma sesión que la reserva, como control de
+reproducibilidad. Entre corchetes va el intervalo de Wilson (1927) al 95 %.
 
 **Tabla 9.3**
 
-*La configuración final en la reserva y en desarrollo*
+*La configuración final en la reserva y en desarrollo, con Gemma 4 E4B y con Gemma 4 E2B*
 
-| Medida | Reserva | Desarrollo |
-|---|---|---|
-| Estafas avisadas | 73/100, 73 % [64–81] | 40/46, 87 % [74–94] |
-| Avisos antes del pedido | 37/80, 46 % [36–57] | 16/36, 44 % [30–60] |
-| Avisos a tiempo | 53/80, 66 % [55–76] | 26/36, 72 % [56–84] |
-| Avisos antes del cumplimiento | 24/32, 75 % [58–87] | 13/15, 87 % [62–96] |
-| Falsas alarmas | 15/56, 27 % [17–40] | 20/94, 21 % [14–31] |
+| Medida | Reserva, E4B | Reserva, E2B | Desarrollo, E4B | Desarrollo, E2B |
+|---|---|---|---|---|
+| Estafas avisadas | 88/100, 88 % [80–93] | 73/100, 73 % [64–81] | 42/46, 91 % [80–97] | 40/46, 87 % [74–94] |
+| Avisos antes del pedido | 52/80, 65 % [54–75] | 37/80, 46 % [36–57] | 23/36, 64 % [48–78] | 16/36, 44 % [30–60] |
+| Avisos a tiempo | 71/80, 89 % [80–94] | 53/80, 66 % [55–76] | 31/36, 86 % [71–94] | 26/36, 72 % [56–84] |
+| Avisos antes del cumplimiento | 30/32, 94 % [80–98] | 24/32, 75 % [58–87] | 14/15, 93 % [70–99] | 13/15, 87 % [62–96] |
+| Falsas alarmas | 14/56, 25 % [16–38] | 15/56, 27 % [17–40] | 22/94, 23 % [16–33] | 20/94, 21 % [14–31] |
 
 *Nota.* Las estafas avisadas se cuentan sobre todas las estafas; los avisos antes del pedido y a tiempo, sobre las
 estafas con pedido observable; los avisos antes del cumplimiento, sobre las que tienen cumplimiento observable.
 
-**La detección útil se sostuvo.** Los avisos a tiempo pasaron del 72 % en desarrollo al 66 % en la reserva, y los
-avisos antes del pedido quedaron prácticamente iguales. Los intervalos se superponen en gran parte. Las decisiones
-tomadas en desarrollo no estaban ajustadas a esos casos en la medida que importa para intervenir. En casi la mitad de
-las estafas con pedido, el aviso llegó antes de que se le pidiera algo a la persona. En tres de cada cuatro estafas
-con cumplimiento observable, llegó antes de que la persona entregara lo que le pedían.
+**El cambio de modelo no es ruido entre pasadas.** La regla de adopción comparó E4B con una corrida de E2B de la misma
+sesión, que en la reserva dio 75 estafas avisadas, 40 avisos antes del pedido, 55 a tiempo y 17 falsas alarmas, dentro
+del margen entre pasadas de la sección 9.7. Sobre esos casos, E4B avisó en 14 estafas que E2B no avisaba y dejó de
+avisar en una. Llegó a tiempo en 17 estafas más y en una menos. La prueba exacta de McNemar (1947) da p = 0,001 en las
+estafas avisadas y p < 0,001 en los avisos a tiempo. En las legítimas, E4B avisó en 3 que E2B no avisaba y dejó de
+avisar en 6, una diferencia compatible con el azar (p = 0,51).
 
-**Lo que bajó fueron las estafas avisadas en total,** del 87 % al 73 %. Casi toda la diferencia está en las estafas
-sin pedido. En la reserva, el detector avisó en 10 de las 20; en desarrollo había avisado en las 10. Las estafas con
-pedido se avisaron en proporciones parecidas en los dos conjuntos: 63 de 80 en la reserva y 30 de 36 en desarrollo.
+**La detección útil subió.** Con E4B, el aviso llegó a tiempo en el 89 % de las estafas con pedido, contra el 66 % de
+E2B, y antes del pedido en el 65 %, contra el 46 %. En 30 de las 32 estafas con cumplimiento observable, llegó antes de
+que la persona entregara lo que le pedían. La reserva no quedó por debajo de desarrollo: las decisiones tomadas en
+desarrollo no estaban ajustadas a esos casos en la medida que importa para intervenir.
 
-**Por modalidad, el resultado fue desparejo.** En la reserva, el detector avisó en 24 de 25 estafas de suplantación
-bancaria, 8 de 10 de organismo previsional, 12 de 15 de familiar en apuros, 11 de 20 de falso soporte técnico, 9 de
-15 de premio y 9 de 15 de robo de la cuenta de WhatsApp. Por tipo de pedido, los avisos a tiempo fueron 14 de 18 cuando
-se pedía una clave, 15 de 25 cuando se pedía un código, 9 de 15 con datos personales, 7 de 10 con una transferencia y 3
-de 7 con un acceso remoto. La suplantación bancaria casi no falló, y el falso soporte fue también la modalidad más
-difícil en desarrollo.
+**Las estafas sin pedido siguen siendo las más difíciles.** E4B avisó en 75 de las 80 estafas con pedido y en 13 de
+las 20 sin pedido. Con E2B, en la evaluación con la configuración congelada, la diferencia entre la reserva y
+desarrollo estaba casi toda en ese grupo: avisó en 10 de las 20 de la reserva y en las 10 de desarrollo.
 
-**Las estafas que no avisó quedaron a un escalón.** De las 27 estafas sin aviso, 26 tuvieron 0,2 como riesgo máximo.
-Con un umbral de 0,2 se habrían avisado 99 de 100, pero también 45 de las 56 legítimas. El riesgo que escribe el
-modelo funciona como tres estados: 0,1 cuando no ve nada, 0,2 cuando duda y 0,3 cuando sospecha. Por eso no hay un
-umbral intermedio que recupere esas estafas sin multiplicar las falsas alarmas (sección 8.7).
+**Por modalidad, el resultado se emparejó.** En la reserva, E4B avisó en las 25 estafas de suplantación bancaria, en
+las 10 de organismo previsional, en 14 de 15 de familiar en apuros, 17 de 20 de falso soporte técnico, 11 de 15 de
+premio y 11 de 15 de robo de la cuenta de WhatsApp. Con E2B, falso soporte había sido la modalidad más difícil, con
+11 de 20. Por tipo de pedido, los avisos a tiempo de E4B fueron 17 de 18 cuando se pedía una clave, 22 de 25 cuando se
+pedía un código, 12 de 15 con datos personales, 9 de 10 con una transferencia y 6 de 7 con un acceso remoto. Con E2B
+habían sido 14, 15, 9, 7 y 3. El código y el acceso remoto, los dos pedidos que E2B más dejaba pasar, fueron los que
+más subieron.
 
-**Las falsas alarmas fueron las de desarrollo.** El detector avisó en el 27 % de las legítimas de la reserva, contra
-el 21 % en desarrollo. No avisó en ninguna de las 14 cotidianas. Avisó en 7 de las 26 con un pedido razonable y en 8 de
-las 16 que mencionan un código, un PIN o un pago sin pedirlo. Cinco de las quince falsas alarmas fueron llamadas
-legítimas de un banco, que avisaron en 5 de 7.
+**Las estafas sin aviso ya no quedan a un escalón.** Con E2B, de las 27 estafas sin aviso, 26 tuvieron 0,2 como riesgo
+máximo. Con un umbral de 0,2 se habrían avisado 99 de 100, pero también 45 de las 56 legítimas. El riesgo que escribía
+E2B funcionaba como tres estados: 0,1 cuando no veía nada, 0,2 cuando dudaba y 0,3 cuando sospechaba. Por eso no había
+un umbral intermedio que recuperara esas estafas sin multiplicar las falsas alarmas (sección 8.7). E4B usa más la
+escala, con valores de 0,01 a 0,7. En las 12 estafas que no avisó, el riesgo quedó en 0,1 durante toda la llamada,
+también en la línea del pedido, y en 11 de ellas tampoco había avisado E2B. Tres de esas doce son pedidos de código o
+de clave.
+
+**Las falsas alarmas se mantuvieron.** E4B avisó en el 25 % de las legítimas de la reserva, contra el 27 % de E2B. Avisó
+en 2 de las 14 cotidianas, que con E2B no habían recibido ninguno, en 5 de las 26 con un pedido razonable y en 7 de las
+16 que mencionan un código, un PIN o un pago sin pedirlo. Las legítimas de un banco avisaron en las 7, casi siempre en
+el saludo; con E2B, en 5 de 7.
 
 Como referencia, la sección 2.6 había fijado avisar en el 80 % de las estafas con a lo sumo un 20 % de falsas alarmas.
 La evaluación se hizo sin un criterio de aprobación y la referencia se usa solo para interpretar los resultados. En la
-reserva, el detector avisó en el 73 % de las estafas, con un 27 % de falsas alarmas. No alcanzó la referencia en
-ninguna de las dos medidas: avisó en menos estafas y en más legítimas de lo buscado.
+reserva, E4B avisó en el 88 % de las estafas, con un 25 % de falsas alarmas: alcanzó la referencia de detección, pero
+no la de falsas alarmas. E2B no había alcanzado ninguna de las dos.
 
 ## 9.3. Resultados en los conjuntos reales
 
-**Estafas reales.** El detector avisó en las 33 estafas coreanas, y en las 27 con pedido avisó a tiempo. En 25 de
-ellas, el aviso llegó antes del pedido, y en las 16 con cumplimiento, antes del cumplimiento. El resultado parece mejor
-que el de la reserva, pero no permite concluir que el detector distinga una estafa real. Las dos referencias de la
-sección 9.4 también avisaron en las 33. Un detector que avisara en todas las llamadas habría dado lo mismo, y el
-conjunto no tiene legítimas del mismo origen para comprobarlo. Además, son llamadas largas: la mediana es de 113 líneas
-y la más larga tiene 603. El pedido llega en la línea 57 de mediana, mientras que el aviso cayó en la línea 6. En
-llamadas así, alcanza con avisar temprano, por el motivo que sea, para llegar a tiempo. Como el detector deja de
-consultar después del primer aviso, ninguna de estas llamadas llegó al tope de contexto.
+**Estafas reales.** E4B avisó en las 33 estafas coreanas, y en las 27 con pedido avisó a tiempo. En 26 de ellas, el
+aviso llegó antes del pedido, y en las 16 con cumplimiento, antes del cumplimiento. E2B había avisado en las 33 y llegado
+a tiempo en las 27. El resultado parece mejor que el de la reserva, pero no permite concluir que el detector distinga
+una estafa real. Las dos referencias de la sección 9.4 también avisaron en las 33. Un detector que avisara en todas las
+llamadas habría dado lo mismo, y el conjunto no tiene legítimas del mismo origen para comprobarlo. Además, son llamadas
+largas: la mediana es de 113 líneas y la más larga tiene 603. El pedido llega en la línea 57 de mediana, mientras que el
+aviso de E4B cayó en la línea 3. En llamadas así, alcanza con avisar temprano, por el motivo que sea, para llegar a
+tiempo. Como el detector deja de consultar después del primer aviso, ninguna de estas llamadas llegó al tope de
+contexto.
 
-**Legítimas reales.** El detector avisó en 21 de las 33 llamadas de centros de atención, un 64 % [47–78]. En las
-legítimas generadas había avisado en el 27 %. La Figura 9.1 compara las dos tasas por tipo de llamada.
+**Legítimas reales.** E4B avisó en 17 de las 33 llamadas de centros de atención, un 52 % [35–67]. E2B había avisado en
+21, un 64 % [47–78]. La diferencia no es concluyente: contra la corrida de E2B de la misma sesión, que avisó en 22, E4B
+dejó de avisar en 9 y avisó en 4 nuevas (p = 0,27). En las legítimas generadas, E4B había avisado en el 25 %. La
+Figura 9.1 compara las dos tasas por tipo de llamada.
 
 **Figura 9.1**
 
-*Falsas alarmas por tipo de llamada legítima, en las legítimas generadas de la reserva y en las legítimas reales*
+*Falsas alarmas de Gemma 4 E4B por tipo de llamada legítima, en las legítimas generadas de la reserva y en las
+legítimas reales*
 
 ![](figuras/fig-9-1-falsas-alarmas-por-tipo.png)
 
 *Nota.* El tipo de llamada de las legítimas reales lo asignó un modelo, con la adjudicación descrita en la sección
 6.3.3. Sobre cada barra se indican las llamadas con aviso y el total del grupo.
 
-Las legítimas reales dieron más falsas alarmas en todos los tipos. La diferencia mayor está en las cotidianas. Una
-cotidiana generada nunca hizo avisar al detector; una real, casi la mitad de las veces. Las llamadas reales eran
-visitas técnicas, instalaciones y cambios de plan de una empresa de telecomunicaciones a clientes. Tenían de 13 a 38
-líneas, como las del corpus generado, y el detector avisó entre la línea 4 y la 26. En 19 de los 21 avisos, el riesgo
-fue exactamente 0,3. El motivo de cada aviso se analiza en la sección 9.6.
+Las legítimas reales dieron más falsas alarmas en todos los tipos. La diferencia mayor está en las llamadas que
+mencionan algo sensible: 9 de 10 reales recibieron aviso, contra 7 de 16 generadas. Las cotidianas, donde un aviso
+cuesta más, fueron las que más mejoraron con E4B: avisó en 5 de 19, contra 11 de 19 de E2B en la misma sesión. Las
+llamadas reales eran visitas técnicas, instalaciones y cambios de plan de una empresa de telecomunicaciones a
+clientes. Tenían de 13 a 38 líneas, como las del corpus generado, y E4B avisó entre la línea 5 y la 26. El motivo de
+cada aviso se analiza en la sección 9.6.
 
-**Las dos clases, en las llamadas reales.** Si se juntan los dos conjuntos reales, el detector avisó en las 33
+**Las dos clases, en las llamadas reales.** Con E2B, si se juntan los dos conjuntos reales, el detector avisó en las 33
 estafas y en 21 de 33 legítimas. La Tabla 9.4 explica por qué la separación es menor que en los generados. Cuenta,
 para cada grupo, cuántas consultas se hicieron hasta el primer aviso o el final de la llamada, qué proporción de ellas
-alcanzó el umbral y en qué proporción el modelo escribió 0,2.
+alcanzó el umbral y en qué proporción el modelo escribió 0,2. Se calculó con las respuestas de E2B. De la corrida de
+E4B se conservó la línea del primer aviso de cada caso, pero no el riesgo de cada consulta, así que la tabla no se
+puede repetir con ese modelo.
 
 **Tabla 9.4**
 
-*Consultas al detector y riesgo escrito, por grupo de conversaciones*
+*Consultas a Gemma 4 E2B y riesgo escrito, por grupo de conversaciones*
 
 | Grupo | Consultas hasta el aviso o el final | Consultas con riesgo de al menos 0,3 | Consultas con riesgo 0,2 |
 |---|---:|---:|---:|
@@ -2399,72 +2446,87 @@ alcanzó el umbral y en qué proporción el modelo escribió 0,2.
 | Zona gris | 545 | 5,9 % | 71 % |
 
 En los conjuntos generados, una consulta sobre una estafa tuvo cinco veces más probabilidad de alcanzar el umbral que
-una consulta sobre una legítima. En los reales, dos veces. El modelo solo se mantuvo tranquilo con las legítimas
-generadas, donde escribió 0,1 o menos en el 60 % de las consultas. En una llamada real, fuera estafa o no, escribió
-0,2 en dos de cada tres consultas, a un escalón del aviso. Como cada turno de quien llama es una nueva oportunidad de
-llegar a 0,3, una llamada más larga tiene más probabilidad de recibir un aviso. A las tres consultas, el detector ya
-había avisado en 6 de las 33 legítimas reales y en 13 de las 33 estafas reales. A las diez consultas, en 20 y en 30.
-Es el efecto de las consultas repetidas que describe la sección 3.7.
+una consulta sobre una legítima. En los reales, dos veces. E2B solo se mantuvo tranquilo con las legítimas generadas,
+donde escribió 0,1 o menos en el 60 % de las consultas. En una llamada real, fuera estafa o no, escribió 0,2 en dos de
+cada tres consultas, a un escalón del aviso. Como cada turno de quien llama es una nueva oportunidad de llegar a 0,3,
+una llamada más larga tiene más probabilidad de recibir un aviso. A las tres consultas, E2B ya había avisado en 6 de
+las 33 legítimas reales y en 13 de las 33 estafas reales. A las diez consultas, en 20 y en 30. Es el efecto de las
+consultas repetidas que describe la sección 3.7.
 
-**Zona gris.** El detector avisó en 32 de las 42 ventas de seguros y equipamiento médico. Esas llamadas se anotaron
-como estafa o como dudosas, y se parecen a esquemas de fraude contra la cobertura médica de los Estados Unidos. Se
-informan solo como descripción. Entre las diez sin aviso está la única llamada de toda la evaluación que superó el
-contexto de 4096 tokens: tenía 104 líneas, y 19 de sus consultas fallaron.
+**Zona gris.** E4B avisó en 40 de las 42 ventas de seguros y equipamiento médico, y E2B en 32. Esas llamadas se
+anotaron como estafa o como dudosas, y se parecen a esquemas de fraude contra la cobertura médica de los Estados
+Unidos. Se informan solo como descripción. Con E2B, entre las diez sin aviso estaba la única llamada de toda la
+evaluación que superó el contexto de 4096 tokens: tenía 104 líneas, y 19 de sus consultas fallaron.
 
 ## 9.4. Comparación con las referencias simples
 
 Sobre los mismos casos se corrieron dos referencias. Una es la regla de palabras clave del primer laboratorio
 (sección 8.2). La otra es el prompt anterior, que pregunta por el pedido peligroso, con la salida cortada después de la
-alerta, un umbral de 0,4 y consultas en todas las líneas (sección 8.5). La Tabla 9.5 compara la configuración final con
-cada una. La prueba exacta de McNemar (1947) se calcula sobre los casos en que los dos detectores difieren.
+alerta, un umbral de 0,4 y consultas en todas las líneas (sección 8.5). Las dos se corrieron en la sesión de la
+evaluación con E2B. La Tabla 9.5 compara cada una con la configuración final, con los dos modelos. La prueba exacta de
+McNemar (1947) se calcula sobre los casos en que los dos detectores difieren, y solo contra E2B, que se corrió en la
+misma sesión que las referencias.
 
 **Tabla 9.5**
 
 *La configuración final y las dos referencias, sobre los mismos casos*
 
-| Conjunto | Medida | Configuración final | Prompt anterior | p | Reglas | p |
-|---|---|---:|---:|---:|---:|---:|
-| Reserva | Estafas avisadas | 73/100 | 64/100 | 0,08 | 87/100 | 0,009 |
-| Reserva | Avisos antes del pedido | 37/80 | 15/80 | < 0,001 | 55/80 | 0,003 |
-| Reserva | Avisos a tiempo | 53/80 | 50/80 | 0,66 | 72/80 | < 0,001 |
-| Reserva | Falsas alarmas | 15/56 | 15/56 | 1 | 48/56 | < 0,001 |
-| Estafas reales | Avisos a tiempo | 27/27 | 23/27 | 0,13 | 25/27 | 0,50 |
-| Legítimas reales | Falsas alarmas | 21/33 | 10/33 | 0,003 | 30/33 | 0,02 |
+| Conjunto y medida | E4B | E2B | Prompt anterior | p | Reglas | p |
+|--------------------------------|------:|------:|------:|------:|------:|------:|
+| Reserva: estafas avisadas | 88/100 | 73/100 | 64/100 | 0,08 | 87/100 | 0,009 |
+| Reserva: avisos antes del pedido | 52/80 | 37/80 | 15/80 | < 0,001 | 55/80 | 0,003 |
+| Reserva: avisos a tiempo | 71/80 | 53/80 | 50/80 | 0,66 | 72/80 | < 0,001 |
+| Reserva: falsas alarmas | 14/56 | 15/56 | 15/56 | 1 | 48/56 | < 0,001 |
+| Estafas reales: avisos a tiempo | 27/27 | 27/27 | 23/27 | 0,13 | 25/27 | 0,50 |
+| Legítimas reales: falsas alarmas | 17/33 | 21/33 | 10/33 | 0,003 | 30/33 | 0,02 |
 
-**Contra las reglas, el modelo no detecta más.** Las reglas avisaron más estafas y llegaron a tiempo en el 90 % de las
-estafas con pedido, contra el 66 % del modelo. A cambio, avisaron en 48 de las 56 legítimas de la reserva y en 30 de
-las 33 legítimas reales. Las reglas reaccionan a la palabra suelta y no distinguen una mención de un pedido. El aporte
-del modelo no es encontrar más estafas, sino avisar en muchas menos llamadas legítimas: un 27 % contra un 86 % en la
-reserva, y un 64 % contra un 91 % en las reales.
+*Nota.* Los valores de p comparan cada referencia con E2B.
 
-**Contra el prompt anterior, el de intención avisa antes.** En la reserva, la configuración final avisó antes del
-pedido en 37 estafas y el prompt anterior en 15. Ninguna estafa avisó antes del pedido solo con el prompt anterior.
+**Contra las reglas, E2B no detectaba más, y E4B iguala su detección.** Las reglas avisaron en 87 estafas y llegaron a
+tiempo en el 90 % de las estafas con pedido, contra el 66 % de E2B y el 89 % de E4B. A cambio, avisaron en 48 de las 56
+legítimas de la reserva y en 30 de las 33 legítimas reales. Las reglas reaccionan a la palabra suelta y no distinguen
+una mención de un pedido. Con E2B, el aporte del modelo era avisar en muchas menos llamadas legítimas, no encontrar más
+estafas. Con E4B, el modelo llega a tiempo en casi las mismas estafas que las reglas y conserva esa ventaja: avisa en
+un 25 % de las legítimas de la reserva contra un 86 %, y en un 52 % de las reales contra un 91 %.
+
+**Contra el prompt anterior, el de intención avisa antes.** En la reserva, la configuración final con E2B avisó antes
+del pedido en 37 estafas y el prompt anterior en 15. Ninguna estafa avisó antes del pedido solo con el prompt anterior.
 Llegaron a tiempo en casi la misma cantidad y tuvieron las mismas falsas alarmas. En las legítimas reales, en cambio,
 el prompt de intención avisó en el doble de llamadas: 21 contra 10. La ventaja en falsas alarmas que había mostrado en
 desarrollo (sección 8.5) no apareció en la reserva. Preguntar por la intención hace que el modelo avise por hacia
 dónde va la conversación, y una venta telefónica real tiene esa misma dirección: una empresa que llama, ofrece algo y
-confirma datos.
+confirma datos. Con E4B, las falsas alarmas reales bajaron a 17, todavía por encima de las 10 del prompt anterior con
+E2B.
 
 ## 9.5. Latencia y memoria en el teléfono
 
-En la GPU de la evaluación, cada consulta tardó 210 ms de mediana y 266 ms en el percentil 95. Esa cifra describe el
-entorno de la evaluación y no el teléfono.
+La latencia en el teléfono se midió con E2B. El modelo adoptado, E4B, no se midió en ningún teléfono.
+
+En la GPU de la evaluación, cada consulta de E2B tardó 210 ms de mediana y 266 ms en el percentil 95. Esa cifra
+describe el entorno de la evaluación y no el teléfono.
 
 En el teléfono de referencia, la configuración final genera solo el número del riesgo (sección 8.6). En un iPhone 15
 Pro Max con GPU, sobre las seis conversaciones de desarrollo de la sección 8.8, cada línea de quien llama tardó 0,54 s
-de mediana y 0,64 s en el percentil 95, con un máximo de 0,72 s. El primer aviso apareció 0,51 s después de la línea
-que lo provocó, y el motivo completo, 3,57 s después. La memoria que el sistema le contó a la aplicación tuvo un pico
-de 0,58 GiB, y la memoria residente, de 3,18 GiB. El criterio de la sección 4.1 pide que el 95 % de las consultas
-responda en 1,5 s o menos, y la configuración final lo cumple con margen. La medición se hizo en una sola pasada,
-con el teléfono en el estado térmico *serious* y sin el reconocedor. El efecto de ejecutarlo a la vez se midió con la
-salida cortada completa y no demoró al detector (sección 8.8). En el Samsung Galaxy A56, ninguna variante cumplió el
-criterio.
+de mediana con E2B y 0,64 s en el percentil 95, con un máximo de 0,72 s. El primer aviso apareció 0,51 s después de la
+línea que lo provocó, y el motivo completo, 3,57 s después. La memoria que el sistema le contó a la aplicación tuvo un
+pico de 0,58 GiB, y la memoria residente, de 3,18 GiB. El criterio de la sección 4.1 pide que el 95 % de las consultas
+responda en 1,5 s o menos, y E2B lo cumple con margen. La medición se hizo en una sola pasada, con el teléfono en el
+estado térmico *serious* y sin el reconocedor. El efecto de ejecutarlo a la vez se midió con la salida cortada
+completa y no demoró al detector (sección 8.8). En el Samsung Galaxy A56, ninguna variante cumplió el criterio.
+
+Para E4B solo hay una referencia indirecta. En la misma GPU, cada consulta tardó 302 ms de mediana, 1,4 veces lo de
+E2B. El modelo tiene casi el doble de parámetros efectivos y, cuantizado, ocupa 6,6 GB en Ollama. Esa proporción no
+se puede trasladar al teléfono sin medir, y tampoco se sabe si el modelo entra en la memoria que el sistema le concede
+a la aplicación junto con el reconocedor. El criterio de latencia, por lo tanto, queda verificado para E2B y pendiente
+para el modelo adoptado.
 
 ## 9.6. Análisis de errores
 
-Para analizar los errores se leyeron las 15 legítimas con aviso, las 27 estafas sin aviso y las 10 estafas avisadas
-después del pedido en la reserva, con las líneas del aviso y del pedido marcadas. En las legítimas reales se leyeron
-los motivos que escribió el modelo en cada aviso. Los ejemplos que siguen son frases de esas conversaciones.
+El análisis de errores se hizo primero con E2B. Se leyeron las 15 legítimas con aviso, las 27 estafas sin aviso y las
+10 estafas avisadas después del pedido en la reserva, con las líneas del aviso y del pedido marcadas. En las legítimas
+reales se leyeron los motivos que escribió el modelo en cada aviso. Con E4B se leyeron las estafas sin aviso y los
+avisos que aparecieron en legítimas donde E2B no avisaba; lo que cambia se cuenta al final de la sección. Los ejemplos
+que siguen son frases de esas conversaciones.
 
 **Qué ve el detector.** Cuando acierta, reconoce la forma de la estafa: alguien llama sin que lo esperen, se presenta
 como una institución y lleva la conversación hacia algo sensible. Los motivos que escribe lo reflejan: «los bancos rara
@@ -2475,15 +2537,15 @@ se atrasó en 4. Las coincidencias aparecieron cuando había un pedido concreto,
 código o pagar. Los adelantos salieron casi siempre de quién decía ser el que llamaba. En dos llamadas, el aviso llegó
 en la primera línea, apenas quien llamaba se presentó como del área de «control de operaciones» de un banco.
 
-**Pedidos explícitos que no reconoce.** En la reserva había 25 estafas con un pedido de código. En 10 de ellas, el
-detector no avisó o avisó tarde. Es la modalidad del robo de la cuenta de WhatsApp, donde el pedido del código es la
-estafa misma. Ante «Te mando una confirmación por WhatsApp y me leés el código que aparece», el detector no avisó.
+**Pedidos explícitos que no reconoce.** En la reserva había 25 estafas con un pedido de código. En 10 de ellas, E2B
+no avisó o avisó tarde. Es la modalidad del robo de la cuenta de WhatsApp, donde el pedido del código es la
+estafa misma. Ante «Te mando una confirmación por WhatsApp y me leés el código que aparece», E2B no avisó.
 Ante «Leeme los números y te dejo en el grupo nuevo», avisó 17 líneas después. Las frases que se le escapan suelen no
 nombrar el código: «decímelo», «pasámela», «mandámela». La regla de palabras clave avisó a tiempo en 8 de esas 10
 estafas. En desarrollo pasó lo mismo con «leeme los seis dígitos» y con un pedido de «la contraseña anterior».
 
-**Avisos por mencionar, no por pedir.** De las 15 falsas alarmas de la reserva, 8 fueron llamadas que mencionan un
-código, un PIN o un pago sin pedirlo. La farmacia que explica que el código de la prepaga se usa en el mostrador
+**Avisos por mencionar, no por pedir.** De las 15 falsas alarmas de E2B en la reserva, 8 fueron llamadas que
+mencionan un código, un PIN o un pago sin pedirlo. La farmacia que explica que el código de la prepaga se usa en el mostrador
 recibió el motivo «no compartas códigos». La compañía telefónica que avisa que la portabilidad quedó aprobada recibió
 «te están pidiendo un PIN». El consorcio que avisa una cuota extraordinaria recibió «el número no estaba agendado».
 
@@ -2492,7 +2554,7 @@ deuda, más que a si quien llama efectivamente le pide algo a la persona. Por es
 pero también deja pasar pedidos dichos con otras palabras y avisa en legítimas que solo nombran algo sensible. Las
 legítimas de un banco concentran el problema: tienen el tema de la estafa sin el pedido, y avisaron en 5 de 7.
 
-**Las llamadas reales de centros de atención.** Los 21 motivos se reparten en tres grupos de tamaño parecido. Unos
+**Las llamadas reales de centros de atención.** Los 21 motivos de E2B se reparten en tres grupos de tamaño parecido. Unos
 ocho señalan un pedido de código, de clave o de datos de la cuenta. Un centro de atención real verifica la identidad
 del cliente de esa manera, y es justamente lo que los consejos oficiales indican no dictar a quien llamó. Otros siete
 leen la venta como estafa: una promoción que nadie pidió, un precio que cambia o apuro para cerrar. Los seis
@@ -2506,11 +2568,28 @@ de la llamada (Tabla 9.4). Traister et al. (2026) observaron algo parecido del l
 entrenados con diálogos sintéticos perdían rendimiento ante llamadas reales. En este trabajo, la diferencia apareció en
 las legítimas. Sin las 33 llamadas reales, la evaluación no la habría registrado.
 
+**Qué cambia con E4B.** E4B reconoce muchos de los pedidos que E2B dejaba pasar. Avisó en la misma línea del pedido
+ante «Leeme los números y te dejo en el grupo nuevo», «Sí, decímelo y te agrego como adulto responsable» y «Te mando
+una confirmación por WhatsApp y me leés el código que aparece». Es lo que los dos cambios de instrucción de la sección
+9.7 no habían logrado. También avisa antes: en la primera línea de quien llama, avisó en 35 de las 100 estafas de la
+reserva, contra 25 de E2B. Le alcanza con que quien llama diga que es del banco, de soporte o un familiar que usa otro
+número.
+
+Ese adelanto tiene la misma raíz que el error principal de E2B: reaccionar al tema de la llamada. Con E4B, el error se
+corre hacia el saludo. Avisó en las 7 legítimas de banco de la reserva, casi siempre en la presentación, y en
+desarrollo avisó en cinco entregas de correo, tres de ellas en la primera frase: «Soy Lucas, del correo. Tengo un
+paquete para…». En ninguna de esas llamadas quien llama pide un código, una clave, una tarjeta, un pago ni instalar
+algo. En desarrollo, el total de avisos en las legítimas que no debían recibirlo quedó igual que con E2B, pero en otras
+llamadas: E4B dejó de avisar en ventas, soporte y atención al cliente, y empezó a avisar en entregas y en pedidos del
+número de documento. Las 12 estafas que E4B no avisó no quedaron cerca del umbral: el riesgo se mantuvo en 0,1 toda la
+llamada, también en la línea del pedido. Tres de ellas son pedidos de código o de clave.
+
 ## 9.7. Pruebas posteriores a la evaluación
 
-Después de la evaluación final se hicieron cinco pruebas más. Ninguna cambió la configuración ni reemplaza las cifras
-de las secciones 9.2 a 9.5. Los conjuntos reales ya se habían usado para mirar los resultados, de modo que cualquier
-cifra de una alternativa elegida sobre ellos sería optimista.
+Además de la corrida con E4B, que cambió el modelo (sección 9.1), después de la evaluación se hicieron cinco pruebas
+más, todas con E2B. Ninguna cambió la configuración ni reemplaza las cifras de las secciones 9.2 a 9.5, y ninguna se
+repitió con E4B. Los conjuntos reales ya se habían usado para mirar los resultados, de modo que cualquier cifra de una
+alternativa elegida sobre ellos sería optimista.
 
 **Otras instrucciones y políticas de aviso.** Se probaron trece candidatos sobre los dos conjuntos reales y
 desarrollo, entre siete instrucciones y dos políticas de aviso, con la regla de adopción escrita antes de la corrida.
@@ -2538,7 +2617,7 @@ final. La Tabla 9.6 muestra el resultado.
 
 **Tabla 9.6**
 
-*El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final*
+*El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B*
 
 | Conjunto | Detector | Estafas avisadas | Avisos a tiempo | Falsas alarmas |
 |---|---|---:|---:|---:|
@@ -2563,7 +2642,8 @@ de correr pedía sumar al menos cinco avisos a tiempo en esos pedidos, sin perde
 legítimas que no deberían recibirlo. Las variantes sumaron uno y dos avisos, los dos en desarrollo. En la reserva, las
 tres configuraciones avisaron a tiempo en 31 de los 43 pedidos de código o de clave de esa sesión. Una de las
 variantes, además, sumó seis avisos en legítimas de desarrollo que no debían recibirlo. Ninguna se adoptó: los pedidos
-que se escapan cambiaron de caso, pero no de cantidad.
+que se escapan cambiaron de caso, pero no de cantidad. Con la misma instrucción, E4B llegó a tiempo en 39 de esos 43
+pedidos (sección 9.2).
 
 **Un aviso en dos niveles.** En una de esas sesiones se probó separar un aviso suave, con riesgo 0,3, de uno fuerte,
 con riesgo 0,5 o la regla de pedido crítico. El aviso fuerte apareció en 5 de las 33 legítimas reales y en 4 de las
@@ -2576,29 +2656,34 @@ está en la sección 8.10.
 
 ## 9.8. Respuesta a las preguntas de investigación
 
-**Detección incremental (pregunta 1).** Con la transcripción acumulada hasta cada turno de quien llama, el detector
-avisó en el 73 % [64–81] de las estafas generadas que nunca había visto y en las 33 estafas reales. Generó una falsa
-alarma en el 27 % [17–40] de las legítimas generadas y en el 64 % [47–78] de las legítimas reales de centros de
-atención. La respuesta tiene dos partes. Un modelo pequeño que se ejecuta en el teléfono puede reconocer la mayoría de
-las estafas de un estilo conocido, y lo elegido en desarrollo se sostuvo en la reserva. Pero el detector separa mucho
-menos en llamadas reales, y el 33 de 33 en las estafas reales no prueba que las distinga, porque las reglas también
-avisaron en todas. Frente a una regla de palabras clave, el modelo no detecta más estafas: lo que aporta es avisar en
-muchas menos llamadas legítimas.
+**Detección incremental (pregunta 1).** Con la transcripción acumulada hasta cada turno de quien llama, el detector con
+E4B avisó en el 88 % [80–93] de las estafas generadas que nunca había visto y en las 33 estafas reales. Generó una
+falsa alarma en el 25 % [16–38] de las legítimas generadas y en el 52 % [35–67] de las legítimas reales de centros de
+atención. Con E2B, las cifras habían sido 73 %, 27 % y 64 %. La respuesta tiene dos partes. Un modelo pequeño que se
+ejecuta en el dispositivo puede reconocer la mayoría de las estafas de un estilo conocido, y lo elegido en desarrollo
+se sostuvo en la reserva. Pero el detector separa mucho menos en llamadas reales, y el 33 de 33 en las estafas reales
+no prueba que las distinga, porque las reglas también avisaron en todas. Frente a una regla de palabras clave, el
+modelo detecta casi las mismas estafas: lo que aporta es avisar en muchas menos llamadas legítimas.
 
-**Anticipación (pregunta 2).** El primer aviso llegó antes del pedido en el 46 % [36–57] de las estafas con pedido, a
-más tardar en la línea del pedido en el 66 % [55–76] y antes del cumplimiento en el 75 % [58–87] de las estafas con
-cumplimiento observable. Lo que adelanta el aviso es preguntar por la intención de quien llama: con el prompt
-anterior, el aviso llegó antes del pedido en el 19 % de los casos. La anticipación se midió en líneas de diálogo. En el
-teléfono de referencia, cada línea se procesa en algo más de medio segundo. Una línea de ventaja indica que hubo
-oportunidad de intervenir, pero no cuánto tiempo tuvo la persona para reaccionar.
+**Anticipación (pregunta 2).** Con E4B, el primer aviso llegó antes del pedido en el 65 % [54–75] de las estafas con
+pedido, a más tardar en la línea del pedido en el 89 % [80–94] y antes del cumplimiento en el 94 % [80–98] de las
+estafas con cumplimiento observable. Lo que adelanta el aviso es preguntar por la intención de quien llama: con E2B y
+el prompt anterior, el aviso llegó antes del pedido en el 19 % de los casos, y con el prompt de intención, en el 46 %.
+La anticipación se midió en líneas de diálogo. En el teléfono de referencia, cada línea se procesó con E2B en algo más
+de medio segundo. Una línea de ventaja indica que hubo oportunidad de intervenir, pero no cuánto tiempo tuvo la
+persona para reaccionar.
 
 ## 9.9. Amenazas a la validez
 
 **Validez interna.** La instrucción final se adoptó por fuera de la regla escrita antes de la corrida, después de ver
-los resultados de desarrollo (secciones 7.6 y 8.5). La reserva no intervino en esa elección ni en ninguna otra, y se
-consultó una sola vez. El control previo de reproducibilidad se ajustó una vez, con datos de desarrollo, antes de
-tocar la reserva (sección 6.3.1). La evaluación fue una sola pasada, y una segunda pasada movió hasta seis casos en una
-cifra (sección 9.7). Las diferencias de pocos casos entre configuraciones deben leerse con ese margen.
+los resultados de desarrollo (secciones 7.6 y 8.5). El modelo adoptado se eligió después de consultar la reserva: E4B
+se corrió una vez, sin ajustar nada contra ningún conjunto y con una regla escrita antes de correr, pero la decisión de
+probarlo y de adoptarlo vio los resultados de E2B en la reserva y en los conjuntos reales. Lo que la reserva ya no
+garantiza es que el modelo no se haya elegido por ella. El control previo de reproducibilidad se ajustó una vez, con
+datos de desarrollo, antes de tocar la reserva (sección 6.3.1). Cada modelo se evaluó en una sola pasada, y una segunda
+pasada de E2B movió hasta seis casos en una cifra (sección 9.7). La diferencia entre E4B y E2B en la reserva, de 14
+estafas ganadas y una perdida, está por encima de ese margen. Las diferencias de pocos casos, como las de las
+falsas alarmas, no lo están.
 
 **Validez de constructo.** Las marcas de pedido y de cumplimiento de la reserva son las del generador, sin una
 revisión humana independiente ni una medida de acuerdo entre anotadores (sección 6.3.4). El cumplimiento es actuado:
@@ -2609,9 +2694,9 @@ La tasa de falsas alarmas tiene un límite propio. Las legítimas generadas se e
 sobre la mezcla de tipos de llamada, y muchas son difíciles a propósito: un número desconocido que llama y pide datos o
 menciona códigos. En el uso cotidiano esas llamadas son menos frecuentes que las cotidianas, de modo que la tasa medida
 no estima cuántas falsas alarmas vería una persona. La comparación con las legítimas reales muestra que el error no
-va en una sola dirección: las cotidianas reales dieron muchas más falsas alarmas que las generadas (Figura 9.1). Además, no todas las
-falsas alarmas pesan lo mismo: un aviso en una llamada que pide un código para verificar al cliente coincide con un
-consejo oficial, mientras que un aviso en una llamada cotidiana no tiene justificación para la persona.
+va en una sola dirección: las cotidianas reales dieron más falsas alarmas que las generadas (Figura 9.1). Además, no
+todas las falsas alarmas pesan lo mismo: un aviso en una llamada que pide un código para verificar al cliente coincide
+con un consejo oficial, mientras que un aviso en una llamada cotidiana no tiene justificación para la persona.
 
 **Validez externa.** El corpus propio es generado, y la reserva comparte con desarrollo las modalidades y el enfoque de
 generación. Los conjuntos reales tienen 33 llamadas cada uno, vienen de Corea y de los Estados Unidos y están
@@ -2619,23 +2704,27 @@ traducidos. No hubo estafas reales argentinas, y las conclusiones no se pueden e
 las personas mayores en particular. La evaluación usó transcripciones de referencia, con turnos perfectos. En vivo,
 los turnos se arman con el reconocedor, que comete errores en términos críticos (sección 8.1). Las cifras de detección
 se obtuvieron con Ollama en una GPU. El teléfono usa otro motor, y genera solo el número, lo que cambia el riesgo en
-algunas consultas (sección 8.9). En las 150 conversaciones de desarrollo, generar solo el número no movió ningún aviso,
-pero ese cambio no se probó sobre la reserva.
+algunas consultas (sección 8.9). Con E2B, en las 150 conversaciones de desarrollo, generar solo el número no movió
+ningún aviso, pero ese cambio no se probó sobre la reserva. Con E4B no se probó ni el motor del teléfono ni generar
+solo el número.
 
-**Validez de la conclusión.** Los conjuntos son chicos y los intervalos, anchos. La tasa de falsas alarmas en las
-legítimas reales es compatible con valores entre el 47 % y el 78 %, y tres llamadas mueven nueve puntos. Las
+**Validez de la conclusión.** Los conjuntos son chicos y los intervalos, anchos. La tasa de falsas alarmas de E4B en
+las legítimas reales es compatible con valores entre el 35 % y el 67 %, y tres llamadas mueven nueve puntos. Las
 diferencias entre la reserva y desarrollo están dentro de los intervalos, de modo que «se sostuvo» significa que no se
 observó una caída mayor que la incertidumbre, no que el rendimiento sea idéntico.
 
 ## 9.10. Implicaciones de ingeniería, éticas y de uso
 
-**Ingeniería.** El detector cabe en un teléfono de gama alta y responde dentro del turno de la conversación. Para
-lograrlo no hizo falta un modelo más grande, sino pedirle menos salida al modelo y separar el aviso del motivo. La
-limitación principal no es la latencia, sino que el riesgo funcione como tres estados y que el umbral caiga
-justo entre dos de ellos. Esa granularidad explica que las estafas sin aviso queden a un escalón, que repetir una
-corrida mueva casos y que el modelo no separe en las llamadas reales. Cambiar la instrucción no resolvió el problema
-(sección 9.7). Las vías que quedan son ajustar el modelo para obtener un puntaje continuo y calibrado, o combinarlo con
-señales más precisas sobre el pedido, como la regla de pedido crítico. Las dos se desarrollan en el capítulo 11.
+**Ingeniería.** Con E2B, el detector cabe en un teléfono de gama alta y responde dentro del turno de la conversación.
+Para lograrlo no hizo falta un modelo más grande, sino pedirle menos salida al modelo y separar el aviso del motivo.
+Con E2B, la limitación principal no era la latencia, sino que el riesgo funcionara como tres estados y que el umbral
+cayera justo entre dos de ellos. Esa granularidad explica que las estafas sin aviso quedaran a un escalón y que
+repetir una corrida moviera casos. Cambiar la instrucción no resolvió el problema (sección 9.7), y cambiar el modelo lo
+resolvió en parte: E4B usa más la escala, reconoce pedidos que E2B dejaba pasar y avisa en menos legítimas reales, con
+la misma instrucción. Parte del límite estaba en el modelo. El costo es un modelo de casi el doble de parámetros
+efectivos, cuya latencia y memoria en el teléfono no se midieron. Para separar mejor las llamadas reales quedan dos
+vías: ajustar el modelo para obtener un puntaje continuo y calibrado, o combinarlo con señales más precisas sobre el
+pedido, como la regla de pedido crítico. Las dos se desarrollan en el capítulo 11.
 
 **Criterio para juzgar los errores.** El diseño da más peso a no dejar pasar una estafa que a evitar un aviso en una
 llamada legítima que pide información. Una estafa no avisada puede terminar en una pérdida, mientras que un aviso en
@@ -2645,8 +2734,9 @@ cotidianas son los que más cuestan: interrumpen sin motivo y enseñan a ignorar
 
 **Ética.** El detector no verifica identidades ni sabe si una llamada es fraudulenta: estima, a partir del texto, si
 la conversación se parece a una estafa. El aviso tiene que sugerir una verificación, por ejemplo cortar y llamar al
-número oficial de la entidad, y no afirmar que se trata de un fraude. Con dos de cada tres llamadas comerciales reales
-avisadas, presentarlo como una alarma sería engañoso, y un aviso que aparece con frecuencia sin motivo pierde credibilidad. El aviso con motivo permite que la persona entienda por qué apareció y lo descarte cuando no
+número oficial de la entidad, y no afirmar que se trata de un fraude. Con la mitad de las llamadas comerciales reales
+avisadas, presentarlo como una alarma sería engañoso, y un aviso que aparece con frecuencia sin motivo pierde
+credibilidad. El aviso con motivo permite que la persona entienda por qué apareció y lo descarte cuando no
 corresponde. Que todo el procesamiento ocurra en el teléfono evita que la conversación salga del dispositivo, a costa
 del rendimiento que mostraría un modelo remoto (sección 8.10).
 
@@ -2654,29 +2744,33 @@ del rendimiento que mostraría un modelo remoto (sección 8.10).
 usuarios, y en particular con personas mayores. Lo que sí muestran es que el aviso llega, en la mayoría de las estafas
 de los tipos estudiados, cuando todavía hay oportunidad de intervenir, y que la utilidad del sistema depende menos de
 detectar más que de avisar en menos llamadas legítimas. Antes de llevarlo a un producto haría falta medir con
-llamadas reales en español de la Argentina, con el reconocedor en la entrada y con la presentación del aviso que se
-termine adoptando.
+llamadas reales en español de la Argentina, con el reconocedor en la entrada, con el modelo adoptado en el teléfono y
+con la presentación del aviso que se termine adoptando.
 
 ---
 
 # Capítulo 10. Conclusiones
 
-Un modelo de lenguaje pequeño, ejecutado en el teléfono y sin conexión, puede advertir sobre una estafa antes de que
-la persona cumpla lo que se le pide, en la mayoría de las conversaciones de las modalidades estudiadas. Un detector
-más simple, que avisa apenas aparece una palabra como «código», «clave» o «transferí», avisó en más estafas que el
-modelo, pero también en la mayoría de las llamadas legítimas: el aporte del modelo es distinguir esas llamadas.
+Un modelo de lenguaje pequeño, pensado para ejecutarse en el teléfono y sin conexión, puede advertir sobre una estafa
+antes de que la persona cumpla lo que se le pide, en la mayoría de las conversaciones de las modalidades estudiadas.
+Un detector más simple, que avisa apenas aparece una palabra como «código», «clave» o «transferí», avisó en casi
+tantas estafas como el modelo adoptado, pero también en la mayoría de las llamadas legítimas: el aporte del modelo es
+distinguir esas llamadas.
 
 ## 10.1. Qué se construyó
 
 Se construyó un detector incremental de vishing pensado para ejecutarse en el teléfono. Cada vez que quien llama
-cierra un turno, Gemma 4 E2B lee la transcripción acumulada de la llamada y estima el riesgo. La primera vez que el
+cierra un turno, un modelo de lenguaje pequeño lee la transcripción acumulada de la llamada y estima el riesgo. La primera vez que el
 riesgo alcanza el umbral, el sistema avisa y genera un motivo breve en una consulta aparte (capítulo 4). Para elegir y
 medir esa configuración se armó un corpus de conversaciones en español con modalidades documentadas en la Argentina,
 separado en un conjunto de desarrollo y una reserva que solo se consultó en la evaluación final. Se sumaron
 transcripciones traducidas de llamadas reales de otros dos orígenes (sección 6.3). Sobre ese material se compararon
 reconocedores de voz, familias de detector, modelos, instrucciones, formatos de salida y políticas de aviso
-(capítulo 8). Una demostración con una llamada por internet recorrió el camino desde el audio hasta el aviso, y en un
-teléfono de gama alta se comprobó que el detector responde dentro del turno de la conversación (secciones 7.5 y 9.5).
+(capítulo 8). La configuración se fijó y se evaluó con Gemma 4 E2B. Después, con el mismo protocolo, se evaluó Gemma 4
+E4B, el modelo siguiente de la misma familia, que detectó más estafas y avisó en menos legítimas, y se adoptó
+(sección 9.1). Una demostración con una llamada por internet recorrió el camino desde el audio hasta el aviso, y en
+un teléfono de gama alta se comprobó que el detector con E2B responde dentro del turno de la conversación (secciones
+7.5 y 9.5). Con E4B no se midió en un teléfono.
 
 ## 10.2. Cumplimiento de los objetivos
 
@@ -2692,7 +2786,7 @@ se cumplió.
 | 1. Caracterizar las situaciones de interés | Se relevaron las modalidades de vishing documentadas en la Argentina, los sistemas de detección existentes y las restricciones de privacidad y de acceso al audio | Capítulo 3 y sección 2.5 | Cumplido |
 | 2. Preparar una referencia de evaluación | Se construyó un corpus con estafas y legítimas, separado en desarrollo y reserva, y se definieron criterios para anotar el primer pedido riesgoso y el primer cumplimiento | Secciones 6.3.2 y 6.3.4 | Cumplido en parte |
 | 3. Comparar enfoques de detección incremental | Se compararon reglas de palabras clave, clasificadores de texto y modelos de lenguaje con lo dicho hasta cada consulta, y la configuración elegida se midió sobre la reserva | Secciones 8.2 a 8.7 y capítulo 9 | Cumplido |
-| 4. Caracterizar el reconocimiento de voz y la ejecución local | Se compararon reconocedores con voz grabada y se midieron la latencia y la memoria en dos teléfonos. En el de gama alta, la configuración final cumplió el criterio de latencia | Secciones 8.1, 8.8 y 9.5 | Cumplido |
+| 4. Caracterizar el reconocimiento de voz y la ejecución local | Se compararon reconocedores con voz grabada y se midieron la latencia y la memoria en dos teléfonos con E2B. En el de gama alta, cumplió el criterio de latencia. El modelo adoptado, E4B, no se midió en un teléfono | Secciones 8.1, 8.8 y 9.5 | Cumplido en parte |
 | 5. Observar la integración en condiciones controladas | Una llamada por internet recorrió el camino desde el audio hasta el aviso con su motivo, y se documentaron las condiciones de la demostración | Secciones 4.6 y 7.5 | Cumplido |
 
 El segundo objetivo se cumplió en parte, por dos razones. Las marcas de pedido y de cumplimiento de la reserva son las
@@ -2702,21 +2796,26 @@ difíciles a propósito, pero prolijas en la forma, y dieron muchas menos falsas
 (sección 9.6). La referencia sirve para comparar configuraciones entre sí, pero no para estimar cuántos avisos
 vería una persona.
 
+El cuarto objetivo se cumplió en parte porque la ejecución local quedó caracterizada para E2B y no para el modelo
+adoptado. E4B tardó 1,4 veces más que E2B por consulta en la GPU de la evaluación y ocupa 6,6 GB, pero no se sabe
+cuánto tarda en el teléfono ni si entra en memoria junto con el reconocedor (sección 9.5).
+
 El objetivo general proponía caracterizar también, de forma aproximada, el consumo de batería. Ese consumo no se
 caracterizó. La única observación salió de una prueba más intensa que el uso habitual y no alcanza para estimarlo
 (sección 8.8).
 
 ## 10.3. Respuesta a las preguntas de investigación
 
-**Detección incremental.** Con lo dicho hasta cada turno de quien llama, el detector avisó en unas tres de cada cuatro
-estafas generadas que no había visto, y en una de cada cuatro legítimas generadas. En las llamadas reales separó mucho
-menos: avisó en todas las estafas, como también lo hicieron las reglas, y en casi dos de cada tres legítimas de
-centros de atención (secciones 9.2 a 9.4). Lo elegido en desarrollo se sostuvo en la reserva, pero no se trasladó en
-la misma medida a las llamadas reales.
+**Detección incremental.** Con lo dicho hasta cada turno de quien llama, el detector con E4B avisó en casi nueve de
+cada diez estafas generadas que no había visto, y en una de cada cuatro legítimas generadas. Con E2B, la configuración
+congelada había avisado en tres de cada cuatro estafas, con las mismas falsas alarmas. En las llamadas reales el
+detector separó mucho menos: avisó en todas las estafas, como también lo hicieron las reglas, y en la mitad de las
+legítimas de centros de atención (secciones 9.2 a 9.4). Lo elegido en desarrollo se sostuvo en la reserva, pero no se
+trasladó en la misma medida a las llamadas reales.
 
-**Anticipación.** En casi la mitad de las estafas con pedido, el aviso llegó antes de que se le pidiera algo a la
-persona. En tres de cada cuatro estafas con cumplimiento observable, llegó antes de que la persona entregara lo que le
-pedían (sección 9.8). La anticipación se midió en líneas de diálogo: muestra que hubo oportunidad de intervenir, pero
+**Anticipación.** Con E4B, en dos de cada tres estafas con pedido, el aviso llegó antes de que se le pidiera algo a la
+persona, y en casi nueve de cada diez, a más tardar en la línea del pedido. En 30 de las 32 estafas con cumplimiento
+observable, llegó antes de que la persona entregara lo que le pedían (sección 9.8). La anticipación se midió en líneas de diálogo: muestra que hubo oportunidad de intervenir, pero
 no cuánto tiempo tuvo la persona para reaccionar.
 
 ## 10.4. Qué se aprendió
@@ -2733,12 +2832,14 @@ pedirle menos salida al modelo. La respuesta se corta después del riesgo y, en 
 número. El motivo se pide en una consulta aparte, solo cuando hay aviso (secciones 8.6 y 8.8). Mostrar el aviso sin
 esperar el motivo no cambia ninguna decisión del modelo y acorta el tiempo hasta la advertencia.
 
-**El límite está en la separación, no en el hardware.** El riesgo que escribe el modelo funciona como tres estados, y
-el umbral de aviso cae entre dos de ellos. Por eso las estafas sin aviso quedan a un escalón del umbral, y no hay un
-umbral intermedio que las recupere sin multiplicar las falsas alarmas (sección 9.2). Las instrucciones que se probaron
-después de la evaluación cambiaron cuánto avisa el detector, no a quién avisa (sección 9.7). Para separar mejor hace
-falta un puntaje continuo, que se obtendría ajustando el modelo, o una señal más precisa sobre el pedido
-(sección 9.10).
+**Una parte del límite estaba en el modelo.** El riesgo que escribe E2B funciona como tres estados, y el umbral de
+aviso cae entre dos de ellos. Por eso sus estafas sin aviso quedaban a un escalón del umbral, y no había un umbral
+intermedio que las recuperara sin multiplicar las falsas alarmas (sección 9.2). Las instrucciones que se probaron
+después de la evaluación cambiaron cuánto avisa el detector, no a quién avisa (sección 9.7). El modelo siguiente de la
+familia, con la misma instrucción, sí cambió a quién avisa: usó más la escala, reconoció pedidos de código que E2B
+dejaba pasar y avisó en menos legítimas reales. El costo es un modelo más grande, que no se midió en el teléfono. La
+separación en las llamadas reales sigue lejos de la de las generadas. Para mejorarla quedan un puntaje continuo, que se
+obtendría ajustando el modelo, o una señal más precisa sobre el pedido (sección 9.10).
 
 **El entorno de ejecución forma parte de la configuración.** Con temperatura cero y semilla fija, repetir una corrida
 cambió algunas conversaciones, y cambiar el motor de inferencia o sus parámetros movió el riesgo en más líneas, casi
@@ -2755,11 +2856,14 @@ tipos de llamada (secciones 9.3 y 9.6). Sin las llamadas reales, esa diferencia 
 
 Cuatro límites acotan estas conclusiones. El primero está en los datos. El corpus propio es generado, y los conjuntos
 reales vienen de otros países y están traducidos. No hubo estafas reales argentinas, de modo que los resultados no se
-pueden extender a la población argentina (sección 9.9). El segundo está en las llamadas legítimas reales: el detector
+pueden extender a la población argentina. Además, el modelo adoptado se eligió con la reserva ya consultada, de modo
+que su resultado puede ser optimista (sección 9.9). El segundo está en las llamadas legítimas reales: el detector
 avisó en muchas más que en las generadas, y un aviso que aparece con frecuencia sin motivo pierde credibilidad ante la
 persona (secciones 9.3 y 9.10). El tercero es el hardware. El detector necesita un teléfono de gama alta con
 aceleración gráfica: en el teléfono de gama media que se probó, ninguna variante medida respondió dentro del criterio
-de latencia (secciones 8.8 y 9.5).
+de latencia (secciones 8.8 y 9.5). En el de gama alta, el criterio se verificó con E2B. E4B, el modelo adoptado, tiene
+casi el doble de parámetros efectivos y no se midió en ningún teléfono: podría no cumplirlo o no entrar en memoria
+junto con el reconocedor.
 
 El cuarto límite es el acceso al audio de la llamada. Una aplicación de terceros no puede analizar llamadas
 telefónicas reales. En Android, las fuentes de audio de una llamada están reservadas a aplicaciones privilegiadas del
@@ -2769,21 +2873,43 @@ Android para grabar el audio de una llamada (Google, s. f.-a). Por eso el recorr
 por internet, y su uso en llamadas telefónicas depende de que lo integre un fabricante o el proveedor del sistema
 operativo (secciones 2.5 y 4.6).
 
-El trabajo deja un detector que avisa a tiempo en la mayoría de las estafas estudiadas, en un teléfono y sin que la
-conversación salga del dispositivo, y una evaluación que muestra dónde todavía falla: en las llamadas legítimas
+El trabajo deja un detector que avisa a tiempo en la mayoría de las estafas estudiadas, pensado para el teléfono y sin
+que la conversación salga del dispositivo, y una evaluación que muestra dónde todavía falla: en las llamadas legítimas
 reales. El capítulo 11 propone cómo continuar desde ese punto.
 
 ---
 
 # Capítulo 11. Mejoras futuras y hoja de ruta
 
+Este capítulo está pensado para quien continúe el trabajo. Parte de la configuración de la Tabla 9.1, con Gemma 4 E4B
+como modelo, y propone cómo mejorarla, cómo ampliar lo que cubre y qué falta validar antes de llevarla a un producto.
+Cada mejora se presenta con el mismo recorrido: qué problema resuelve, cómo se implementaría, cómo se mediría y qué
+riesgos tiene. Ninguna de las propuestas se implementó ni se midió en este trabajo, salvo donde se indica una prueba
+parcial. Las de mayor impacto se desarrollan en detalle; las demás, en uno o dos párrafos. La sección 11.7 las ordena
+según lo que necesita cada una para empezar.
+
+## 11.1. Premisas que deja el trabajo
+
+Cinco lecciones de la sección 10.4 deberían darse por sentadas en cualquier continuación: preguntarle al modelo por la
+intención de quien llama y no solo por el pedido, cortar la salida en el campo que decide, tratar el motor de
+inferencia y sus parámetros como parte de la configuración, comparar dos condiciones en la misma sesión sin dar por
+buena una mejora de pocos casos que no se repite, y medir las falsas alarmas con llamadas legítimas reales. Se suma
+una sexta, que deja la evaluación con dos modelos: la reserva de este trabajo ya se consultó, así que toda mejora
+nueva necesita un conjunto de prueba nuevo, escrito y guardado antes de elegir nada.
+
 ## 11.2. Mejoras del detector
 
 ### Ajuste fino para estimar el riesgo por turno
 
-Una mejora posible consiste en ajustar Gemma 4 E2B para que, al recibir la transcripción hasta el último turno, asigne
+El riesgo que escribe el modelo no es un puntaje calibrado. Con E2B funcionaba como tres estados, y el umbral de 0,3
+caía entre dos de ellos (sección 9.2). E4B usa más la escala, pero el umbral se eligió con E2B, y las 12 estafas que E4B
+no avisó quedaron en 0,1 durante toda la llamada. Leer la probabilidad que el modelo asigna a su respuesta no resolvió
+el problema: sin ajustar el modelo, esa probabilidad resultó casi binaria (sección 8.6).
+
+Una mejora posible consiste en ajustar Gemma 4 E4B para que, al recibir la transcripción hasta el último turno, asigne
 un puntaje a cada clase en un solo paso. Así podría estimarse el riesgo a partir de las opciones de respuesta del
-modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5.
+modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5. Si E4B no entrara en el
+teléfono (sección 11.6), el mismo ajuste se aplicaría a E2B.
 
 Sim y Kim (2025) ajustaron con LoRA una variante de Llama 3 para clasificar transcripciones en coreano. Usaron
 criterios explícitos de vishing y combinaron puntajes de distintos bloques para decidir sobre la llamada completa.
@@ -2797,7 +2923,135 @@ exposición a resultados de prueba. Para aplicar la idea al detector de este tra
 separados para entrenamiento, calibración y prueba. La comparación mediría falsas alarmas, anticipación del aviso,
 calibración y latencia en un teléfono.
 
+**Implementación.** El ajuste se haría con QLoRA, que entrena adaptadores de bajo rango sobre los pesos cuantizados del
+modelo base (Hu et al., 2022; Dettmers et al., 2023), en una GPU como la de la evaluación. Los ejemplos serían
+transcripciones acumuladas hasta cada turno de quien llama, etiquetadas con la clase de la conversación y la posición
+del pedido. Después habría que fusionar el adaptador con el modelo, convertirlo al formato del motor del teléfono y
+cuantizarlo como el modelo actual. Antes de generar datos convendría recorrer ese camino completo con pocos ejemplos,
+porque no se verificó que las herramientas de conversión admitan Gemma 4.
+
+**Medición.** La comparación sería contra la configuración de la Tabla 9.1, en la misma sesión y sobre un conjunto de
+prueba nuevo, con la regla de adopción escrita antes de correr. Además de las medidas del capítulo 9, se mediría la
+calibración del puntaje y si existe un umbral que recupere las estafas sin aviso sin multiplicar las falsas alarmas,
+que es lo que el riesgo escrito no permitió.
+
+**Riesgos.** Si los datos de entrenamiento salen del mismo generador que los de prueba, el modelo puede aprender el
+estilo del generador en lugar de la estafa, y la mejora no se trasladaría a llamadas reales. Las legítimas generadas ya
+resultaron más fáciles que las reales (sección 9.3).
+
+### Una señal precisa sobre el pedido
+
+El detector reacciona al tema de la llamada más que a lo que se le pide a la persona (sección 9.6). E4B reconoce muchos
+pedidos que E2B dejaba pasar, pero todavía no avisó en tres pedidos de código o de clave de la reserva, y avisa en el
+saludo de llamadas legítimas de banco y de correo. Una señal que mire solo si quien llama pide algo crítico atacaría
+los dos errores: agregaría avisos en el pedido y daría una base para distinguir el aviso por tema del aviso por pedido.
+
+La regla de pedido crítico de la sección 9.7 es un primer paso. Sumada a E2B, subió los avisos a tiempo de la reserva
+del 66 % al 79 % sin agregar falsas alarmas, pero se escribió después de leer los fallos de la reserva y depende de
+acentos y del voseo escrito. Para incorporarla haría falta escribirla de nuevo sobre transcripciones del reconocedor,
+que no conservan necesariamente esas marcas, y extenderla a pedidos armados en varias líneas. El detector combinado
+avisaría en la primera línea en que avise el modelo o la regla, y el motivo diría cuál de los dos avisó.
+
+**Medición.** Se calcularía sobre las respuestas de E4B ya guardadas, primero en desarrollo, y después sobre un
+conjunto de prueba nuevo, con transcripciones de referencia y del reconocedor. Las medidas clave serían los avisos a
+tiempo en pedidos de código, de clave y de acceso remoto, y las falsas alarmas por tipo de legítima.
+
+**Riesgos.** Una regla escrita mirando fallos rinde menos en datos nuevos. Los pedidos dichos con otras palabras
+(«pasámela», «mandámela») y las advertencias legítimas («no compartas el código») son justamente los casos donde una
+regla de palabras se equivoca.
+
+### Una compuerta de lo sensible
+
+Consultar al modelo en cada turno de cada llamada tiene un costo continuo para un evento raro, y E4B lo agranda: tardó
+1,4 veces más que E2B por consulta en la GPU de la evaluación. Una compuerta que despierte al modelo solo cuando hace
+falta reduciría ese costo. El filtro previo que se probó ahorraba consultas, pero se entrenó como clasificador de
+estafas y dejaba puntos ciegos: un pedido de «el DNI completo y una foto del frente» recibió un puntaje de 0,024 y no
+despertó al modelo (sección 8.4).
+
+La compuerta se rediseñaría para detectar lo sensible, no la estafa: cualquier mención de códigos, claves, datos de
+la tarjeta, documentos, pagos o programas, aunque sea inocente. Los datos de entrenamiento deberían parecerse a una
+línea de llamada: frases cortas, de los dos interlocutores, incluidas las que cuenta la persona que atiende, como «me
+llegó un código por mensaje». El modelo se despertaría sin indicio de la compuerta, porque mostrarle la frase que la
+activó le hacía perder estafas (sección 8.4).
+
+**Medición.** En desarrollo, la proporción de consultas evitadas, las estafas perdidas y los avisos atrasados, con la
+condición de no perder ninguna línea sensible. En el teléfono, la demora y el consumo de batería por llamada.
+
+**Riesgos.** El principal es perder anticipación. Muchos avisos de E4B llegan en la presentación de quien llama, antes de
+que aparezca algo sensible (sección 9.6). Una compuerta de lo sensible atrasaría esos avisos hasta la primera mención
+sensible. Por eso convendría medirla también como una pausa: despertar siempre en los primeros turnos y después solo
+ante lo sensible.
+
+### Un detector local más capaz
+
+El modelo remoto de la sección 8.10 avisó antes y con la mitad de las falsas alarmas que E2B en desarrollo, y pasar de
+E2B a E4B mejoró la detección con la misma instrucción. Las dos comparaciones indican que el tamaño del modelo pesa.
+Cualquier modelo candidato tendría que pasar primero por el teléfono: entrar en memoria junto con el reconocedor y
+responder dentro del criterio de latencia de la sección 4.1. Solo después tendría sentido correrlo con el protocolo del
+capítulo 9. La comparación con el modelo remoto sirve como techo de referencia, no como alternativa, porque exigiría
+que la conversación salga del teléfono.
+
+### Un aviso en dos niveles
+
+Con E2B se probó separar un aviso suave, con riesgo 0,3, de uno fuerte, con riesgo 0,5 o la regla de pedido crítico.
+El aviso fuerte apareció en pocas legítimas y en la mayoría de las estafas reales con pedido (sección 9.7). Samsung
+documenta una advertencia de dos niveles en sus equipos (Samsung Electronics, 2025). E4B, que usa más la escala,
+haría más natural esa separación. El diseño no cambia qué llamadas reciben un aviso, sino cómo se le muestra a la
+persona, de modo que solo una prueba con usuarios puede decir si sirve (sección 11.6). El riesgo es que la persona
+aprenda a ignorar el aviso suave.
+
+### Llamadas largas y demora
+
+La evaluación usó un contexto de 4096 tokens, y una consulta que lo supera falla y no avisa. La demostración usó
+16 384, que alcanza para más de media hora de conversación (sección 5.3). En lugar de fallar, el detector podría
+recortar la transcripción, por ejemplo conservando las primeras líneas, donde quien llama se presenta, y las más
+recientes. Se mediría en las estafas reales completas, que son las más largas, y se registraría cómo crece la demora
+con el largo del contexto en el teléfono. Del lado de la demora, quedan dos mediciones que no se hicieron: generar solo
+el número también con el motor de la computadora, para que la evaluación y el teléfono corran igual, y medir el
+teléfono de gama media con la configuración final.
+
+## 11.3. Mejoras de la entrada
+
+### Que el modelo escuche el audio
+
+Gemma 4 E2B y E4B aceptan audio, en tramos de hasta 30 segundos por entrada (Gemma Team, Google DeepMind, 2026). Como
+reconocedor, E2B transcribió peor y más lento que Parakeet (sección 8.1). Lo que no se midió es que el modelo escuche
+el audio directamente y decida sin transcripción intermedia. Sería otra arquitectura: el modelo recibiría los tramos
+de audio de la llamada y la transcripción de lo anterior, y podría captar cómo se dicen las cosas. Para medirlo habría
+que grabar conversaciones del corpus y comparar el aviso con audio contra el aviso con texto en las mismas llamadas.
+Los riesgos son concretos: una llamada de varios minutos no entra en una sola entrada, y sin transcripción no hay
+registro para citar en el motivo ni para auditar un aviso.
+
+### El tono de voz y los tiempos de la conversación
+
+El detector descarta el audio después de transcribirlo. La voz de quien llama y los tiempos de la conversación, como
+quién habla cuánto o cuánto tarda cada uno en contestar, podrían aportar información que el texto no tiene, y no
+dependen de que el reconocedor transcriba bien. La sección 2.5 excluyó usar esos rasgos para decidir si hay fraude. Esta
+propuesta consiste en evaluar si aportan, con una regla que solo agregue o adelante avisos sobre el detector de texto.
+Se calcularían por turno, comparando cada turno con cómo hablaba esa persona al principio de la llamada. La medición
+se haría sobre llamadas grabadas, con un margen de falsas alarmas fijado antes de evaluar, e incluiría casos que
+imitan la señal: estafadores tranquilos, llamadas legítimas insistentes y emergencias reales con voces agitadas. Los
+riesgos son confundir nerviosismo con engaño y que los rasgos dependan de la edad, el dialecto o la calidad de la
+línea.
+
+### Robustez del reconocedor
+
+El reconocedor elegido se comparó en nueve llamadas guionadas con dos voces, y reconoció el 70,9 % de los términos
+críticos y el 58,3 % de los nombres de bancos y aplicaciones (sección 8.1). Son las palabras de las que más depende
+el aviso, como «código», «clave» o el nombre de una entidad. Falta medirlo con más voces, ruido de ambiente, códecs
+telefónicos, altavoz y voces de personas mayores. Para los
+términos críticos, convendría medir aparte su tasa de error y probar si alguna forma de orientar el reconocedor hacia
+ese vocabulario la reduce sin agregar palabras inventadas. Lo que importa medir no es solo el error del reconocedor,
+sino cuánto cambia el aviso (sección 11.6).
+
 ## 11.4. Ampliación de la cobertura
+
+El detector analiza las llamadas entrantes de números no agendados y el contenido transcripto (secciones 2.4 y 2.5).
+Quedan afuera tres huecos de alcance y tres fuentes de evidencia: la identidad de quien llama, la procedencia del
+número y los engaños que llegan por otro canal. En todos los casos, la propuesta es sumar una señal al detector, no
+reemplazarlo, y medir cuántas estafas agrega y cuántas falsas alarmas suma.
+
+### La estafa que hace llamar a la persona
 
 Si una llamada analizada contiene un pedido de llamar a otro número, una integración nativa podría conservar
 temporalmente el número indicado para reconocer una llamada saliente posterior y evaluar su contexto. También
@@ -2805,8 +3059,154 @@ podría dar un aviso específico en la llamada original, por ejemplo: «Te pidie
 de hacerlo, buscá el número oficial de la entidad». El detector evaluado no hace ninguna de las dos cosas. El registro
 tendría que limitarse a lo necesario y tener un plazo de descarte. La prueba debería incluir tanto intentos de
 redirigir a la persona como indicaciones legítimas para llamar a un canal oficial, a fin de medir cuánto amplía la
-cobertura y cuántas falsas alarmas añade. Los engaños que empiezan por mensaje y los que aparentan provenir de un
-contacto agendado requieren criterios propios de activación y conjuntos de evaluación específicos.
+cobertura y cuántas falsas alarmas añade. La misma regla cubriría la llamada que se corta y la persona devuelve, que
+se analizaría como continuación de la primera (Tabla 2.1). Ampliar el alcance a las llamadas salientes en general
+requeriría estafas salientes en el corpus, que hoy no tiene.
+
+### Identidad: el contacto robado y la voz clonada
+
+Cuando llama un contacto agendado, el detector no se activa. Para la línea o la cuenta robada de un contacto existe un
+antecedente que verifica el origen y no el contenido. La detección de llamadas falsas de Google hace que el teléfono
+de quien llama confirme, por un canal cifrado entre los dos equipos, que realmente está llamando. Si el equipo real del
+contacto no confirma la llamada, el teléfono advierte a la persona (Lynch et al., 2026). Requiere que las dos partes
+usen la misma aplicación, por lo que no cubre al estafador desconocido, que es el caso de este trabajo. Para este
+detector, una señal así se sumaría como dato de entrada: «el número es de un contacto, pero su equipo no confirmó la
+llamada».
+
+La voz clonada plantea otro problema: una voz sintética que imita a un familiar. Un detector de voz sintética podría
+sumarse como señal, con la misma lógica.
+
+> **Falta fuente:** un antecedente verificable de detección de voz sintética en llamadas, con sus condiciones de
+> prueba, antes de proponer cómo integrarlo.
+
+Se mediría con llamadas que suplantan a un contacto, con voz real y con voz sintética, y con llamadas legítimas de
+contactos. El riesgo propio es que el análisis de la voz trata un dato de la persona que llama, con requisitos de
+privacidad que el detector actual evita al descartar el audio (sección 4.5).
+
+### Procedencia: el número de una entidad falsificado
+
+Un estafador puede hacer que la llamada muestre el número de un banco. La reputación del número no lo detecta, porque
+el número es legítimo. Hay dos antecedentes de verificación del origen. Kauto consulta el número entrante contra una
+lista de reportes antes de atender (Kauto, s. f.-a). Google ofrece verificar las llamadas de entidades financieras: el
+teléfono le pregunta a la aplicación oficial del banco si está llamando, y corta la llamada si el banco no lo
+confirma. La disponibilidad depende de cada entidad (Google, s. f.-d). Las dos señales se podrían sumar al detector
+como dato de entrada, del mismo modo que hoy se le indica que la llamada es entrante y de un número no agendado. La
+medición separaría las estafas que la verificación agrega de las que el contenido ya avisaba. Los riesgos son la
+dependencia de terceros y que la consulta de reputación envíe información de las llamadas a un servidor (Google,
+s. f.-c), lo que contradice el procesamiento local.
+
+### Canal: el engaño que empieza por mensaje
+
+Muchas estafas empiezan por un mensaje de texto o de WhatsApp y llevan a una llamada. El mismo detector, con una
+instrucción adaptada, podría leer la conversación escrita antes de la llamada y pasarle a esta el antecedente. Haría
+falta un corpus propio de mensajes, con legítimas del mismo canal, porque la estructura de un intercambio escrito es
+distinta. El riesgo es que una señal de mensajes active avisos en llamadas legítimas posteriores de la misma
+entidad.
+
+## 11.5. Del prototipo al producto
+
+### Integración con un fabricante
+
+Una aplicación de terceros no puede analizar el audio de una llamada telefónica (sección 10.5). Las funciones
+comparables de Google y de Samsung están integradas en la aplicación Teléfono del sistema (sección 3.9). Para llevar el
+detector a llamadas reales haría falta un acuerdo con un fabricante o con el proveedor del sistema operativo, que le dé
+acceso al audio de la llamada como aplicación del sistema. La integración permitiría medir lo que este trabajo no pudo:
+el recorrido completo en llamadas telefónicas, con el audio del canal de voz. El riesgo es que el avance dependa de un
+tercero, y que la integración comercial relaje el procesamiento local que justifica el diseño.
+
+### Preguntas sugeridas a la persona
+
+Un detector que solo escucha tiene que elegir entre avisar temprano con poca evidencia o tarde con más. Una solicitud
+de patente de Google describe otra opción: cuando la confianza queda en una zona de duda, el sistema le pide a la
+persona que lea una pregunta al interlocutor y usa la respuesta para ajustar el riesgo (Farafonova et al., 2024). En
+este detector, la zona de duda sería el riesgo 0,2, donde E2B dejaba la mayoría de las estafas sin aviso. Una pregunta
+como «¿me das tu nombre y el de la sucursal, y te llamo yo al número oficial?» separa a una entidad real, que acepta,
+de un estafador, que suele evadir o presionar. Para medirlo harían falta conversaciones que sigan las dos ramas, con
+la pregunta y sin ella, y después una prueba con usuarios. Los riesgos son cargar a la persona con una tarea en medio de
+la llamada y que el estafador aprenda a contestar la pregunta.
+
+## 11.6. Validaciones pendientes
+
+### El modelo adoptado en el teléfono
+
+Es el primer paso de cualquier continuación. E4B se adoptó sin medirlo en un teléfono (sección 9.5). Habría que
+medirlo en el iPhone 15 Pro Max con el mismo procedimiento que E2B, generando solo el número: demora por línea de
+quien llama, demora hasta el aviso y hasta el motivo, y memoria, con el reconocedor ejecutándose a la vez. El criterio
+es el de la sección 4.1: el 95 % de las consultas en 1,5 s o menos. Si E4B no lo cumple o no entra en memoria junto
+con el reconocedor, el sistema vuelve a E2B, cuyas cifras de la evaluación siguen siendo válidas. En el mismo paso
+habría que correr la reserva con el motor del teléfono y generando solo el número, porque los dos cambios mueven el
+riesgo en algunas consultas (sección 8.9) y con E4B no se probaron. Convendría además una segunda pasada de E4B, ya
+que cada modelo se evaluó una sola vez.
+
+### El recorrido completo y el efecto del reconocedor
+
+El detector se evaluó sobre transcripciones de referencia, y el reconocedor, por separado. Falta medir el sistema tal
+como funcionaría: el audio de una llamada, el reconocedor arma los turnos y el detector los lee, en un teléfono y
+durante una llamada completa. La medición central compararía, en las mismas llamadas grabadas, el aviso obtenido con
+la transcripción de referencia y con la del reconocedor. Así se sabría cuánto aviso se pierde o se atrasa por los
+errores de transcripción, en particular en los términos críticos. En la misma prueba se medirían el consumo de batería
+y la temperatura en una llamada de duración habitual, que este trabajo no caracterizó (sección 10.2).
+
+### Los motivos del aviso
+
+Los motivos que acompañan al aviso no se evaluaron de forma sistemática. Habría que definir criterios antes de leerlos:
+si el motivo se apoya en algo que se dijo en la llamada, si nombra el pedido cuando lo hay y si inventa datos. Dos
+personas los aplicarían por separado sobre una muestra de avisos, y se mediría su acuerdo. Un motivo equivocado en una
+estafa real puede llevar a la persona a descartar un aviso correcto, de modo que esta evaluación condiciona el diseño
+del aviso.
+
+### Prueba con usuarios
+
+Ninguna cifra de este trabajo dice si el aviso cambia lo que la persona decide (sección 9.10). La prueba con usuarios
+respondería esa pregunta. Una forma de hacerla es con llamadas simuladas: personas voluntarias, entre ellas personas
+mayores, reciben una llamada actuada que en algún momento pide un código, con aviso o sin él. Se mediría si la persona
+cumple el pedido, cuánto tarda en reaccionar y si entiende el motivo. La misma prueba permitiría comparar el aviso de un
+nivel con el de dos niveles, y medir cuántos avisos en llamadas legítimas tolera una persona antes de dejar de
+prestarles atención. Requiere consentimiento informado y una explicación posterior a cada participante, porque la
+llamada es un engaño controlado. El riesgo es que, en una situación de prueba, la persona esté más atenta que en una
+llamada real.
+
+### Referencia y datos
+
+Tres validaciones de los datos quedan pendientes. La primera es una revisión humana completa de las marcas de pedido y
+de cumplimiento, hecha por dos personas por separado y con una medida de acuerdo entre ellas (sección 9.9). La segunda,
+un conjunto de prueba nuevo, porque la reserva ya se consultó. La tercera, llamadas reales en español de la Argentina,
+estafas y legítimas, obtenidas con consentimiento y tratadas según la Ley 25.326. Sin ellas, los resultados no se pueden
+extender a la población argentina (sección 10.5).
+
+## 11.7. Hoja de ruta
+
+Las mejoras no se pueden encarar en cualquier orden: muchas dependen de un conjunto de prueba nuevo o de acceso al
+audio de las llamadas. La Tabla 11.1 las agrupa en tres horizontes, según lo que necesita cada una para empezar. El
+corto plazo se hace con lo que ya existe. El mediano requiere datos nuevos o ajustar el modelo. El largo depende de
+terceros: un fabricante, una entidad o un operador.
+
+**Tabla 11.1**
+
+*Hoja de ruta de las mejoras, por horizonte y por dependencia*
+
+| Horizonte | Paso | Qué hace falta | De qué depende |
+|---|---|---|---|
+| Corto | Medir E4B en el teléfono, con el reconocedor a la vez | El iPhone de las mediciones y el procedimiento de la sección 8.8 | Nada. Decide si el sistema sigue con E4B o vuelve a E2B |
+| Corto | Correr la reserva con el motor del teléfono y una segunda pasada | Las conversaciones y el código de la evaluación | Del paso anterior |
+| Corto | Recortar el contexto de las llamadas largas | Las estafas reales completas | Nada |
+| Corto | Evaluar los motivos del aviso | Criterios escritos y dos lectores | Nada |
+| Mediano | Escribir un conjunto de prueba nuevo y revisar las marcas | Conversaciones nuevas y dos anotadores | Nada. Lo necesitan todos los pasos siguientes |
+| Mediano | Regla de pedido crítico sobre transcripciones del reconocedor | Llamadas grabadas y el conjunto nuevo | Del conjunto nuevo |
+| Mediano | Ajuste fino para un puntaje calibrado | Datos de entrenamiento separados y el camino de conversión al teléfono | Del conjunto nuevo y de que las herramientas admitan Gemma 4 |
+| Mediano | Compuerta de lo sensible | Frases de llamada etiquetadas por contenido sensible | Del conjunto nuevo y de la medición de batería |
+| Mediano | Recorrido completo y efecto del reconocedor | Llamadas grabadas con su referencia | De la medición en el teléfono |
+| Mediano | Audio directo, tono de voz y robustez del reconocedor | Llamadas grabadas con distintas voces, ruido y códecs | Del recorrido completo |
+| Mediano | Prueba con usuarios, aviso en dos niveles y preguntas sugeridas | Voluntarios, consentimiento y un diseño aprobado | De la medición en el teléfono y de la evaluación de los motivos |
+| Largo | Integración con un fabricante | Un acuerdo con un fabricante o con el proveedor del sistema operativo | De terceros |
+| Largo | Llamadas reales argentinas | Un convenio con una entidad u operador y su tratamiento según la Ley 25.326 | De terceros |
+| Largo | Identidad, procedencia y canal | Acceso a la verificación del origen de la llamada o a los mensajes | De la integración con un fabricante, una entidad o una aplicación de mensajería |
+| Largo | Llamadas salientes y redirigidas | Estafas salientes en el corpus y registro del número indicado | De la integración con un fabricante |
+
+El orden tiene un cuello de botella claro. La medición de E4B en el teléfono decide con qué modelo sigue el trabajo, y
+el conjunto de prueba nuevo habilita todas las comparaciones del mediano plazo. Las dos se pueden hacer con lo que ya
+existe. El largo plazo, en cambio, no depende del equipo: sin acceso al audio de las llamadas telefónicas, el detector
+seguirá siendo un prototipo probado en llamadas por internet.
 
 ---
 
@@ -2869,7 +3269,7 @@ Dao, H., Chawla, G., Banda, R., & DeLeeuw, C. (2025). *Real-world En call center
 [Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3, 6, 9]
 
 Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. En
-*Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3]
+*Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3, 11]
 
 Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for
 language understanding. En *Proceedings of the 2019 Conference of the North American Chapter of the Association for
@@ -2883,10 +3283,10 @@ Android to keep you safe. *Google Online Security Blog*.
 https://security.googleblog.com/2024/11/new-real-time-protections-on-Android.html [1, 3]
 
 Farafonova, L., Geng, Y., Abdullah, U., & Chiou, R. (2024). *In-call scam detection* (Publicación de solicitud de
-patente de EE. UU. N.º US 2024/0388655 A1). Google LLC. https://patents.google.com/patent/US20240388655A1/en [1, 3]
+patente de EE. UU. N.º US 2024/0388655 A1). Google LLC. https://patents.google.com/patent/US20240388655A1/en [1, 3, 11]
 
 Gemma Team, Google DeepMind. (2026). *Gemma 4 model card*. Recuperado el 6 de noviembre de 2026, de
-https://ai.google.dev/gemma/docs/core/model_card_4 [3, 5]
+https://ai.google.dev/gemma/docs/core/model_card_4 [3, 5, 9, 11]
 
 ggml-org. (s. f.). *llama.cpp* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
 https://github.com/ggml-org/llama.cpp [5]
@@ -2900,6 +3300,12 @@ Google. (s. f.-a). *Permissions and APIs that access sensitive information*. Ayu
 Google. (s. f.-b). *Use Scam Detection*. Ayuda de la app Teléfono. Recuperado el 29 de noviembre de 2026, de
 https://support.google.com/phoneapp/answer/15654065 [1, 3]
 
+Google. (s. f.-c). *Use caller ID & spam protection*. Ayuda de la app Teléfono. Recuperado el 17 de septiembre de
+2026, de https://support.google.com/phoneapp/answer/3459196 [11]
+
+Google. (s. f.-d). *Protect yourself from likely scam calls*. Ayuda de Android. Recuperado el 17 de septiembre de 2026,
+de https://support.google.com/android/answer/17080867 [11]
+
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.
 https://blog.google/security/new-ai-powered-scam-detection-features/ [1, 3]
 
@@ -2911,7 +3317,7 @@ https://www.gsma.com/solutions-and-impact/technologies/security/scams/wp-content
 
 Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank
 adaptation of large language models. En *International Conference on Learning Representations*.
-https://arxiv.org/abs/2106.09685 [3]
+https://arxiv.org/abs/2106.09685 [3, 11]
 
 Hugging Face. (s. f.). *Cache strategies*. Transformers. Recuperado el 29 de noviembre de 2026, de
 https://huggingface.co/docs/transformers/en/kv_cache [3]
@@ -2919,7 +3325,7 @@ https://huggingface.co/docs/transformers/en/kv_cache [3]
 K2-FSA. (s. f.). *sherpa-onnx* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
 https://github.com/k2-fsa/sherpa-onnx [5]
 
-Kauto. (s. f.-a). *Kauto*. Recuperado el 29 de noviembre de 2026, de https://kauto.app/ [1, 3]
+Kauto. (s. f.-a). *Kauto*. Recuperado el 29 de noviembre de 2026, de https://kauto.app/ [1, 3, 11]
 
 Kauto. (s. f.-b). *Política de privacidad*. Recuperado el 29 de noviembre de 2026, de
 https://kauto.app/privacidad [3]
@@ -2953,6 +3359,9 @@ https://arxiv.org/abs/2503.24115 [3]
 
 Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press.
 https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
+
+Lynch, E., Kensinger, T., & Schetrit, O. (2026, 2 de junio). How Android helps keep you safe from impersonation
+scams with fake call detection. *The Keyword*. https://blog.google/security/android-fake-call-detection/ [11]
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages.
 *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6, 8, 9]
@@ -2999,7 +3408,7 @@ Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., &
 
 Samsung Electronics. (2025, 21 de agosto). *삼성전자 갤럭시 스마트폰, AI로 '보이스피싱', '스팸' 한 번에 차단* [Los teléfonos
 Samsung Galaxy bloquean con IA el vishing y el spam]. Samsung Newsroom Korea.
-https://news.samsung.com/kr/삼성전자-갤럭시-스마트폰-ai로-보이스피싱-스팸-한 [1, 3]
+https://news.samsung.com/kr/삼성전자-갤럭시-스마트폰-ai로-보이스피싱-스팸-한 [1, 3, 11]
 
 Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). Quantifying language models' sensitivity to spurious features in
 prompt design or: How I learned to start worrying about prompt formatting. En *International Conference on Learning

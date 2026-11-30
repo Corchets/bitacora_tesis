@@ -323,6 +323,10 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 - **Nota del 2026-11-21 ([#172](https://github.com/Corchets/bitacora_tesis/issues/172)):** en el teléfono el modelo genera solo el número
   del riesgo ([ADR 0009](../ingenieria/adr/0009-en-el-telefono-el-modelo-genera-solo-el-numero.md)). No cambia el prompt ni
   ningún aviso en desarrollo; la demo y Colab, con Ollama, siguen con la salida de 14 tokens.
+- **Nota del 2026-11-30 (el equipo):** el modelo del detector pasa a Gemma 4 E4B
+  ([ADR 0010](../ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md)), después de la
+  [corrida con la configuración de la evaluación final](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b/analisis.md).
+  Se eligió con el test ya mirado, y falta medirlo en el teléfono.
 - **Salida:** ASR, detector y configuración elegidos según errores de transcripción,
   detección, falsas alarmas, tiempos y memoria, con límites del hardware medido.
 - **Línea base:** reglas solas, también como respaldo sin modelo de la demo.

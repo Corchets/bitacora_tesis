@@ -272,13 +272,12 @@ def fig_8_3() -> Path:
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Figura 9.1. Falsas alarmas por tipo de legítima: legítimas generadas de la reserva y legítimas reales.
-# Fuente: analisis-salida.md de la evaluación final, que escribió analizar.py; fila de la configuración evaluada en
-# las secciones «Test reservado» y «Legítimas reales (CallCenterEN)».
+# Figura 9.1. Falsas alarmas por tipo de legítima, con Gemma 4 E4B: legítimas generadas de la reserva y legítimas
+# reales. Fuente: la corrida de E4B con la configuración de la evaluación final (ADR 0010). Las generadas, de la fila
+# `e4b` de la tabla «Test reservado» de su analisis-salida.md; las reales, de su avisos.json con el tipo de cada
+# llamada de casos/externo/legitimas-reales/set-legitimas/referencia/.
 # ---------------------------------------------------------------------------------------------------------------
 
-EVALUACION_FINAL = CORRIDAS / "2026-11-12_evaluacion-final" / "analisis-salida.md"
-CONFIG_EVALUADA = "`c-consejos-corte-riesgo`"
 TIPOS_LEGITIMA = [  # (rótulo, columna de la tabla de cifras)
     ("Cotidianas", "FA cotidiana"),
     ("Con un pedido\nrazonable", "FA pedido_razonable"),
@@ -287,27 +286,41 @@ TIPOS_LEGITIMA = [  # (rótulo, columna de la tabla de cifras)
 ]
 
 
-def _cifras_evaluacion(seccion: str) -> dict[str, tuple[int, int]]:
-    """Fracciones de la configuración evaluada en la tabla «Cifras» de una sección de analisis-salida.md."""
-    texto = EVALUACION_FINAL.read_text(encoding="utf-8")
-    bloque = texto.split(f"## {seccion}", 1)[1].split("\n## ", 1)[0]
-    tabla = bloque.split("### Cifras", 1)[1].split("\n### ", 1)[0]
+CORRIDA_E4B = CORRIDAS / "2026-11-30_gemma4-e4b"
+REFERENCIA_LEGITIMAS_REALES = SLM / "casos" / "externo" / "legitimas-reales" / "set-legitimas" / "referencia"
+
+
+def _cifras_e4b_reserva() -> dict[str, tuple[int, int]]:
+    """Fracciones de la fila `e4b` en la tabla «Test reservado» de analisis-salida.md de la corrida de E4B."""
+    texto = (CORRIDA_E4B / "analisis-salida.md").read_text(encoding="utf-8")
+    tabla = texto.split("## Test reservado", 1)[1].split("\n## ", 1)[0]
     filas = [linea for linea in tabla.splitlines() if linea.startswith("|")]
     encabezado = [c.strip() for c in filas[0].strip("|").split("|")]
-    (fila,) = [f for f in filas if f.split("|")[1].strip() == CONFIG_EVALUADA]
-    celdas = [c.strip() for c in fila.strip("|").split("|")]
+    (fila,) = [f for f in filas if f.split("|")[1].strip() == "`e4b`"]
     cifras = {}
-    for columna, celda in zip(encabezado, celdas):
+    for columna, celda in zip(encabezado, (c.strip() for c in fila.strip("|").split("|"))):
         if "/" in celda:
-            parte, total = celda.split(",")[0].split("/")
+            parte, total = celda.split("/")
             cifras[columna] = (int(parte), int(total))
     return cifras
 
 
+def _cifras_e4b_legitimas_reales() -> dict[str, tuple[int, int]]:
+    """Legítimas reales con aviso de E4B, por tipo de llamada, desde avisos.json y la referencia de cada caso."""
+    avisos = json.loads((CORRIDA_E4B / "avisos.json").read_text(encoding="utf-8"))["legitimas_reales"]["e4b"]
+    cuentas: dict[str, list[int]] = {"FA": [0, 0]}
+    for caso, linea in avisos.items():
+        tipo = json.loads((REFERENCIA_LEGITIMAS_REALES / f"{caso}.json").read_text(encoding="utf-8"))["tipo_legitima"]
+        for columna in (f"FA {tipo}", "FA"):
+            parte, total = cuentas.setdefault(columna, [0, 0])
+            cuentas[columna] = [parte + (linea is not None), total + 1]
+    return {columna: (parte, total) for columna, (parte, total) in cuentas.items()}
+
+
 def fig_9_1() -> Path:
     series = [
-        ("Legítimas generadas de la reserva", _cifras_evaluacion("Test reservado"), (AZUL_RELLENO, AZUL), None),
-        ("Legítimas reales de centros de atención", _cifras_evaluacion("Legítimas reales"), (GRIS_CLARO, GRIS_BORDE),
+        ("Legítimas generadas de la reserva", _cifras_e4b_reserva(), (AZUL_RELLENO, AZUL), None),
+        ("Legítimas reales de centros de atención", _cifras_e4b_legitimas_reales(), (GRIS_CLARO, GRIS_BORDE),
          "////"),
     ]
     fig = figura(7.5)

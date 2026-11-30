@@ -6,6 +6,10 @@
   [#172](https://github.com/Corchets/bitacora_tesis/issues/172).
 - **Ámbito:** arquitectura
 
+> **Nota del 2026-11-30:** el modelo pasó a Gemma 4 E4B ([ADR 0010](0010-el-detector-usa-gemma4-e4b.md)). La
+> decisión sigue vigente, porque generar solo el número no depende del modelo, pero las mediciones de este ADR son
+> con E2B. Con E4B no se midió en el teléfono.
+
 ## Contexto
 
 Con la salida cortada tras el riesgo ([ADR 0006](0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md)),
