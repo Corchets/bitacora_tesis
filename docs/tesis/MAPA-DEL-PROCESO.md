@@ -419,7 +419,7 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 - El [ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md) (alcance) y el
   [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) (reglas antes de correr) no
   están aceptados: así lo dice su estado, aunque la evaluación final se hizo con los dos.
-- La referencia con un modelo por API (#174): CAP-08 §8.7 la lista como pendiente; D03 la deja fuera del sistema y se corrió solo como exploración (§8.10 del esqueleto).
+- La referencia con un modelo por API (#174): CAP-08 §8.7 la lista como pendiente; D03 la deja fuera del sistema y se corrió solo como exploración (§8.10 del esqueleto). **Nota del 2026-11-30:** resuelta; entra en el 8.10 como comparación descartada por no ser local ([D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución)).
 - La meta 80/15 ([RNF-06 de CAP-03](CAP-03-REQUISITOS-Y-ANALISIS.md)) es idea del equipo;
   no es criterio de aprobación. La evaluación
   final se corrió sin criterios de aprobación.

@@ -124,6 +124,12 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 - **Alternativa con modelo por API (JEV), descartada (2026-10-28):**
   no entra en la tesis como modo del sistema: la transcripción no sale del teléfono. La inferencia sigue siendo
   100 % local.
+- **Modelo por API como comparación (2026-11-30, decisión de Ignacio Albarracin al redactar el capítulo 8):** la
+  comparación exploratoria con Gemini sobre desarrollo
+  ([corrida](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md),
+  [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md)) entra en el informe como lo
+  que es: una comparación, sin marca de propuesta. Se descarta por un solo motivo, que el sistema dejaría de ser 100 %
+  local y dependería de un tercero. Sigue fuera del sistema como modo de funcionamiento.
 - **Cómo seguir:** toda nueva funcionalidad se contrasta contra la lista de
   exclusiones aprobada.
 

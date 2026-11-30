@@ -40,6 +40,17 @@ El resto describe el sistema, cómo se midió y qué dio.
 - Antes de usar una fuente, leer el [mapa del proceso](MAPA-DEL-PROCESO.md), sobre todo §3 (nombres que engañan) y
   §4 (afirmaciones superadas que siguen en los capítulos viejos).
 
+**Gráficos:**
+
+- Se generan con [`figuras/generar_figuras.py`](figuras/generar_figuras.py), una función por figura que lee sus datos
+  de la corrida que los produjo. No se agregan imágenes hechas a mano ni gráficos con otro estilo.
+- Todos usan el estilo común del script: PNG a 300 ppp del ancho del texto, rótulos en español con coma decimal y
+  legibles en escala de grises. La configuración adoptada va siempre con el mismo color de acento y las alternativas,
+  en grises.
+- Sin título dentro de la imagen. Debajo, en el texto, va «*Figura N.M. Título.*» con la nota que haga falta, como en
+  el resto del informe, y la figura se suma al índice de figuras.
+- Las figuras Mermaid de arquitectura y de etapas son diagramas, no datos, y quedan fuera de esta regla.
+
 ## 2. Estructura y presupuesto
 
 | # | Capítulo | Págs. |
@@ -256,7 +267,7 @@ condiciones), resultado (tabla o figura) y qué se adoptó. Acá viven las cifra
 | 8.7 Cuándo consultar y umbral | Cada línea contra turno de la otra persona; umbral; combinación de detectores | E6, E15 |
 | 8.8 Hardware y latencia | CPU, M1, GPU, A56, iPhone; caché del prefijo | E2, E3, E13, E16, E21 |
 | 8.9 Variabilidad | Entre máquinas, entre corridas, según el orden y el entorno de ejecución | E2, E3, E10, E16, E20 |
-| 8.10 Modelo local contra modelo por API | Gemma contra Gemini en desarrollo (exploratoria; ver §5) | [corrida de Gemini](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md), [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) |
+| 8.10 Modelo local contra modelo por API | Gemma contra Gemini en desarrollo, como comparación. Se descarta solo porque el sistema dejaría de ser local ([D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución)) | [corrida de Gemini](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md), [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) |
 
 **Fuente general:** las alternativas de los [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md#alternativas-consideradas) y [0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md), las corridas que enlaza cada etapa
 del [mapa](MAPA-DEL-PROCESO.md#2-las-etapas) y [CAP-08](CAP-08-RESULTADOS-EXPERIMENTALES.md) como borrador.
@@ -357,9 +368,6 @@ Mientras sigan así, describir lo que pasó sin presentarlo como decisión tomad
 - El alcance ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) y las reglas
   escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) no
   están aceptados, aunque la evaluación final se hizo con los dos.
-- [D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución) excluye el modelo por API «ni como techo
-  experimental», y la comparación con Gemini se corrió e integró igual. Antes de escribir el 8.10, el equipo tiene que
-  actualizar D03.
 - La meta 80/15 es del equipo y no es criterio de aprobación: la evaluación final corrió sin criterios de aprobación.
 - [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) (taxonomía y evento crítico) sigue
   abierta: no hay referencia humana revisada ni medida de acuerdo.
