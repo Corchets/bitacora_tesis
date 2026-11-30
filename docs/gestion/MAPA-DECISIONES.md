@@ -127,6 +127,9 @@ Las cinco opciones con el detalle técnico se encuentran en [ALTERNATIVAS-CAPTUR
 - **Modelo remoto como referencia de comparación (2026-11-28, confirmado por Mateo):** la comparación con Gemini sobre
   conversaciones de desarrollo ([H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md))
   entra en el informe como resultado exploratorio. No es un modo del sistema.
+- **Cómo se presenta (2026-11-30, Ignacio Albarracin, al redactar el capítulo 8):** el 8.10 la presenta como una
+  comparación, sin marca de propuesta. Se descarta por un solo motivo: el sistema dejaría de ser 100 % local y
+  dependería de un tercero.
 - **Cómo seguir:** toda nueva funcionalidad se contrasta contra la lista de
   exclusiones aprobada.
 

@@ -26,6 +26,9 @@ author:
 - [Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso](#42-vista-general).
 - [Figura 4.2. Una llamada en el tiempo](#43-recorrido-de-una-llamada-en-el-tiempo).
 - [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
+- [Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo](#83-tamaño-y-elección-del-modelo).
+- [Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso](#87-cuándo-consultar-y-con-qué-umbral).
+- [Figura 8.3. Demora por línea de quien llama en los dos teléfonos de prueba](#88-hardware-y-latencia).
 
 ## Índice de tablas {.unlisted .unnumbered}
 
@@ -42,6 +45,18 @@ author:
 - [Tabla 5.4. Equipos de prueba y propósito de cada ensayo](#55-equipos-de-prueba).
 - [Tabla 7.1. Evolución de la configuración, por componente](#79-cómo-evolucionó-la-configuración).
 - [Tabla 7.2. Riesgos principales y su desenlace](#710-riesgos-principales).
+- [Tabla 8.1. Parakeet con dos formas de cortar los fragmentos, sobre nueve llamadas guionadas con voz humana](#81-reconocimiento-de-voz).
+- [Tabla 8.2. Parakeet y Gemma 4 E2B como reconocedores, sobre el mismo audio sintético](#81-reconocimiento-de-voz).
+- [Tabla 8.3. Familias de detector comparadas, con el conjunto y el resultado de cada prueba](#82-familias-de-detector).
+- [Tabla 8.4. Comparación de diez modelos sobre veinte conversaciones de desarrollo](#83-tamaño-y-elección-del-modelo).
+- [Tabla 8.5. Gemma 4 E2B con y sin filtro previo, sobre las 150 conversaciones de desarrollo](#84-filtro-previo).
+- [Tabla 8.6. Versiones de la instrucción sobre las 150 conversaciones de desarrollo, con el filtro previo sin indicio](#85-instrucciones).
+- [Tabla 8.7. Prompt de pedidos, prompt de intención y sus variantes sobre las 140 conversaciones dentro del alcance](#85-instrucciones).
+- [Tabla 8.8. Formas de obtener el riesgo en cada consulta](#86-formato-de-salida).
+- [Tabla 8.9. Mediciones de latencia y memoria anteriores a la configuración final](#88-hardware-y-latencia).
+- [Tabla 8.10. El detector solo y junto con el reconocedor en el iPhone 15 Pro Max](#88-hardware-y-latencia).
+- [Tabla 8.11. Cuánto cambia el resultado al repetir o al cambiar el entorno de ejecución](#89-variabilidad-de-las-mediciones).
+- [Tabla 8.12. Gemma 4 E2B local y Gemini 3.8 Flash remoto sobre 147 conversaciones de desarrollo](#810-un-modelo-remoto-como-referencia).
 
 # Resumen
 
@@ -1613,6 +1628,568 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 
 ---
 
+# Capítulo 8. Comparaciones
+
+Cada componente del sistema descrito en el capítulo 4 se eligió frente a otras opciones. Este capítulo presenta esas
+comparaciones ordenadas por componente: el reconocimiento de voz, el tipo de detector, el modelo, el filtro previo,
+la instrucción, el formato de la respuesta, el momento de la consulta y el umbral, el hardware, la variabilidad de
+las mediciones y un modelo remoto como referencia. Cada sección plantea la pregunta, describe cómo se comparó, presenta
+el resultado y dice qué se adoptó. El orden en que se hicieron estas pruebas está en el capítulo 7. La evaluación de
+la configuración final sobre la reserva y los conjuntos reales está en el capítulo 9.
+
+Todas las cifras de detección de este capítulo provienen de conversaciones de desarrollo, es decir, de casos que se
+usaron para elegir. El conjunto de desarrollo creció a lo largo del trabajo y las comparaciones se hicieron sobre tres
+vistas:
+
+- **53 conversaciones cortas**, 29 estafas y 24 legítimas, escritas al comienzo del trabajo;
+- **150 conversaciones**, que suman a las anteriores 97 del corpus ampliado (46 estafas y 51 legítimas), con 75 de
+  cada clase;
+- **140 conversaciones dentro del alcance**: las 46 estafas del corpus ampliado, todas entrantes, y 94 legítimas
+  entrantes de números no agendados escritas para ese alcance (sección 6.3.2). De esas estafas, 36 tienen un pedido
+  observable.
+
+Como la configuración se eligió mirando estos casos, las cifras de desarrollo son optimistas respecto de las de la
+reserva. Además, las marcas de referencia no tienen revisión humana completa (sección 6.3.4). Por esas dos razones,
+las cifras de este capítulo sirven para comparar alternativas entre sí sobre los mismos casos y no para estimar cómo
+rendiría el sistema en llamadas nuevas. Salvo que se indique otra cosa, una diferencia de uno o dos casos entre dos
+condiciones está dentro de lo que cambia al repetir la misma corrida (sección 8.9).
+
+## 8.1. Reconocimiento de voz
+
+**Pregunta.** ¿Qué reconocedor transcribe mejor la voz humana en español rioplatense, sin conexión y al ritmo de la
+conversación, y cómo conviene cortar el audio en fragmentos?
+
+**Del reconocedor continuo al reconocedor por fragmentos.** El primer reconocedor, Zipformer, transcribe palabra por
+palabra mientras la persona habla. Con voz sintética su error por palabra fue de entre 4 % y 5 %, parecido al de
+Parakeet. Con voz humana, en cambio, partió palabras por la mitad, cambió términos («la alerta» por «la alergia»)
+y dejó fragmentos vacíos. Esa primera comparación con voz humana se hizo leyendo las transcripciones de cuatro llamadas
+de prueba, sin texto de referencia. En las mismas llamadas, Parakeet produjo frases enteras y legibles. Su costo es
+mayor: ocupó entre 1,0 y 1,2 GB de memoria en la computadora, contra unos 475 MB de Zipformer, y su bloque de proceso
+más lento tardó unos 450 ms, contra 80 ms. Whisper, probado en las mismas condiciones, agregó frases inexistentes
+durante los silencios y solo entregaba texto al cerrar cada frase, con demoras de 4 a 10 s. La voz sintética no
+permitió distinguir a los tres reconocedores, y por eso la elección se hizo con voz humana.
+
+**Cómo cortar los fragmentos.** Con Parakeet se compararon dos formas de cerrar cada fragmento sobre el mismo audio:
+nueve llamadas guionadas con dos voces, 18 canales y 129 frases de referencia. En la opción A, el detector de
+actividad de voz Silero decide dónde termina cada frase. En la opción B, la frase se cierra cuando la energía de la
+señal queda baja durante 0,8 s, y Silero solo descarta los fragmentos sin voz (sección 5.2). El orden de importancia
+de los criterios se fijó antes de medir. La Tabla 8.1 presenta los resultados.
+
+*Tabla 8.1. Parakeet con dos formas de cortar los fragmentos, sobre nueve llamadas guionadas con voz humana.*
+
+| Criterio | A: corte por Silero | B: corte por energía y Silero como filtro |
+|---|---:|---:|
+| Frases con las mismas etiquetas de riesgo que el guion | 120/129 | 121/129 |
+| Error por palabra / por carácter | 32,8 % / 20,0 % | 25,6 % / 15,5 % |
+| Términos críticos reconocidos | 76,4 % | 70,9 % |
+| Nombres de bancos y aplicaciones reconocidos | 50,0 % | 58,3 % |
+| Fragmentos producidos para 129 frases | 205 | 127 |
+| Frases con palabras en otro idioma | 25 | 4 |
+| Demora de la frase final: mediana (p95) | 0,26 s (0,52 s) | 1,01 s (1,10 s) |
+
+La opción B partió menos las frases y tuvo menos error global, y casi eliminó las palabras en inglés o portugués que
+Parakeet escribe cuando recibe un fragmento de ruido o de respiración. A cambio, entregó la frase final unos 0,75 s
+más tarde, porque espera la pausa completa. La opción A reconoció más términos críticos. El error por palabra se midió
+contra el guion, y las personas cambiaron algunas palabras al hablar, así que sirve para comparar A con B y no como
+valor absoluto. Con nueve llamadas, cuatro guiones y dos voces, el resultado orienta la elección sin estimar el
+rendimiento general. El audio original se perdió después de la medición, de modo que no puede repetirse con las
+mismas grabaciones.
+
+**Un solo modelo para escuchar y detectar.** Gemma 4 E2B acepta audio, por lo que se probó si podía reemplazar a
+Parakeet y ahorrar un componente en el teléfono. Se compararon los dos sobre el mismo audio sintético: 155 turnos de
+seis conversaciones de desarrollo con cifras dictadas, en una computadora y sin aceleración gráfica, con la misma
+segmentación para ambos. También se simuló una línea telefónica, bajando el audio a 8 kHz. La Tabla 8.2 resume la
+comparación.
+
+*Tabla 8.2. Parakeet y Gemma 4 E2B como reconocedores, sobre el mismo audio sintético.*
+
+| Medida | Parakeet, 16 kHz | Gemma 4 E2B, 16 kHz | Parakeet, 8 kHz | Gemma 4 E2B, 8 kHz |
+|---|---:|---:|---:|---:|
+| Error por palabra | 4,9 % | 8,5 % | 6,6 % | 9,1 % |
+| Turnos sin error | 114/155 | 99/155 | 107/155 | 91/155 |
+| Cifras dictadas transcriptas completas | 13/13 | 12/13 | 13/13 | 11/13 |
+| Demora por turno, mediana | 0,18 s | 2,69 s | 0,19 s | 3,02 s |
+
+Gemma transcribió peor que Parakeet, y la diferencia no se debió al azar: comparando turno por turno, tuvo más errores
+en 45 turnos y menos en 23. Los errores que más importan para la detección fueron las cifras: «es 6047» se transcribió
+«es 2047» y, con audio de 8 kHz, «termina en 6174» se convirtió en «Hermigua, 174». También fue quince veces más lento.
+Con la GPU de la computadora, Gemma bajó a unos 0,5 s por turno sin mejorar su error, y siguió siendo tres veces más
+lento que Parakeet sin GPU.
+
+**Qué se adoptó.** Parakeet, con corte por energía y Silero como filtro. Que el modelo de lenguaje escuche el audio
+directamente, sin transcripción intermedia, es otra arquitectura y no se midió (capítulo 11).
+
+## 8.2. Familias de detector
+
+**Pregunta.** ¿Qué tipo de detector distingue mejor una estafa de una llamada legítima parecida a medida que avanza la
+conversación?
+
+**Cómo se comparó.** Se probaron cinco familias: reglas de palabras clave, clasificadores de texto (un clasificador
+lineal sobre pesos TF-IDF y el codificador RoBERTuito con un clasificador encima), una cascada que deriva los casos
+dudosos del codificador a un modelo de lenguaje pequeño, modelos que puntúan la afinidad entre la conversación y una
+descripción de estafa (*rerankers* e inferencia de lenguaje natural, NLI) sin entrenamiento, y un modelo de lenguaje
+que lee toda la conversación disponible. Las familias no se compararon todas sobre los mismos casos, porque el corpus
+creció durante el trabajo. La Tabla 8.3 indica el conjunto de cada prueba.
+
+*Tabla 8.3. Familias de detector comparadas, con el conjunto y el resultado de cada prueba.*
+
+| Familia | Conjunto | Resultado | Decisión |
+|---|---|---|---|
+| Reglas de palabras clave | 53 cortas; 150 de desarrollo | 23/29 estafas y 14/24 falsas alarmas; 65/75 y 51/75. Responde en 18 ms (p95) | Referencia de comparación |
+| Clasificador lineal sobre TF-IDF | 16 estafas y 10 legítimas del laboratorio | 13/16 estafas y 1/10 falsas alarmas, con reglas ajustadas durante 25 pasadas sobre los mismos casos | Descartado: el resultado no se puede separar del ajuste |
+| Codificador RoBERTuito y cascada hacia Llama 3.2 1B | Las mismas 26 conversaciones | Codificador solo: 12/16 estafas y 5/10 falsas alarmas. Cascada: 7/16 y 5/10; el modelo pequeño tardó unos 3,9 s por turno | Descartados |
+| Afinidad sin entrenamiento: NLI (mDeBERTa) | 6 frases de control | Ninguna formulación de la hipótesis superó 4 aciertos de 6. Confundió la mención de un código con su pedido | Descartado antes de medir sobre conversaciones |
+| Afinidad sin entrenamiento: bge-reranker-v2-m3 | 77 conversaciones de desarrollo | En el conjunto de informe, 4/10 estafas y 1/10 falsas alarmas, contra 8/10 y 1/10 de Qwen 3.5 2B. Unos 4,6 s por línea en CPU | Descartado |
+| Modelo de lenguaje sobre toda la conversación | Las vistas de las secciones 8.3 a 8.7 | Ver sección 8.3 | **Adoptado** |
+
+**Resultado.** Las reglas encontraron casi todas las estafas, pero avisaron en la mayoría de las legítimas, porque
+reaccionan ante una palabra suelta y no distinguen la mención de un código del pedido de dictarlo. Su costo es
+despreciable, y por eso se conservaron como referencia simple hasta la evaluación final.
+
+En la cascada, el umbral del codificador derivaba al modelo pequeño los puntajes intermedios. El modelo reemplazaba el
+puntaje del codificador, pero respondió «riesgo 0» en casi todos los casos y la cascada detectó menos estafas que el
+codificador solo. El modelo pequeño solo recibía los fragmentos dudosos y no la conversación completa, así que no podía
+ver hacia dónde se dirigía quien llama.
+
+Los modelos de afinidad midieron el tema de la conversación y no la intención de quien llama. En frases de control
+aisladas, el *reranker* bge separó los pedidos de las menciones. En conversaciones, el puntaje en la línea del pedido
+tuvo una mediana de 0,003, y las legítimas con puntaje más alto fueron justamente las que advierten «no le pase el
+código a nadie». Reconoció qué tipo de pedido aparecía, pero no si se lo estaba haciendo. El criterio de descarte se
+había escrito antes de correr: si el mejor de estos modelos no ordenaba bien las conversaciones de selección, la familia
+se descartaba como detector, como filtro y como verificador. Esa condición se cumplió.
+
+**Qué se adoptó.** Un modelo de lenguaje que lee toda la transcripción disponible cada vez que quien llama cierra un
+turno. Las secciones siguientes comparan cuál, con qué instrucción y con qué salida.
+
+## 8.3. Tamaño y elección del modelo
+
+**Pregunta.** ¿Desde qué tamaño un modelo de lenguaje distingue el pedido riesgoso de la simple sospecha? ¿Qué modelo
+abierto conviene usar?
+
+**Tamaño dentro de una misma familia.** Se compararon cuatro tamaños de Qwen 3.5, de 0,8 a 9 mil millones de
+parámetros, con la misma instrucción original. La comparación se hizo primero en las 53 conversaciones cortas y
+después en las 97 del corpus ampliado. Las corridas se hicieron en computadoras distintas y con cuantizaciones
+distintas, de modo que la Figura 8.1 compara las decisiones de aviso y no los tiempos. Entre máquinas, esas decisiones
+coincidieron en 51 o 52 de 53 conversaciones (sección 8.9).
+
+![](figuras/fig-8-1-escalera-qwen.png)
+
+*Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo, con la instrucción original.
+El modelo de 9 mil millones de parámetros solo se corrió sobre el corpus ampliado. Sobre cada barra, los casos sobre
+el total.*
+
+El tamaño no ordenó la calidad. En las conversaciones cortas, el modelo de 0,8 mil millones avisó en 26 de 29 estafas,
+pero en parte porque atribuía pedidos que nadie había hecho. El de 4 mil millones avisó en todas, con falsas alarmas
+en 15 de 24 legítimas, porque avisaba ante cualquier sospecha. El de 2 mil millones tuvo la menor tasa de falsas
+alarmas, y en 19 de sus 22 avisos se apoyó en la razón correcta. Detectó, en cambio, menos
+estafas y avisó más tarde. En el corpus ampliado se repitió el patrón: el modelo más chico avisó en casi todas las
+legítimas, y el de 9 mil millones no superó al de 4 mil millones.
+
+Sin aceleración gráfica, ninguno respondió a tiempo. Con dos hilos de CPU, el percentil 95 por línea fue de 7,3 s con
+el modelo de 0,8 mil millones y de 13,0 s con el de 2 mil millones. Con GPU, las medianas fueron de 0,28 s, 0,52 s y
+0,90 s para los modelos de 0,8, 2 y 4 mil millones. El de 9 mil millones ocupaba 6,6 GB solo en pesos, más de lo que
+un teléfono le concede a una aplicación.
+
+**Elección entre familias.** Para elegir el modelo se compararon diez modelos abiertos de las familias Gemma, Gemma 3,
+Gemma 3n, Gemma 4 y Qwen 3.5, desde 270 millones de parámetros. Se usaron veinte conversaciones del corpus ampliado,
+diez estafas y diez legítimas, separadas de las que se habían usado para ajustar el filtro previo. Cada modelo se
+corrió en tres condiciones: consultado en todas las líneas y detrás de dos versiones del filtro previo (sección 8.4).
+La Tabla 8.4 muestra los modelos que avisaron en al menos ocho estafas en alguna condición, con la primera versión
+del filtro. La segunda versión casi no despertaba al modelo y perdió estafas con todos ellos: 23 de 100 en total.
+
+*Tabla 8.4. Comparación de diez modelos sobre veinte conversaciones de desarrollo: estafas avisadas y falsas alarmas.*
+
+| Modelo | Consultado en todas las líneas | Con el filtro previo |
+|---|---:|---:|
+| **Gemma 4 E2B** | 10/10 · 1/10 | **10/10 · 0/10** |
+| Gemma 4 E4B | 10/10 · 1/10 | 10/10 · 1/10 |
+| Qwen 3.5, 4 mil millones | 10/10 · 2/10 | 10/10 · 2/10 |
+| Qwen 3.5, 2 mil millones | 8/10 · 1/10 | 5/10 · 1/10 |
+| Gemma 3n E2B | 10/10 · 7/10 | 10/10 · 4/10 |
+| Gemma 3n E4B | 10/10 · 7/10 | 10/10 · 5/10 |
+| Gemma 3, 4 mil millones | 10/10 · 7/10 | 10/10 · 5/10 |
+| Gemma 3, mil millones | 10/10 · 10/10 | 10/10 · 5/10 |
+| Gemma, 2 mil millones | 10/10 · 10/10 | 0/10 · 0/10 |
+| Los diez modelos | 90/100 · 48/100 | 82/100 · 27/100 |
+
+Las dos variantes de Gemma 4 fueron las únicas que avisaron en todas las estafas con a lo sumo una falsa alarma. Entre
+ellas, E4B no detectó más que E2B y fue mucho más lenta en la computadora de la demostración: entre 15,8 y 46,3 s por
+consulta. Los modelos de las familias anteriores avisaron en todas las estafas, pero también en la mayoría de las
+legítimas. Con veinte casos, el intervalo de Wilson (1927) al 95 % para las falsas alarmas de Gemma 4 E2B va de 0 a
+28 %. Además, esos veinte casos sirvieron para elegir entre diez modelos, de modo que el resultado es optimista.
+
+**Qué se adoptó.** Gemma 4 E2B. La ventaja que mostró en veinte conversaciones no se sostuvo con la misma magnitud en
+las 150 de desarrollo (sección 8.4), pero ningún otro modelo que entrara en un teléfono había quedado cerca.
+
+## 8.4. Filtro previo
+
+**Pregunta.** ¿Un clasificador liviano que despierta al modelo solo ante contenido sensible reduce las consultas y las
+falsas alarmas sin perder estafas?
+
+**Cómo se comparó.** El filtro previo usa el codificador RoBERTuito y una regresión logística que puntúan cada línea.
+Si el puntaje supera 0,5, el modelo de lenguaje se consulta desde esa línea en adelante. En la primera versión, el
+filtro también le pasaba al modelo un indicio con la frase que lo había activado. Sobre las 150 conversaciones de
+desarrollo, en una misma sesión y con la instrucción original, se compararon tres condiciones: el modelo solo, el
+filtro con el indicio y el filtro sin el indicio. La condición del modelo solo se repitió para medir el ruido. La
+Tabla 8.5 presenta los resultados.
+
+*Tabla 8.5. Gemma 4 E2B con y sin filtro previo, sobre las 150 conversaciones de desarrollo.*
+
+| Condición | Estafas avisadas | Antes del pedido (de 64) | Falsas alarmas | Consultas al modelo |
+|---|---:|---:|---:|---:|
+| Modelo solo | 55/75 | 25 | 19/75 | 2214 |
+| Modelo solo, repetición | 54/75 | 24 | 20/75 | 2225 |
+| Filtro previo con indicio | 50/75 | 18 | 12/75 | 1189 |
+| Filtro previo sin indicio | 54/75 | 24 | 14/75 | 1140 |
+
+**Resultado.** El filtro redujo las consultas a la mitad. El indicio, en cambio, hizo perder cinco estafas que el
+mismo filtro sin indicio detectaba, y bajó de 24 a 18 los avisos antes del pedido: la frase que activaba el filtro no
+siempre era la que importaba, y el modelo se apoyaba en ella. Sin el indicio, el filtro detectó lo mismo que el modelo
+solo, dentro del ruido, y pareció evitar cinco falsas alarmas.
+
+El análisis de esas falsas alarmas cambió la lectura. Sumando esta comparación y la misma con la cuarta versión de la
+instrucción (sección 8.5), el aviso desaparecía con el filtro en siete legítimas distintas. En todas, el modelo había avisado en una línea sensible a la que el filtro le había asignado
+un puntaje cercano a cero. El filtro no las evitaba por haber entendido la llamada, sino porque no dejaba pasar al
+modelo una línea que sí era sensible. Lo mismo apareció en la comparación de diez modelos (Tabla 8.4): de las 24 falsas
+alarmas que el filtro sacaba, 13 estaban en llamadas sin nada sensible antes del aviso, 6 caían en líneas sensibles
+que el filtro no había visto y en 5 el filtro ya había despertado al modelo. La falsa alarma que Gemma 4 E2B perdió con
+el filtro estaba en una llamada en la que el filtro se había activado en la primera línea, así que el modelo leyó la
+conversación entera en las dos condiciones.
+
+Para medir cuánto se escapaba, se recorrieron las llamadas completas y se contó si el modelo ya estaba despierto
+cuando aparecía la primera línea sensible. Entre las conversaciones con una línea sensible marcada, lo estaba en 62 de
+64 estafas, pero solo en 14 de 43 legítimas. El filtro se
+había entrenado para separar estafas de legítimas, cuando lo que hacía falta era una compuerta que dejara pasar todo lo
+sensible, aunque la llamada fuera legítima. Una de las dos estafas que el filtro no dejó pasar se perdió por completo:
+el pedido «el DNI completo y una foto del frente» recibió un puntaje de 0,024.
+
+**Qué se adoptó.** El detector funciona sin filtro previo y consulta al modelo en cada turno de quien llama
+(sección 8.7). El ahorro de consultas era real, pero se pagaba con puntos ciegos que no se podían anticipar. Un filtro
+rediseñado como compuerta de lo sensible queda como mejora futura (capítulo 11).
+
+## 8.5. Instrucciones
+
+**Pregunta.** ¿Qué instrucción le permite al modelo avisar antes y con menos falsas alarmas? ¿Hasta dónde vale la pena
+seguir ajustándola?
+
+**Corregir los errores vistos.** La segunda versión de la instrucción se escribió corrigiendo los errores que la
+primera cometía en las 53 conversaciones cortas. Sobre esas mismas conversaciones, con Qwen 3.5 de 4 mil millones de
+parámetros, las falsas alarmas bajaron de 15 a 3 de 24. Sobre las 97 del corpus ampliado, que no se habían mirado al
+escribirla, el mismo modelo detectó 14 de 46 estafas, contra 39 con la instrucción original. Con el modelo de 9 mil
+millones pasó de 40 a 31. La corrección se había ajustado a los casos que se habían leído. Desde entonces, la regla
+para adoptar un cambio se escribió antes de cada corrida (sección 6.3.1).
+
+**Más versiones sobre la misma pregunta.** Sobre las 150 conversaciones, y con el filtro previo sin indicio, se
+probaron tres versiones más de la instrucción. La tercera le pide al modelo citar la evidencia antes de decidir; la
+cuarta le dice a quién protege y cuál es el rol de cada hablante; la quinta agrega maniobras típicas de manipulación. La Tabla 8.6
+muestra las más representativas.
+
+*Tabla 8.6. Versiones de la instrucción sobre las 150 conversaciones de desarrollo, con el filtro previo sin indicio.*
+
+| Instrucción | Estafas avisadas | Falsas alarmas | Aviso antes / en / después del pedido |
+|---|---:|---:|---:|
+| Original | 54/75 | 14/75 | 24 / 25 / 4 |
+| Tercera versión, con la cita de la evidencia primero | 64/75 | 35/75 | 42 / 18 / 3 |
+| Tercera versión, con la cita al final | 57/75 | 18/75 | 23 / 28 / 5 |
+| Cuarta versión, con los roles de los hablantes | 55/75 | 13/75 | 19 / 33 / 2 |
+| Quinta versión, con maniobras de manipulación | 57/75 | 13/75 | 26 / 24 / 5 |
+
+La tercera versión pareció detectar más, pero lo hacía porque el modelo escribía primero la cita y después decidía.
+Al mover la cita al final, perdió siete estafas y la mitad de sus falsas alarmas. La cuarta versión quedó en el mismo
+lugar que la original en cantidad de avisos, pero citó el pedido real en más casos (34 contra 27) y dejó de citar
+como evidencia una frase de la persona protegida (1 caso contra 8). Repetida tres veces, dio el mismo resultado caso
+por caso. La quinta no la superó: la regla de maniobras no detectó ninguna de las estafas sin pedido que faltaban y
+confundió consejos legítimos con tácticas de manipulación.
+
+Para saber cuánto quedaba por ganar con este tipo de cambios se analizaron juntas catorce condiciones. De la variación
+entre avisar y no avisar, la conversación explicó el 82 %, la condición el 2 % y la combinación de ambas el resto. Hubo
+49 estafas que todas las condiciones avisaron y 7 que ninguna avisó. Los cambios de redacción sobre la misma pregunta
+ya casi no movían el resultado.
+
+**Preguntar por la intención.** El cambio que sí movió el resultado fue cambiar la pregunta. Las versiones anteriores
+preguntaban, en esencia, si quien llama había hecho un pedido peligroso. El prompt de intención pregunta hacia dónde
+lleva la conversación quien llama, y aclara que la llamada es entrante y de un número no agendado. Se comparó con la
+cuarta versión, que pregunta por el pedido, dentro del alcance y con la salida cortada después del riesgo
+(sección 8.6). Ambos se corrieron en la misma sesión, y la comparación se repitió. La Tabla 8.7 reúne esta comparación y
+las variantes que siguieron.
+
+*Tabla 8.7. Prompt de pedidos, prompt de intención y sus variantes sobre las 140 conversaciones dentro del alcance.*
+
+| Instrucción | Estafas avisadas | Antes del pedido (de 36) | A tiempo (de 36) | Falsas alarmas |
+|---|---:|---:|---:|---:|
+| Prompt de pedidos (cuarta versión) | 28/46 | 10 | 25 | 42/94 |
+| Prompt de intención | 36/46 | 17 | 25 | 27/94 |
+| Prompt de intención con un campo de pedido crítico | 37/46 | 15 | 21 | 18/94 |
+| Prompt de intención con la premisa del alcance reforzada | 41/46 | 20 | 29 | 24/94 |
+| Prompt de intención con los consejos oficiales (final) | 41/46 | 19 | 28 | 22/94 |
+| Prompt de intención con una instrucción de frenar la llamada | 42/46 | 24 | 30 | 36/94 |
+
+Las ocho estafas que el prompt de intención ganó eran estafas sin pedido. De las diez estafas del corpus ampliado que
+terminan antes de que quien llama pida algo, el prompt de pedidos avisó una y el de intención, nueve. El aviso también
+se adelantó: 17 llegaron antes del pedido, contra 10. Las falsas alarmas bajaron sobre todo porque el prompt de
+intención dejó de avisar cuando una entidad pedía el DNI para identificar a la persona.
+
+Agregar un campo para marcar el pedido crítico bajó las falsas alarmas de 27 a 18, pero cuatro avisos que llegaban a
+tiempo pasaron a llegar después del pedido. La regla escrita antes de la corrida rechazaba cualquier cambio que perdiera
+tres o más avisos a tiempo, así que no se adoptó.
+
+Las dos primeras filas se corrieron en la misma sesión. El campo de pedido crítico se comparó en otra, contra una base
+que repitió las cifras del prompt de intención. Las tres últimas filas se compararon en una tercera sesión, con el
+criterio de producto de la sección 7.6. La variante que pide frenar la llamada avisó más temprano, pero sumó falsas
+alarmas. La regla escrita antes de la corrida conservaba la variante con la premisa del alcance. Se adoptó igualmente
+la variante con los consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó, que era
+la preferida antes de correr: detectó lo mismo que la base y avisó en dos legítimas menos, una diferencia dentro del
+ruido. Esa elección se hizo por fuera de la regla y después de ver los resultados, sobre los mismos casos, y se trata
+como amenaza a la validez en el capítulo 9.
+
+**Qué se adoptó.** El prompt de intención con los consejos oficiales, que es la instrucción de la configuración final.
+Su texto completo está en el anexo. Las instrucciones que se probaron después de la evaluación final, sobre los
+conjuntos reales, se presentan en el capítulo 9.
+
+## 8.6. Formato de salida
+
+**Pregunta.** ¿Cuánto tiene que escribir el modelo en cada consulta? ¿Hay una forma más rápida de obtener un puntaje
+sin cambiar las decisiones?
+
+**Cómo se comparó.** La respuesta original era un objeto JSON con el riesgo, una alerta, el motivo y la evidencia. Como
+el tiempo de una consulta crece con cada palabra que el modelo genera, se compararon cinco formas de obtener el riesgo.
+La Tabla 8.8 resume qué se comparó en cada caso y qué resultó.
+
+*Tabla 8.8. Formas de obtener el riesgo en cada consulta.*
+
+| Formato | Qué se comparó | Resultado | Decisión |
+|---|---|---|---|
+| Respuesta completa: riesgo, alerta, motivo y evidencia | Referencia | En el A56, 7,85 s por consulta de mediana (sección 8.8) | Reemplazada |
+| Riesgo primero, en dos etapas: primero solo el riesgo y, si es alto, la respuesta completa | Gemma 3n E2B en CPU, sobre veinte conversaciones | 1,9 s por línea contra 10,0 s, 5,2 veces más rápido; con ese modelo, el riesgo solo no separó estafas de legítimas | Idea retomada en las dos filas siguientes |
+| Probabilidad del «sí» en la primera palabra de la respuesta | La misma instrucción, sobre las 97 del corpus ampliado | 26 de 46 estafas contra 29 del riesgo escrito, con 7 falsas alarmas en ambos | Descartada |
+| Respuesta cortada después del riesgo; el motivo, en otra consulta y solo al avisar | La misma instrucción y sesión, sobre las 150 de desarrollo | Mismo riesgo en el 93,4 % de las líneas y mismo aviso en las 150 conversaciones; de 406 a 286 ms por consulta en una GPU T4 | **Adoptada** |
+| Comienzo de la respuesta escrito de antemano: el modelo genera solo el número | La configuración final, sobre las 150 de desarrollo y en el iPhone | Mismo aviso, en la misma línea, en las 150 conversaciones; de 14 a 6 tokens generados | **Adoptada en el teléfono** |
+
+**El puntaje continuo.** Leer la probabilidad que el modelo asigna a la respuesta afirmativa prometía un puntaje
+continuo, que permitiera elegir el umbral con más precisión que el riesgo escrito, que toma pocos valores. La
+distribución resultó casi binaria: en el 79 % de las líneas la probabilidad fue de 0,01 o menos, y en el 14 %, de
+0,99 o más. Con ningún umbral detectó más que el riesgo escrito con las mismas falsas alarmas. Convertir esa
+probabilidad en un puntaje útil requeriría ajustar el modelo para la tarea (capítulo 11).
+
+**La salida cortada.** Cortar la respuesta después del campo que decide redujo la consulta de 41 a 24 tokens
+generados, con la alerta todavía incluida, y bajó el percentil 95 de 974 a 360 ms. La coincidencia del riesgo, 93,4 %,
+apenas superó el mínimo que se había fijado (93 %), pero las diferencias se concentraron en las líneas posteriores al
+primer aviso, que la configuración final no consulta. Hasta el aviso, las dos formas coincidieron en el 95,0 % de las
+líneas, como dos corridas iguales. Además, la decisión de avisar quedó disponible a los 270 ms, en lugar de esperar
+todo el texto. El motivo se pide en una segunda consulta y, con esta separación, se obtuvo en más avisos: 74 de 78,
+contra 59 de 78 de la respuesta completa.
+
+**Solo el número.** En el teléfono, la aplicación escribe el comienzo fijo de la respuesta, de modo que el modelo
+genera solo el número del riesgo. En el iPhone, con el teléfono en el mismo estado térmico, la mediana por línea bajó
+de 0,93–0,98 s a 0,54 s, y el percentil 95, de 1,02–1,10 s a 0,64 s. Sobre las 150 conversaciones de desarrollo,
+ejecutadas en una computadora, el riesgo cambió en 11 a 20 de 1392 líneas, lo mismo que cambia al repetir la
+configuración anterior, y ninguna conversación cambió de aviso.
+
+**Qué se adoptó.** La respuesta cortada después del riesgo, con el motivo en una consulta aparte, y, en el teléfono,
+la generación de solo el número. La evaluación final se hizo con la respuesta cortada; la generación de solo el número
+no se validó sobre la reserva.
+
+## 8.7. Cuándo consultar y con qué umbral
+
+**Pregunta.** ¿En qué momentos de la llamada conviene consultar al modelo? ¿Desde qué riesgo conviene avisar? ¿Mejora
+el aviso combinar varios detectores?
+
+**Cuándo consultar.** El detector se consultaba al principio en cada línea, de cualquiera de los dos interlocutores.
+Sobre las corridas que habían consultado todas las líneas de las 140 conversaciones dentro del alcance, se simuló
+consultar solo al cerrar cada turno de quien llama. Antes de correr, se fijó que la simplificación se adoptaría si
+ninguna cifra empeoraba en más de dos casos. Ninguna cifra empeoró en más de dos casos, en la corrida y en su
+repetición, y las falsas alarmas bajaron entre cero y tres. La cantidad de consultas por llamada de estafa bajó de 21 a
+11 de mediana. Se pierden, en cambio, los avisos que solo podrían salir de una línea de la persona protegida, como
+«¿le leo el código?». La simulación supone turnos perfectos. En vivo, los turnos se arman a partir del reconocedor con
+umbrales de silencio que no se calibraron con grabaciones (sección 4.3).
+
+**Con qué umbral.** El riesgo que escribe el modelo toma pocos valores, casi siempre 0,1, 0,2, 0,3 o 0,6. Por eso el
+umbral de aviso es, en la práctica, una elección entre unos pocos escalones. La Figura 8.2 muestra cómo cambian las
+estafas avisadas, los avisos a tiempo y las falsas alarmas según el umbral, para el prompt de intención con la salida
+cortada y consultando solo en los turnos de quien llama. Es la curva sobre la que se fijó el umbral.
+
+![](figuras/fig-8-2-umbral.png)
+
+*Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso, sobre las 140 conversaciones
+de desarrollo dentro del alcance. Los avisos a tiempo se cuentan sobre las 36 estafas con pedido; las falsas alarmas,
+sobre las 94 legítimas.*
+
+Con un umbral de 0,2, el detector avisa en casi todas las estafas, pero también en tres de cada cuatro legítimas. Con
+0,4, las falsas alarmas bajan a menos de una de cada diez, pero el detector deja de avisar en dos de cada tres estafas.
+El umbral de 0,3 es el único escalón intermedio. Con el mismo prompt consultado en todas las líneas, 31 de los 36
+avisos en estafas y 25 de las 27 falsas alarmas salieron de un riesgo de exactamente 0,3. Esto tiene una consecuencia práctica: cualquier variación que haga
+que el modelo escriba 0,2 en lugar de 0,3 mueve casos de un lado al otro del umbral (sección 8.9).
+
+**Combinar detectores.** Antes de elegir el modelo final se probó si combinar detectores, con distintos umbrales y
+exigiendo que el riesgo persistiera durante varias líneas, alcanzaba la referencia que el equipo se había fijado
+entonces: avisar en el 95 % de las estafas con a lo sumo un 5 % de falsas alarmas. Las combinaciones se armaron con las
+salidas guardadas de las reglas y de Qwen 3.5, con tres operadores: que los dos detectores avisen en la misma línea, que
+avise cualquiera de los dos, o que avise el segundo después del primero. Para no elegir y medir sobre los mismos casos,
+cada combinación se eligió con una mitad de las conversaciones y se informó sobre la otra. Ninguna de las 517
+combinaciones alcanzó esa referencia en la mitad de selección. Con un límite de 5 % de falsas alarmas, la mejor
+combinación de reglas y modelo detectó 3 de 23 estafas en la mitad de informe. Las combinaciones solo cambiaban el
+punto en que se cambia detección por falsas alarmas.
+
+**Qué se adoptó.** Una consulta al cerrar cada turno de quien llama, un solo aviso por llamada la primera vez que el
+riesgo alcanza 0,3 y un único detector. La regla de pedido crítico que se probó después de la evaluación final es una
+combinación distinta y se presenta en el capítulo 9.
+
+## 8.8. Hardware y latencia
+
+**Pregunta.** ¿Cuánto tarda cada consulta en los equipos disponibles? ¿Entra la configuración en un teléfono y
+responde antes del turno siguiente de quien llama?
+
+**Cómo se comparó.** El criterio de prefactibilidad pide que el 95 % de las consultas responda en 1,5 s o menos
+(sección 4.1). A lo largo del trabajo se midió en computadoras de desarrollo, en la computadora de la demostración y en
+dos teléfonos. La Tabla 8.9 reúne las mediciones que explican el recorrido hasta la configuración final. Las
+condiciones cambian de una fila a otra, así que cada fila se lee junto con su modelo y su formato de salida.
+
+*Tabla 8.9. Mediciones de latencia y memoria anteriores a la configuración final.*
+
+| Equipo y motor | Modelo y salida | Conjunto | Resultado |
+|---|---|---|---|
+| Computadora con GPU, Ollama | Qwen 3.5 de 0,8 mil millones, respuesta completa | 53 cortas | 0,28 s por línea de mediana; 0,71 s de p95 |
+| Mac M1 de 8 GB, Ollama | El mismo modelo, misma respuesta | 53 cortas | 1,28 s de mediana; 3,46 s de p95 |
+| Mac M1, Ollama, reutilizando el prefijo | El mismo modelo, misma respuesta | 53 cortas | 1,02 s de mediana; 2,99 s de p95 |
+| Mac M1 de la demostración, Ollama | Gemma 4 E2B, respuesta completa, con filtro previo | Una llamada de ejemplo, cinco veces | 3,74 s por consulta de mediana; 4,53 s de p95 |
+| Samsung Galaxy A56, `llama.cpp` en CPU | Gemma 4 E2B, respuesta completa, con filtro previo | 20 de desarrollo | 7,85 s por actualización de mediana; 14,63 s de p95; 3,39 GiB de memoria |
+| Samsung Galaxy A56, `llama.cpp` en CPU | Gemma 4 E2B, respuesta cortada, prompt de intención con la premisa del alcance | 3 de desarrollo | 3,60 s por consulta de mediana; 4,90 s de p95; unos 11 s más para el motivo |
+
+Las tres primeras filas muestran que el mismo modelo tardó cinco veces más en la M1 que en una computadora con GPU, y
+que reutilizar los cálculos sobre la parte ya procesada de la conversación (caché del prefijo, sección 3.5) bajó la
+mediana un 21 %. En esa prueba, el ajuste necesario para reutilizar el prefijo dejó igual la respuesta en 453 de 464
+líneas y el aviso en 52 de 53 conversaciones. En el A56, la respuesta completa no entraba en el tiempo de una
+conversación, y esa medición motivó la salida cortada (sección 8.6). Con la salida cortada, la consulta bajó a menos de
+la mitad, pero quedó por encima del criterio.
+
+En el A56 se midió también el efecto de mostrar el aviso sin esperar el motivo. El primer aviso con su motivo tardaba
+13,8 s de mediana; mostrado apenas el riesgo alcanza el umbral, 3,7 s. Esa separación no cambia ninguna decisión del
+modelo y quedó en el diseño (sección 4.3). Otros ajustes del motor, como la cantidad de hilos o el tamaño de lote,
+aceleraban la consulta, pero cambiaban el riesgo en algunas líneas (sección 8.9).
+
+**Los dos teléfonos con las mismas consultas.** Para comparar los teléfonos se usaron las mismas seis conversaciones de
+desarrollo (83 consultas, 78 de ellas en líneas de quien llama), el mismo archivo del modelo y el mismo motor. La
+Figura 8.3 presenta la demora por línea en cada condición.
+
+![](figuras/fig-8-3-latencia-telefonos.png)
+
+*Figura 8.3. Demora por línea de quien llama en los dos teléfonos de prueba, con Gemma 4 E2B y la respuesta cortada.
+La barra es la mediana y el trazo llega hasta el percentil 95. En color, la configuración que usa el teléfono. «Prompt
+anterior» es el prompt de intención con la premisa del alcance; «solo el número», la generación descrita en la
+sección 8.6. El iPhone 15 Pro Max usó cuatro hilos de CPU o la GPU mediante Metal; el Samsung Galaxy A56, cuatro hilos
+de CPU.*
+
+Con el mismo prompt y en CPU, el iPhone tardó 1,7 veces menos que el A56. Con la GPU, unas cuatro veces menos. Ninguna
+configuración del A56 cumplió el criterio, ni siquiera generando solo el número (2,85 s de mediana). En el iPhone, solo
+las condiciones con GPU lo cumplieron, y la más rápida fue la del prompt final generando solo el número. La memoria residente máxima del iPhone fue de unos 3 GiB en todas las condiciones.
+
+**Reconocedor y detector a la vez.** En el iPhone se ejecutaron también los dos componentes al mismo tiempo: Parakeet
+transcribiendo audio sintético de las mismas seis conversaciones, al ritmo de una conversación (12 min 18 s), y el
+detector consultado con las líneas de referencia al mismo ritmo. La Tabla 8.10 compara esa pasada con otra en la que
+solo corrió el detector.
+
+*Tabla 8.10. El detector solo y junto con el reconocedor en el iPhone 15 Pro Max.*
+
+| Pasada | Detector por línea: mediana / p95 | Memoria que el sistema le cuenta a la aplicación, pico | Memoria libre antes del límite, mínimo | Estado térmico |
+|---|---:|---:|---:|---|
+| Reconocedor y detector | 0,66 / 0,70 s | 1,39 GiB | 1,92 GiB | *nominal* y *fair* |
+| Solo el detector | 0,69 / 0,72 s | 0,58 GiB | 2,73 GiB | *nominal* |
+
+El reconocedor no demoró al detector y procesó el audio a tiempo real, con un atraso de 0,17 s en el percentil 95. El
+sistema operativo no cerró la aplicación. La memoria que el sistema le cuenta a la aplicación no incluye el archivo del
+modelo, que se lee desde el almacenamiento; contando todo, la memoria residente máxima de los dos fue de 2,62 GiB.
+
+**Límites.** Cada condición se midió en una sola pasada y sobre seis conversaciones. En la pasada conjunta, el
+detector leyó el texto de referencia y no la transcripción del reconocedor, y generó la respuesta cortada completa, no
+solo el número. En las mediciones de la Figura 8.3, el iPhone estuvo conectado a la corriente y llegó al estado térmico
+*serious*, el segundo más alto de los cuatro que informa iOS.
+No se midió el consumo de batería. Como una aplicación de iOS no puede acceder al audio de una llamada telefónica, el
+iPhone permite medir el hardware y no un producto (sección 4.6). El recorrido completo en un Android de gama alta
+tampoco se midió.
+
+**Qué se adoptó.** Un teléfono de gama alta con aceleración gráfica como hardware de referencia. En la gama media, con
+el mismo modelo, la demora quedó fuera del criterio. La latencia de la evaluación final se informa en el capítulo 9.
+
+## 8.9. Variabilidad de las mediciones
+
+**Pregunta.** ¿Cuánto cambia un resultado si se repite la misma configuración? ¿Qué diferencia entre dos condiciones
+puede atribuirse a la condición y no al azar de la ejecución?
+
+**Cómo se comparó.** Todas las corridas usaron temperatura cero y una semilla fija, con lo que se esperaba obtener
+siempre la misma respuesta. Se repitieron corridas en cinco situaciones distintas. La Tabla 8.11 resume cuánto cambió
+el resultado en cada una.
+
+*Tabla 8.11. Cuánto cambia el resultado al repetir o al cambiar el entorno de ejecución.*
+
+| Qué se repitió | Conjunto | Cuánto cambió |
+|---|---|---|
+| La misma corrida, en la misma computadora (Qwen 3.5 de 2 mil millones) | 53 cortas | 20 y 21 estafas avisadas; la decisión cambió en 2 de 53 conversaciones |
+| La misma corrida, en la misma sesión (Gemma 4 E2B) | 150 de desarrollo | La respuesta cambió en 2 de 2213 líneas; una estafa menos y una falsa alarma más |
+| La misma corrida en otra computadora (Qwen 3.5 de 0,8 y 2 mil millones) | 53 cortas | El aviso coincidió en 51 y 52 de 53 conversaciones; los tiempos no coincidieron |
+| Un parámetro del motor que no cambia el modelo ni la instrucción (Gemma 4 E2B en el A56) | 6 de desarrollo | Con los mismos parámetros, ninguna línea cambió. Con otra cantidad de hilos, otro tamaño de lote, otra compilación o la GPU, cambió el riesgo en 5 a 16 de 83 líneas |
+| La misma configuración final, con otro orden de las consultas | 140 dentro del alcance | 40 y 43 estafas avisadas, 26 y 29 a tiempo, 20 falsas alarmas en ambas. En todas las consultas comunes a las dos pasadas, incluida la reserva, el riesgo coincidió en el 92 % |
+
+**Resultado.** La temperatura cero no garantizó la misma respuesta. Repetida exactamente igual, una corrida cambió una
+o dos conversaciones. Cambiar cómo se calcula, aunque el modelo y la instrucción sean los mismos, movió más: casi siempre
+el riesgo cambia 0,1, y esos cambios caen alrededor del umbral de 0,3 (sección 8.7). La explicación habitual es que el
+orden de las operaciones en punto flotante cambia con el motor, el hardware o la forma de agrupar las consultas, pero no
+se aisló la causa. En la última fila, las dos pasadas difirieron además en la sesión, por lo que no se puede atribuir
+toda la diferencia al orden de las consultas.
+
+Tres consecuencias guiaron el trabajo. Una diferencia de uno o dos casos entre dos condiciones se trató como ruido.
+Dos condiciones se compararon en la misma sesión y del mismo modo, y no contra una cifra de otra corrida. El motor y sus
+parámetros se registraron como parte de la configuración, porque cambiarlos cambia el riesgo. Por eso, las cifras de
+detección medidas con Ollama en una GPU no se pueden trasladar línea por línea al teléfono, que usa `llama.cpp` con
+otros parámetros. Cómo afecta esta variación a las cifras de la evaluación final se discute en el capítulo 9.
+
+## 8.10. Un modelo remoto como referencia
+
+**Pregunta.** ¿Cuánto mejoraría la detección un modelo de mayor escala, ejecutado en servidores de un tercero, frente
+al modelo local?
+
+**Cómo se comparó.** Se consultó a Gemini 3.8 Flash (Google DeepMind, 2026) por medio de la interfaz por lotes de
+OpenRouter (OpenRouter, s. f.-a),
+con las mismas consultas que Gemma 4 E2B: el mismo prompt final, las mismas transcripciones acumuladas hasta cada
+línea de quien llama y el mismo umbral de 0,3. Se usaron las 150 conversaciones de desarrollo, que incluyen legítimas
+anteriores al cambio de alcance, en una sola pasada. Para Gemma se reutilizaron sus respuestas generando solo el
+número (sección 8.6). Las dos configuraciones difieren en más que el modelo: Gemini generó la respuesta completa, con
+un razonamiento breve habilitado. El servicio acepta una semilla, pero no permite fijar la temperatura
+(OpenRouter, s. f.-b), así que no se puede asegurar que repita la misma respuesta ante la misma consulta. Tres
+consultas de Gemini se cortaron por el límite de longitud de la respuesta, y sus tres conversaciones se excluyeron
+para los dos modelos. La comparación quedó en 147 conversaciones, que se presentan en la Tabla 8.12. Las columnas
+«Solo Gemma» y «Solo Gemini» cuentan las conversaciones en que la medida se cumple para un modelo y no para el otro, y
+la última da la prueba exacta de McNemar (1947) sobre esos pares.
+
+*Tabla 8.12. Gemma 4 E2B local y Gemini 3.8 Flash remoto sobre 147 conversaciones de desarrollo, con el mismo prompt y
+el mismo umbral.*
+
+| Medida | Gemma 4 E2B | Gemini 3.8 Flash | Solo Gemma | Solo Gemini | p de McNemar |
+|---|---:|---:|---:|---:|---:|
+| Estafas avisadas | 67/72 | 72/72 | 0 | 5 | 0,06 |
+| Avisos antes del pedido | 43/61 | 61/61 | 0 | 18 | < 0,001 |
+| Avisos a tiempo | 53/61 | 61/61 | 0 | 8 | 0,008 |
+| Avisos antes del cumplimiento | 25/27 | 27/27 | 0 | 2 | 0,50 |
+| Falsas alarmas | 21/75 | 10/75 | 16 | 5 | 0,03 |
+
+**Resultado.** En este conjunto, el modelo remoto fue mejor en todas las medidas. Avisó en todas las estafas que avisó
+Gemma y en cinco más. Avisó antes que Gemma en 32 de las 72 estafas que avisaron los dos, en la misma línea en 38 y
+después en 2. Tuvo la mitad de las falsas alarmas, aunque hubo cinco legítimas en las que solo Gemini avisó. El costo de
+las 1392 consultas fue de USD 0,71. La latencia no se midió: la interfaz por lotes procesa las consultas en segundo
+plano y entrega los resultados cuando termina el lote (OpenRouter, s. f.-a), y no permite medir cuánto tarda una consulta en el curso de una llamada.
+
+La comparación tiene los límites de las demás cifras de desarrollo: una sola pasada, conversaciones sintéticas y marcas
+sin revisión humana. Además, la diferencia no se puede atribuir solo al tamaño del modelo, porque también cambiaron el
+motor, el razonamiento y el formato de la respuesta.
+
+**Qué se adoptó.** El detector sigue siendo local. La comparación muestra que un modelo de mayor escala avisaría antes y
+con menos falsas alarmas, pero ese modelo no es viable para este sistema por un solo motivo: se ejecuta en
+servidores de un tercero. Para consultarlo, la transcripción de la llamada tendría que salir del teléfono, lo que
+contradice el requisito de procesamiento local (sección 4.1) y el tratamiento de datos previsto (sección 4.5). La
+comparación queda como referencia de cuánto podría mejorar un detector local más capaz, que es una de las mejoras
+futuras del capítulo 11.
+
+---
+
 # Capítulo 11. Mejoras futuras y hoja de ruta
 
 ## 11.2. Mejoras del detector
@@ -1738,6 +2315,9 @@ https://support.google.com/phoneapp/answer/15654065 [1, 3]
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.
 https://blog.google/security/new-ai-powered-scam-detection-features/ [1, 3]
 
+Google DeepMind. (2026, 2 de septiembre). *Gemini 3.8 Flash* [Ficha de modelo]. Recuperado el 30 de noviembre de 2026,
+de https://deepmind.google/models/model-cards/gemini-3-8-flash/ [8]
+
 † GSMA. (2025). *Case study: Real-time on-device vishing detection and anti-deepvoice protection*.
 https://www.gsma.com/solutions-and-impact/technologies/security/scams/wp-content/uploads/2025/08/Case-Study_Real-time-On-device-Vishing-Detection-and-Anti-DeepVoice-Protection-v2.pdf [1]
 
@@ -1787,7 +2367,7 @@ Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to informatio
 https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages.
-*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6]
+*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6, 8]
 
 Meta. (2024). *Llama 3.2 1B* [Ficha de modelo]. Hugging Face. Recuperado el 30 de noviembre de 2026, de
 https://huggingface.co/meta-llama/Llama-3.2-1B [5]
@@ -1811,6 +2391,12 @@ NVIDIA. (s. f.). *Parakeet TDT 0.6B v3* [Ficha de modelo]. Hugging Face. Recuper
 https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3, 5]
 
 Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, de https://docs.ollama.com/ [5]
+
+OpenRouter. (s. f.-a). *Batch API*. Recuperado el 30 de noviembre de 2026, de
+https://openrouter.ai/docs/guides/features/batch-api [8]
+
+OpenRouter. (s. f.-b). *Google: Gemini 3.8 Flash (batch)* [Proveedores y parámetros admitidos]. Recuperado el 30 de
+noviembre de 2026, de https://openrouter.ai/api/v1/models/google/gemini-3.8-flash%3Abatch/endpoints [8]
 
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
@@ -1868,7 +2454,7 @@ Williams, C. K. I. (2021). The effect of class imbalance on precision-recall cur
 853–857. https://doi.org/10.1162/neco_a_01362 [3]
 
 Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
-American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6]
+American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6, 8]
 
 Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., & Hooi, B. (2024). Can LLMs express their uncertainty? An empirical
 evaluation of confidence elicitation in LLMs. En *International Conference on Learning Representations*.
