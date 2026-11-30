@@ -153,9 +153,10 @@ confiar en el certificado de desarrollador.
    Tiene que cargar el modelo y dejar 83 consultas válidas en `seco-mac-e4b/turnos.jsonl`. Si `llama-server` no carga
    E4B, se para acá: el teléfono corre el mismo runtime.
 
-   El `construir.sh` del 2026-11-21 no se corrió nunca de punta a punta: sus pasos se corrieron a mano con esas
-   opciones ([Archivos](../2026-11-21_iphone-15-pro-max-asr-y-detector/README.md#archivos)). Si falla, el error dice en
-   qué paso.
+   El `construir.sh` del 2026-11-21 se corrió entero por primera vez el 2026-11-30 (antes, sus pasos se habían
+   corrido a mano): le faltaba indicarle a sherpa-onnx dónde está onnxruntime para iOS, y se corrigió. Con eso los dos
+   `construir.sh` compilaron, firmaron e instalaron la app. La primera firma pide permiso para usar la clave del
+   certificado en el llavero: contraseña de la Mac y «Permitir siempre».
 
 4. **El audio y los modelos del reconocedor**, como el 2026-11-21 ([Repetir](../2026-11-21_iphone-15-pro-max-asr-y-detector/README.md#repetir)):
    `python3 -I ../2026-11-21_iphone-15-pro-max-asr-y-detector/sintetizar.py audio.wav` (con `say` y `afconvert`, sin
