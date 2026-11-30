@@ -57,13 +57,15 @@ en español con escenarios argentinos, reservadas durante el desarrollo, y trans
 reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
 observable, cuando correspondía.
 
-En el conjunto reservado, el detector emitió menos falsas alarmas que las reglas de palabras clave y avisó a
-tiempo en una proporción menor de estafas con pedido. La frecuencia de falsas alarmas fue mayor en las
-transcripciones de llamadas legítimas de un centro de atención que en las legítimas sintéticas. Por separado, se
-demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midió el costo de ejecución
-de los componentes en teléfonos. Los resultados caracterizan el compromiso entre anticipación y falsas alarmas
-en las condiciones de ensayo y aportan evidencia para estudiar una futura integración en la telefonía del
-dispositivo.
+> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
+
+En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
+avisó en unas tres de cada cuatro estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. Como línea
+base se usó un detector de reglas que avisa cuando aparecen palabras clave asociadas a estafas: avisó a tiempo en más
+estafas, pero también en la mayoría de las legítimas. En transcripciones de llamadas reales de un centro de atención,
+el detector dio más falsas alarmas que en las sintéticas. Por separado, se demostró el recorrido desde el audio hasta
+el aviso en una llamada por internet y se midieron la latencia y la memoria de los componentes en teléfonos. Los
+resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
 
 
 # Agradecimientos
@@ -718,17 +720,7 @@ La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide
 en llamadas entrantes de números que la persona no tiene agendados (sección 2.4). Para esa decisión se usan la
 dirección de la llamada y la agenda. El modelo no recibe ninguno de esos datos, solo la transcripción.
 
-```mermaid
-flowchart LR
-    X{"¿Entrante de un<br/>número no agendado?"} -->|sí| A
-    A["Captura por canal<br/>(persona protegida y<br/>quien llama)"] --> B["Filtro de voz y<br/>corte de frases"]
-    B --> C["Reconocimiento<br/>de voz"]
-    C --> D["Armado de turnos"]
-    D -->|"turno de quien<br/>llama cerrado"| E["Detector"]
-    E -->|riesgo| F["Política de aviso"]
-    F -->|"aviso"| G["Aviso a la persona"]
-    F -.->|"pide el motivo"| E
-```
+![](figura-4-1.png){width=100%}
 
 *Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso. La línea punteada es la segunda
 consulta al detector, que se hace solo cuando hay aviso.*
@@ -747,23 +739,7 @@ turnos. Un turno de quien llama se cierra cuando la persona protegida empieza a 
 largo. En ese momento, el detector recibe toda la transcripción acumulada, con el rol de cada línea, y devuelve un
 riesgo entre 0 y 1.
 
-```mermaid
-sequenceDiagram
-    participant O as Quien llama
-    participant P as Persona protegida
-    participant S as Sistema
-    O->>S: «Le hablo del área de seguridad del banco»
-    P->>S: «Sí, ¿qué pasó?»
-    Note over S: Se cierra el turno de quien llama.<br/>Consulta: riesgo bajo, sigue escuchando
-    O->>S: «Hay un movimiento que tenemos que frenar ya»
-    P->>S: «¿Y qué tengo que hacer?»
-    Note over S: Consulta: el riesgo llega al umbral
-    S-->>P: Aviso
-    Note over S: Segunda consulta: el motivo
-    S-->>P: Motivo breve, agregado al aviso
-    O->>S: «Le va a llegar un código, léamelo»
-    Note over S: Ya hubo aviso: no se consulta más
-```
+![](figura-4-2.png){width=100%}
 
 *Figura 4.2. Una llamada en el tiempo. Las líneas de la persona protegida entran en la transcripción, pero solo el
 cierre de un turno de quien llama dispara una consulta. En este ejemplo, el aviso llega antes del pedido del código.*
@@ -932,11 +908,11 @@ reconocedores de voz sin conexión (K2-FSA, s. f.). Trabaja sobre fragmentos acu
 puede producir borradores con el audio disponible, que la demostración muestra en pantalla. El detector, en cambio,
 recibe solo el texto final de cada fragmento, que se genera cuando el fragmento se cierra.
 
-La elección tiene tres límites. Se basó en nueve llamadas guionadas con dos voces, que orientan la decisión sin estimar
-el rendimiento general. El reconocedor siguió confundiendo términos como «token» y «CVV», y no permite fijar el idioma,
-de modo que en algunas frases escribe palabras en inglés o portugués. Además, en computadora llegó a ocupar 1 GB, el doble del techo de
-512 MB que la prefactibilidad había fijado para el reconocedor. En el iPhone de prueba, con el detector ejecutándose a
-la vez, ambos entraron en memoria (sección 7.7).
+Parakeet TDT 0.6B v3 se eligió a partir de nueve llamadas guionadas con dos voces, que orientan la decisión sin
+estimar el error en llamadas reales. No permite fijar el idioma, de modo que en algunas frases escribe palabras en
+inglés o portugués. En el iPhone 15 Pro Max transcribió en tiempo real y, con el detector ejecutándose a la vez, la
+aplicación conservó casi 2 GiB de margen antes del límite de memoria del sistema (sección 7.7). En un teléfono de gama
+media no se midió.
 
 ## 5.2. Corte por silencio
 
@@ -973,11 +949,11 @@ En Gemma 4, la «E» del nombre indica parámetros efectivos. El modelo tiene 51
 las tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones (Gemma Team, Google
 DeepMind, 2026). Se usó con pesos cuantizados en la variante Q4_K_M, de unos 4 bits por valor, y sin ajustar sus
 parámetros con el corpus. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
-superó ese tope. La demostración y las pruebas posteriores ampliaron el contexto a 16 384 tokens. Con ese valor no
+superó ese tope. La demostración y las pruebas posteriores ampliaron el contexto a 16 384
+tokens. Con el ritmo de las conversaciones de la prueba en el iPhone, de 300 a 450 tokens por minuto, ese contexto
+alcanza para más de media hora de conversación. Con ese valor no
 falló ninguna consulta, ni siquiera en las llamadas reales más largas, que se leyeron completas. Una consulta que
 supera el tope se registra como fallida (sección 4.4).
-
-> **Falta fuente:** a cuántos minutos de conversación equivalen 16 384 tokens (se estimaron unos 15 min).
 
 La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El valor
 generado se usa como puntaje operativo y se compara con el umbral de aviso. Ese valor no está calibrado como una
@@ -1271,22 +1247,7 @@ final, en el capítulo 9.
 
 La Figura 7.1 ubica las ocho etapas en el tiempo.
 
-```mermaid
-gantt
-    dateFormat YYYY-MM-DD
-    axisFormat %d/%m
-    section Explorar
-    1. Investigación y prefactibilidad        :2026-09-02, 2026-09-23
-    2. Laboratorio inicial                    :2026-09-24, 2026-10-12
-    section Construir
-    3. Primeros componentes y línea base      :2026-10-13, 2026-10-21
-    4. Corpus ampliado y elección del modelo  :2026-10-21, 2026-10-31
-    5. Voz humana y demostración              :2026-10-26, 2026-11-03
-    section Revisar y medir
-    6. Revisión crítica y configuración final :2026-11-04, 2026-11-18
-    7. Mediciones en teléfonos                :2026-11-06, 2026-11-21
-    8. Evaluación final y exploración         :2026-11-19, 2026-11-23
-```
+![](figura-7-1.png){width=100%}
 
 *Figura 7.1. Etapas del proyecto. Algunas se superponen: la voz humana se trabajó mientras se elegía el modelo, y
 las mediciones en teléfonos acompañaron la revisión de la configuración.*
@@ -1479,7 +1440,9 @@ entonces, el motor y sus parámetros se trataron como parte de la configuración
 
 La referencia pasó luego a un teléfono de gama alta, un iPhone 15 Pro Max, con aceleración por Metal. La configuración
 final respondió en 0,79 s de mediana por línea, con un percentil 95 de 1,03 s. Con el reconocedor ejecutándose al mismo
-tiempo, la latencia del detector no empeoró y el consumo máximo de memoria de ambos fue de 1,39 GiB. Por último, se
+tiempo, la latencia del detector no empeoró y el consumo máximo de memoria de ambos fue de 1,39 GiB. Sin
+cable, la batería bajó del 75 % al 70 % en unos 15 min. La prueba encadenó llamadas sin pausa, con el reconocedor y el
+detector trabajando todo el tiempo, así que representa un uso más intenso que el de un día normal. Por último, se
 probó escribir de antemano el comienzo de la respuesta para que el modelo genere solo el número del riesgo. La demora
 por línea bajó a 0,54 s en el iPhone, y en las 150 conversaciones de desarrollo, ejecutadas en una computadora, los
 avisos aparecieron en las mismas líneas (sección 8.6).

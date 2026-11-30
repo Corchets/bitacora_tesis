@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-ANCHO = 1200
+ANCHO = 900
 CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 MEDIR = "<script>addEventListener('load',()=>document.title='alto='+Math.ceil(document.body.getBoundingClientRect().height))</script>"
 

@@ -2,19 +2,19 @@
 <html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="figuras.css">
 <style>
   /* Las barras se ubican con las fechas de data-desde y data-hasta (ver el script del final). */
-  .gantt { display: grid; grid-template-columns: 400px 1fr; row-gap: 8px; }
+  .gantt { display: grid; grid-template-columns: 330px 1fr; row-gap: 8px; }
   .eje { grid-column: 2; position: relative; height: 26px; border-bottom: 1.5px solid var(--linea); }
   .eje span { position: absolute; bottom: 5px; transform: translateX(-50%); font-size: 14px; color: var(--texto-suave); }
   .eje span::after { content: ""; position: absolute; left: 50%; top: 22px; height: 6px; border-left: 1.5px solid var(--linea); }
   .seccion { grid-column: 1 / span 2; font-size: 17px; font-weight: 600; margin-top: 12px;
              border-top: 1.5px dashed #a9a9a9; padding-top: 10px; }
-  .etapa { grid-column: 1; font-size: 17px; align-self: center; padding-right: 12px; }
+  .etapa { grid-column: 1; font-size: 16.5px; align-self: center; padding-right: 12px; }
   .pista { grid-column: 2; position: relative; height: 36px; background:
            repeating-linear-gradient(90deg, transparent 0, transparent calc(var(--semana) - 1px), #ececec calc(var(--semana) - 1px), #ececec var(--semana)); }
   .barra { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; border: 1.5px solid var(--azul-borde);
            background: var(--azul); }
   .fecha { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 10px;
-           font-size: 14px; color: var(--texto-suave); white-space: nowrap; }
+           font-size: 14.5px; color: var(--texto-suave); white-space: nowrap; }
   .naranja .barra { border-color: var(--naranja-borde); background: var(--naranja); }
   .verde .barra { border-color: var(--verde-borde); background: var(--verde); }
 </style></head>
@@ -71,7 +71,7 @@
     b.parentNode.appendChild(f);
   }
   const eje = document.getElementById("eje");
-  for (let t = new Date(ini); t <= fin; t = new Date(+t + 7 * dia)) {
+  for (let t = new Date(ini); t <= fin; t = new Date(+t + 14 * dia)) {  // fechas cada dos semanas
     const s = t.toISOString().slice(0, 10), m = document.createElement("span");
     m.style.left = pct(s); m.textContent = fmt(s); eje.appendChild(m);
   }
