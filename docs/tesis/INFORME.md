@@ -2062,7 +2062,8 @@ Figura 8.3 presenta la demora por línea en cada condición.
 *Figura 8.3. Demora por línea de quien llama en los dos teléfonos de prueba, con Gemma 4 E2B y la respuesta cortada.
 La barra es la mediana y el trazo llega hasta el percentil 95. En color, la configuración que usa el teléfono. «Prompt
 anterior» es el prompt de intención con la premisa del alcance; «solo el número», la generación descrita en la
-sección 8.6. El iPhone usó cuatro hilos de CPU o la GPU mediante Metal; el A56, cuatro hilos de CPU.*
+sección 8.6. El iPhone 15 Pro Max usó cuatro hilos de CPU o la GPU mediante Metal; el Samsung Galaxy A56, cuatro hilos
+de CPU.*
 
 Con el mismo prompt y en CPU, el iPhone tardó 1,7 veces menos que el A56. Con la GPU, unas cuatro veces menos. Ninguna
 configuración del A56 cumplió el criterio, ni siquiera generando solo el número (2,85 s de mediana). En el iPhone, solo

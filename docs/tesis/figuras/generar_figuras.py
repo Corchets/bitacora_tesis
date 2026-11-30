@@ -211,13 +211,13 @@ NUMERO = CORRIDAS / "2026-11-21_solo-el-numero" / "resumen-iphone.json"
 CRITERIO_P95_S = 1.5
 
 MEDICIONES = [  # (rótulo, archivo, clave, ¿es la configuración adoptada?)
-    ("A56, CPU · prompt anterior", A56, "s6-base-t4", False),
-    ("A56, CPU · prompt anterior · solo el número", A56, "s6-numero", False),
-    ("iPhone, CPU · prompt anterior", IPHONE, "cpu-t4-premisa", False),
-    ("iPhone, CPU · prompt final", IPHONE, "cpu-t4", False),
-    ("iPhone, GPU · prompt anterior", IPHONE, "metal-premisa", False),
-    ("iPhone, GPU · prompt final", IPHONE, "metal", False),
-    ("iPhone, GPU · prompt final · solo el número", NUMERO, "iphone-numero", True),
+    ("Samsung Galaxy A56, CPU · prompt anterior", A56, "s6-base-t4", False),
+    ("Samsung Galaxy A56, CPU · prompt anterior · solo el número", A56, "s6-numero", False),
+    ("iPhone 15 Pro Max, CPU · prompt anterior", IPHONE, "cpu-t4-premisa", False),
+    ("iPhone 15 Pro Max, CPU · prompt final", IPHONE, "cpu-t4", False),
+    ("iPhone 15 Pro Max, GPU · prompt anterior", IPHONE, "metal-premisa", False),
+    ("iPhone 15 Pro Max, GPU · prompt final", IPHONE, "metal", False),
+    ("iPhone 15 Pro Max, GPU · prompt final · solo el número", NUMERO, "iphone-numero", True),
 ]
 
 
