@@ -81,6 +81,10 @@ vieron entre dos corridas iguales de E2B.
 
 ## Qué decide el equipo
 
+> **Nota del 2026-11-30:** el equipo eligió la opción 2. El modelo pasó a E4B en el
+> [ADR 0010](../../../../docs/ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md), con la medición en el teléfono
+> pendiente. El informe muestra E4B y E2B juntos (capítulo 9).
+
 La evaluación final del 2026-11-19 se conserva como estaba. Queda por decidir cuál de estas dos cosas se hace:
 
 1. **Informar E4B como exploración posterior.** La configuración del sistema sigue siendo E2B y el informe cuenta que

@@ -1,13 +1,16 @@
 # ADR 0002 — El detector es Gemma 4 E2B solo, con el prompt `c-premisa-corte-riesgo` y aviso con riesgo ≥ 0,3
 
 - **Fecha:** 2026-11-11
-- **Estado:** Aceptada
+- **Estado:** Reemplazada por [ADR 0010](0010-el-detector-usa-gemma4-e4b.md) en el modelo
 - **Participantes de la discusión:** el equipo. El filtro, el modelo y el alcance los decidió el equipo el 2026-11-06
   ([#51](https://github.com/Corchets/bitacora_tesis/issues/51)). Prompt, lectura, umbral y cuándo consultar salen de la
   segunda vuelta de [#143](https://github.com/Corchets/bitacora_tesis/issues/143), con reglas escritas antes de correr
   (Mateo Antenucci, cerrada el 2026-11-10). Que Tito quede afuera también como ablación es la decisión del 2026-11-09
   registrada en [#52](https://github.com/Corchets/bitacora_tesis/issues/52). Lo registra Luciano Grosso.
 - **Ámbito:** arquitectura
+
+> **Nota del 2026-11-30:** el modelo pasó a Gemma 4 E4B ([ADR 0010](0010-el-detector-usa-gemma4-e4b.md)). El resto de
+> la configuración sigue vigente.
 
 > **Nota del 2026-11-18:** el prompt pasó a `c-consejos-corte-riesgo` ([ADR 0008](0008-prompt-del-detector-c-consejos.md)). Lo demás sigue vigente.
 
