@@ -235,6 +235,10 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   Evaristo trabajan en esas falsas alarmas. **Denominador: todas las estafas**, incluidas las que
   no tienen pedido de referencia (11 de las 75 de desarrollo, contando `TR-12`; recuento corregido el 2026-11-04).
 
+  > **Nota del 2026-11-30:** el informe (capítulo 2, §2.6) pasa a la referencia que el equipo planteó al tutor:
+  > **80 % de las estafas con a lo sumo 20 % de falsas alarmas**, priorizando la detección sobre las falsas alarmas
+  > (Luciano, 2026-11-30).
+
 - **Diagnóstico del 2026-11-04 ([comparación por caso](../../experiments/slm-directo/corridas/2026-11-04_132229_e2b-directo-150/comparacion-con-tito.md), #51/#68):**
   E2B directo avisa en 55/75 estafas con 18/75 falsas alarmas; con Tito viejo,
   51/75 y 13/75. Ambos cortan al primer aviso. Los 150 son desarrollo sin revisión

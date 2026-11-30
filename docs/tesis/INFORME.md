@@ -304,14 +304,15 @@ se mide la configuración seleccionada en un conjunto reservado y se la compara 
 conversaciones. Los resultados se informan por conjunto, con intervalos de incertidumbre donde corresponde. La
 demostración complementa esas mediciones al mostrar el recorrido del audio al aviso en condiciones controladas.
 
-Se adoptó como referencia avisar en el **80 % al 85 % de las estafas**, con **10 % al 15 % de falsas alarmas** en
-llamadas legítimas. Para la primera proporción se cuentan todas las estafas, incluidas las que terminan antes de un
+Se adoptó como referencia avisar en el **80 % de las estafas**, con a lo sumo **20 % de falsas alarmas** en llamadas
+legítimas. Se priorizó la detección sobre las falsas alarmas: en este problema, un aviso de más cuesta menos que una
+estafa sin aviso. Para la primera proporción se cuentan todas las estafas, incluidas las que terminan antes de un
 pedido explícito. Para medir la anticipación respecto de un evento se consideran los casos que tienen ese evento
 anotado. Por ejemplo, si la persona corta antes del pedido, la llamada cuenta al calcular cuántas estafas se
 detectaron. Si hay un pedido registrado y la persona se niega, se puede medir el margen respecto del pedido. El
 margen respecto del cumplimiento solo se calcula cuando este se observa.
 
-Los rangos sirven para interpretar el desempeño observado. El protocolo reservó la evaluación final para informar los
+Estos valores sirven para interpretar el desempeño observado. El protocolo reservó la evaluación final para informar los
 resultados con la configuración ya fijada, sin exigir un valor de aprobación. En particular, se compara si el modelo
 reduce los avisos en llamadas legítimas que contienen expresiones sensibles y si conserva la capacidad de avisar
 cuando aparece una maniobra de fraude. Los resultados completos se presentan en el capítulo 9.
@@ -1258,8 +1259,7 @@ dos casos entre configuraciones se trató como ruido y no como mejora. La secci�
 cifras entre corridas.
 
 En las pruebas de voz se conservaron las salidas de
-la comparación con diálogos guionados. La pérdida del audio original de esa corrida impide repetirla con las
-mismas grabaciones. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
+la comparación con diálogos guionados. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
 
 ## 6.4. Pruebas y verificación del software
 
@@ -1392,8 +1392,9 @@ escribió antes de ejecutar cada experimento (sección 6.3.1).
 
 En la misma etapa se probaron otras tres ideas. Combinar las reglas y el modelo, con distintos umbrales y exigencias de
 persistencia, no alcanzó en ninguna de 517 configuraciones la meta que el equipo se había fijado entonces, 95 % de
-estafas detectadas con 5 % de falsas alarmas (sección 8.7). Los modelos que puntúan la afinidad entre dos textos,
-usados como detectores sin entrenamiento, midieron el tema de la conversación y no la intención de quien llama
+estafas detectadas con 5 % de falsas alarmas (sección 8.7). También se probó un reranker,
+bge-reranker-v2-m3, que puntúa la afinidad entre dos textos. Usado como detector sin entrenamiento, comparó la
+conversación con descripciones de estafas y midió el tema de la conversación, no la intención de quien llama
 (sección 8.2). Pedirle al modelo que escribiera solo el riesgo, en lugar de la respuesta completa, fue unas cinco veces
 más rápido en CPU, aunque con el modelo usado en esa prueba el riesgo solo no alcanzó como señal (sección 8.6).
 
@@ -1431,8 +1432,7 @@ queda como mejora futura (capítulo 11).
 
 La etapa dejó a Parakeet, con corte por energía y filtro Silero, como reconocedor del sistema, y la captura por canal
 como entrada de la demostración. Mostró también que lo medido con voz sintética no anticipa el comportamiento con voz
-humana, observación que se repitió en la etapa 8 con las llamadas reales. El audio original de las nueve llamadas se
-perdió poco después, lo que impide repetir esas mediciones con las mismas grabaciones (sección 7.10).
+humana, observación que se repitió en la etapa 8 con las llamadas reales.
 
 ## 7.6. Revisión crítica y configuración final
 
@@ -1452,18 +1452,23 @@ punto ciego. El filtro se había entrenado para distinguir estafas de legítimas
 pasar todo lo sensible, también en las legítimas. La pista que el filtro le agregaba al modelo, además, le hacía perder
 estafas (sección 8.4). El filtro se retiró.
 
-**El puntaje.** Se probó leer la probabilidad que el modelo asigna a la respuesta afirmativa para obtener un puntaje
-continuo. Detectó 26 de 46 estafas contra 29 del riesgo escrito, por lo que no se adoptó (sección 8.6).
+**El puntaje.** Se probó leer la probabilidad que el modelo asigna al primer token de su respuesta, en lugar del
+número que escribe, para obtener un puntaje continuo. Detectó 26 de 46 estafas contra 29 del riesgo escrito, y no se
+adoptó (sección 8.6). El modelo, además, escribía casi siempre los mismos pocos valores, sobre todo 0,3. Para que esa
+probabilidad sirva como puntaje habría que ajustar el modelo a la tarea con ajuste fino, que queda como mejora futura
+(capítulo 11).
 
 **El alcance.** En desarrollo, la mayoría de las falsas alarmas caía en llamadas iniciadas por la propia persona, en
 las que es habitual que le pidan datos para identificarla. El detector pasó a activarse solo en llamadas entrantes de
 números no agendados, como los productos comparables (sección 3.9). Para ese alcance se escribieron legítimas
 entrantes nuevas, 94 para desarrollo y 56 para la evaluación final (sección 6.3.2).
 
-**La salida y la consulta.** Para reducir la demora, la salida del modelo se cortó después del riesgo. En el 93,4 % de
-las líneas el riesgo no cambió, y la mediana por consulta bajó de 406 a 286 ms. El motivo pasó a pedirse en una segunda
-consulta, solo cuando hay aviso (sección 8.6). La consulta, que se hacía en cada línea, pasó a hacerse al cerrar cada
-turno de quien llama (sección 8.7).
+**La salida y la consulta.** El modelo responde con un objeto JSON. Sus campos se ordenaron para que el riesgo fuera
+el primero, y la generación se corta apenas el modelo escribe ese número: ya no escribe el motivo ni la evidencia en
+cada consulta. En el 93,4 % de las líneas el riesgo no cambió, y la mediana por consulta bajó de 406 a 286 ms. El
+motivo pasó a pedirse en una segunda consulta, solo cuando hay aviso (sección 8.6). Más adelante, en el teléfono, el
+comienzo del JSON se escribió de antemano para que el modelo generara solo el número (etapa 7). La consulta, que se
+hacía en cada línea, pasó a hacerse al cerrar cada turno de quien llama (sección 8.7).
 
 **La pregunta de la instrucción.** El cambio con más efecto fue preguntar por la intención de quien llama en lugar de
 preguntar si hubo un pedido peligroso. Dentro del alcance, el prompt de intención detectó 36 de 46 estafas contra 28
@@ -1585,9 +1590,8 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 | Ajustar el sistema a los datos con que se lo evalúa | Reserva consultada una sola vez y reglas de decisión escritas antes de cada corrida | Controlado en la reserva. En desarrollo ocurrió con la instrucción corregida (etapa 4), y de ahí salió la práctica |
 | Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta la demora cumple el criterio. Falta medir el recorrido completo en un teléfono |
 | Que el reconocimiento falle con voz humana | Medir con voces y ruido reales, y revisar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
-| Evaluar sin una referencia humana revisada | Marcas de pedido y cumplimiento por conversación y una revisión humana a ciegas, que quedó incompleta | Ocurrió. La evaluación final usó marcas sin revisión humana completa ni medida de acuerdo |
+| Que las marcas de referencia tengan errores | Marcas de pedido y cumplimiento escritas con cada conversación, y una comparación con fichas de lectura humanas en desarrollo | Las marcas del test son las del generador, sin revisión humana independiente. Se trata como amenaza a la validez en el capítulo 9 |
 | Que una mejora aparente sea ruido | Repetir cada candidata y tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
-| Perder grabaciones con voz humana | Audio fuera del repositorio, con resguardo | Ocurrió con las nueve llamadas de la etapa 5. Se agregó una copia al terminar cada corrida |
 
 ---
 
