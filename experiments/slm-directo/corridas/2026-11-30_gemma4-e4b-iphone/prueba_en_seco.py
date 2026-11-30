@@ -1,14 +1,13 @@
 """Prueba en seco de la medición, sin teléfono: un `llama-server` falso y un `xcrun devicectl` falso.
 
-Corre `medir.sh detector` (las cuatro corridas del detector solo, con los mismos argumentos que en el teléfono) en una
-carpeta temporal, y después `resumir.py`. Verifica que cada corrida lance la app con el archivo de su modelo, que el
-manifiesto lo registre, que las 83 consultas sean válidas con la consulta `numero` (6 tokens) y que el resumen salga.
-Con `--con-asr` corre además `medir.sh asr-e4b` (unos 15 min, a ritmo real).
+Corre `medir.sh` (la pasada de E4B con el reconocedor, con los mismos argumentos que en el teléfono) en una carpeta
+temporal, y después `resumir.py`. Verifica que la app se lance con `gemma-e4b.gguf` y con el reconocedor, que el
+manifiesto registre el modelo, que las 83 consultas sean válidas con la consulta `numero` (6 tokens) y que el resumen
+salga con la regla. Tarda lo que la pasada real: unos 15 min, porque el audio va a ritmo real.
 
 Los números que salen son del servidor falso: no son una medición y no van a ningún lado.
 
-    python3 -I prueba_en_seco.py              (desde esta carpeta; unos segundos)
-    python3 -I prueba_en_seco.py --con-asr
+    python3 -I prueba_en_seco.py              (desde esta carpeta)
     python3 -I prueba_en_seco.py --servir DIR (solo levanta los falsos: `xcrun` queda en DIR, para correr a mano)
 """
 import argparse
@@ -82,7 +81,7 @@ class LlamaFalso(BaseHTTPRequestHandler):
             return None
         if self.path == "/v1/chat/completions":
             texto = "\n".join(m["content"] for m in pedido["messages"])
-            if "evidencia" in pedido.get("grammar", ""):
+            if "riesgo" not in pedido.get("grammar", ""):  # el pedido de motivo no tiene riesgo
                 contenido, n = '{"evidencia": "frase falsa", "motivo": "motivo falso"}', 20
             else:
                 contenido, n = '{\n  "riesgo": ' + riesgo_de(texto) + ',\n  ', 14
@@ -155,7 +154,6 @@ def levantar(directorio):
             "XCRUN_FALSO_REGISTRO": ESTADO["lanzamientos"]}
 
 
-E2B = ("gemma.gguf", "gemma4:e2b-it-q4_K_M")
 E4B = ("gemma-e4b.gguf", "gemma4:e4b-it-q4_K_M")
 
 
@@ -195,7 +193,6 @@ def verificar(carpeta, archivo, modelo, consulta="numero"):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--con-asr", action="store_true")
     p.add_argument("--servir", metavar="DIR")
     a = p.parse_args()
     if a.servir:
@@ -209,20 +206,15 @@ def main():
         entorno = levantar(tmp / "bin")
         salida = tmp / "corrida"
         salida.mkdir()
-        bloque = lambda b: sh(entorno, b, "127.0.0.1", "UDID-FALSO", "app.falsa", salida)
-        bloque("detector")
-        carpetas = ["e2b-1", "e4b-1", "e4b-2", "e2b-2"]
-        problemas = {c: verificar(salida / c, *(E4B if "e4b" in c else E2B)) for c in carpetas}
-        if a.con_asr:
-            bloque("asr-e4b")
-            problemas["asr-e4b"] = verificar(salida / "asr-e4b", "gemma-e4b.gguf", "gemma4:e4b-it-q4_K_M")
-            lanzado = json.loads(Path(ESTADO["lanzamientos"]).read_text(encoding="utf-8").splitlines()[-1])
-            if lanzado["entorno"].get("ASR_WAV") != "audio.wav":
-                problemas["asr-e4b"].append(f"la app no recibió el ASR: {lanzado['entorno']}")
-            carpetas.append("asr-e4b")
-        print(correr(entorno, AQUI / "resumir.py", *carpetas, "--carpeta", salida, "--salida", tmp / "resumen.json"))
-        if not json.loads((tmp / "resumen.json").read_text(encoding="utf-8"))["corridas"]:
-            problemas["resumen"] = ["vacío"]
+        sh(entorno, "127.0.0.1", "UDID-FALSO", "app.falsa", salida)
+        problemas = {"asr-e4b": verificar(salida / "asr-e4b", *E4B)}
+        lanzado = json.loads(Path(ESTADO["lanzamientos"]).read_text(encoding="utf-8").splitlines()[-1])
+        if lanzado["entorno"].get("ASR_WAV") != "audio.wav":
+            problemas["asr-e4b"].append(f"la app no recibió el ASR: {lanzado['entorno']}")
+        print(correr(entorno, AQUI / "resumir.py", "asr-e4b", "--carpeta", salida, "--salida", tmp / "resumen.json"))
+        resumen = json.loads((tmp / "resumen.json").read_text(encoding="utf-8"))
+        if "asr-e4b" not in resumen["corridas"] or len(resumen["regla"]) != 4:
+            problemas["resumen"] = [f"corridas {list(resumen['corridas'])}, regla {resumen['regla']}"]
         malos = {k: v for k, v in problemas.items() if v}
         for k, v in malos.items():
             print("MAL", k, v)
