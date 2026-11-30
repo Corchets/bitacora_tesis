@@ -26,8 +26,10 @@ description: Redacta y revisa tesis, trabajos finales e informes experimentales 
 
 ## Figuras
 
-- Todas las figuras comparten un estilo: el de `docs/tesis/figuras.css`. Cada figura es un `docs/tesis/figura-N-M.html`
-  que se pasa a PNG con `python3 docs/tesis/dibujar_figuras.py`. No usar Mermaid ni otro estilo de diagrama.
+- Hay dos tipos de figura. Los diagramas (arquitectura, recorridos, etapas) son `docs/tesis/figura-N-M.html` con el
+  estilo de `docs/tesis/figuras.css`, que se pasan a PNG con `python3 docs/tesis/dibujar_figuras.py`. Los gráficos de
+  datos salen de `docs/tesis/figuras/generar_figuras.py`, que lee cada cifra de su corrida (reglas en el §1 del
+  esqueleto). No usar Mermaid ni imágenes hechas a mano.
 - El estilo: cajas redondeadas con el nombre en negrita y una o dos líneas de detalle debajo, flechas negras con una
   etiqueta corta que dice qué pasa de una caja a la otra, grupos con borde punteado y título, y una leyenda al pie
   que explica cada color. Los colores tienen el mismo significado en todas las figuras (por ejemplo, verde es siempre
