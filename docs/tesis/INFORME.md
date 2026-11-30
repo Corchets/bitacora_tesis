@@ -2911,7 +2911,8 @@ un puntaje a cada clase en un solo paso. Así podría estimarse el riesgo a part
 modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5. Si E4B no entrara en el
 teléfono (sección 11.6), el mismo ajuste se aplicaría a E2B.
 
-Sim y Kim (2025) ajustaron con LoRA una variante de Llama 3 para clasificar transcripciones en coreano. Usaron
+Sim y Kim (2025), en el preprint *Detecting Voice Phishing with Precision*, ajustaron con LoRA una variante de
+Llama 3 para clasificar transcripciones en coreano. Usaron
 criterios explícitos de vishing y combinaron puntajes de distintos bloques para decidir sobre la llamada completa.
 El antecedente aporta una forma de adaptar un modelo a la tarea y de probarlo con llamadas legítimas difíciles.
 
