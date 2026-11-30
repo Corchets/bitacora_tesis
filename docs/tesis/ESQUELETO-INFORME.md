@@ -44,12 +44,15 @@ El resto describe el sistema, cómo se midió y qué dio.
 
 - Se generan con [`figuras/generar_figuras.py`](figuras/generar_figuras.py), una función por figura que lee sus datos
   de la corrida que los produjo. No se agregan imágenes hechas a mano ni gráficos con otro estilo.
-- Todos usan el estilo común del script: PNG a 300 ppp del ancho del texto, rótulos en español con coma decimal y
-  legibles en escala de grises. La configuración adoptada va siempre con el mismo color de acento y las alternativas,
-  en grises.
-- Sin título dentro de la imagen. Debajo, en el texto, va «*Figura N.M. Título.*» con la nota que haga falta, como en
-  el resto del informe, y la figura se suma al índice de figuras.
-- Las figuras Mermaid de arquitectura y de etapas son diagramas, no datos, y quedan fuera de esta regla.
+- Todos usan el estilo común del script, que es el mismo de los diagramas ([`figuras.css`](figuras.css)): PNG a 300 ppp
+  del ancho del texto, letra sin serifa de 8 pt o más, la paleta de los diagramas y rótulos en español con coma
+  decimal. Se leen también en escala de grises, porque cada serie lleva trama, marcador o trazo distinto. La
+  configuración adoptada va siempre en naranja, el color del detector en los diagramas.
+- Sin título dentro de la imagen. El rótulo va en el texto, en APA 7, para figuras y tablas: arriba, «**Figura N.M**» y
+  en la línea siguiente el título en cursiva, sin punto final; debajo, «*Nota.*» con las aclaraciones que hagan falta.
+  La figura se suma al índice de figuras.
+- Los diagramas de arquitectura y de etapas no son datos: son `figura-N-M.html` con el estilo de
+  [`figuras.css`](figuras.css), dibujados a PNG con [`dibujar_figuras.py`](dibujar_figuras.py). No se usa Mermaid.
 
 ## 2. Estructura y presupuesto
 

@@ -1,0 +1,49 @@
+/* Estilo común de las figuras del informe. Lo usan todas las figura-*.html; dibujar_figuras.py las pasa a PNG. */
+:root {
+  --azul: #eaf0fa;  --azul-borde: #7f93b5;
+  --naranja: #fdf0e2; --naranja-borde: #c49a6c;
+  --verde: #e7f4ea; --verde-borde: #7fae8c;
+  --gris: #f3f3f3; --gris-borde: #9a9a9a;
+  --texto: #1b1b1b; --texto-suave: #4a4a4a;
+  --linea: #2b2b2b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body {
+  width: 900px; padding: 20px 22px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--texto);
+}
+
+/* Caja: título en negrita y una o dos líneas de detalle. */
+.caja {
+  border: 1.5px solid var(--azul-borde); background: var(--azul); border-radius: 7px;
+  padding: 11px 16px 12px; position: relative;
+}
+.caja b { display: block; font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.caja span { display: block; font-size: 16.5px; line-height: 1.35; color: var(--texto-suave); }
+.caja.naranja { border-color: var(--naranja-borde); background: var(--naranja); }
+.caja.verde { border-color: var(--verde-borde); background: var(--verde); }
+.caja.gris { border-color: var(--gris-borde); background: var(--gris); }
+
+/* Grupo: contenedor punteado con título. */
+.grupo { border: 1.5px dashed #a9a9a9; border-radius: 9px; padding: 12px 18px 16px; }
+.grupo > h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+
+/* Flecha vertical entre cajas, con etiqueta opcional a la derecha. */
+.flecha { display: flex; align-items: center; height: 34px; padding-left: 50%; position: relative; }
+.flecha::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 7px; border-left: 2px solid var(--linea); }
+.flecha::after {
+  content: ""; position: absolute; left: calc(50% - 6px); bottom: 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid var(--linea);
+}
+.flecha em { font-style: normal; font-size: 16.5px; color: var(--texto-suave); margin-left: 16px; }
+
+/* Leyenda al pie. */
+.leyenda { display: flex; gap: 34px; margin-top: 18px; font-size: 16.5px; flex-wrap: wrap; row-gap: 6px; color: var(--texto-suave); }
+.leyenda i {
+  display: inline-block; width: 18px; height: 13px; border-radius: 4px; vertical-align: -2px; margin-right: 7px;
+  border: 1.5px solid var(--azul-borde); background: var(--azul);
+}
+.leyenda i.naranja { border-color: var(--naranja-borde); background: var(--naranja); }
+.leyenda i.verde { border-color: var(--verde-borde); background: var(--verde); }
+.leyenda i.gris { border-color: var(--gris-borde); background: var(--gris); }

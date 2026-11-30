@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="figuras.css">
+<style>
+  .linea-tiempo {
+    display: grid; grid-template-columns: 54px 1fr 1fr 1.25fr; column-gap: 16px; row-gap: 14px; position: relative;
+  }
+  .carril { text-align: center; font-size: 18px; font-weight: 600; padding: 9px; border-radius: 7px;
+            border: 1.5px solid var(--gris-borde); background: #fff; }
+  .carril.sistema { border-color: var(--naranja-borde); background: var(--naranja); }
+  /* líneas de vida punteadas detrás de las cajas */
+  .vida { grid-row: 1 / span 9; align-self: stretch; justify-self: center; border-left: 2px dashed #c9c9c9;
+          z-index: 0; margin-top: 46px; }
+  .caja { z-index: 1; }
+  .dicho { background: #fff; border-color: var(--gris-borde); display: flex; align-items: center; }
+  .dicho b { font-weight: 500; font-style: italic; font-size: 18px; margin: 0; }
+  .tiempo { grid-column: 1; grid-row: 2 / span 8; position: relative; }
+  .tiempo::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 10px; border-left: 2px solid var(--linea); }
+  .tiempo::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: 0;
+                   border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--linea); }
+  .tiempo span { position: absolute; top: 0; left: 0; width: 100%; text-align: center; background: #fff;
+                 font-size: 16.5px; color: var(--texto-suave); padding: 2px 0; }
+  .c1 { grid-column: 2; } .c2 { grid-column: 3; } .c3 { grid-column: 4; }
+</style></head>
+<body>
+  <div class="linea-tiempo">
+    <div class="vida" style="grid-column:2"></div>
+    <div class="vida" style="grid-column:3"></div>
+    <div class="vida" style="grid-column:4"></div>
+
+    <div class="carril c1" style="grid-row:1">Quien llama</div>
+    <div class="carril c2" style="grid-row:1">Persona protegida</div>
+    <div class="carril c3 sistema" style="grid-row:1">Sistema</div>
+    <div class="tiempo"><span>tiempo</span></div>
+
+    <div class="caja dicho c1" style="grid-row:2"><b>«Le hablo del área de seguridad del banco»</b></div>
+    <div class="caja dicho c2" style="grid-row:3"><b>«Sí, ¿qué pasó?»</b></div>
+    <div class="caja naranja c3" style="grid-row:3">
+      <b>Cierra el turno · consulta 1</b><span>riesgo bajo: sigue escuchando</span></div>
+
+    <div class="caja dicho c1" style="grid-row:4"><b>«Hay un movimiento que tenemos que frenar ya»</b></div>
+    <div class="caja dicho c2" style="grid-row:5"><b>«¿Y qué tengo que hacer?»</b></div>
+    <div class="caja naranja c3" style="grid-row:5">
+      <b>Cierra el turno · consulta 2</b><span>el riesgo llega al umbral de 0,3</span></div>
+    <div class="caja verde c2 c3" style="grid-row:6; grid-column: 3 / span 2">
+      <b>Aviso en pantalla</b><span>aparece enseguida, sin esperar el motivo</span></div>
+    <div class="caja naranja c3" style="grid-row:7">
+      <b>Segunda consulta · el motivo</b><span>una frase breve que se agrega al aviso cuando llega</span></div>
+
+    <div class="caja dicho c1" style="grid-row:8"><b>«Le va a llegar un código, léamelo»</b></div>
+    <div class="caja gris c3" style="grid-row:8">
+      <b>Sin consulta</b><span>ya hubo aviso en esta llamada</span></div>
+  </div>
+
+  <div class="leyenda">
+    <span><i style="background:#fff;border-color:var(--gris-borde)"></i>lo que dice cada persona</span>
+    <span><i class="naranja"></i>consulta al detector (procesamiento por eventos)</span>
+    <span><i class="verde"></i>lo que ve la persona</span>
+    <span><i class="gris"></i>sin consulta</span>
+  </div>
+</body></html>

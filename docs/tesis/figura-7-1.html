@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="figuras.css">
+<style>
+  /* Las barras se ubican con las fechas de data-desde y data-hasta (ver el script del final). */
+  .gantt { display: grid; grid-template-columns: 330px 1fr; row-gap: 8px; }
+  .eje { grid-column: 2; position: relative; height: 26px; border-bottom: 1.5px solid var(--linea); }
+  .eje span { position: absolute; bottom: 5px; transform: translateX(-50%); font-size: 16.5px; color: var(--texto-suave); }
+  .eje span::after { content: ""; position: absolute; left: 50%; top: 22px; height: 6px; border-left: 1.5px solid var(--linea); }
+  .seccion { grid-column: 1 / span 2; font-size: 17px; font-weight: 600; margin-top: 12px;
+             border-top: 1.5px dashed #a9a9a9; padding-top: 10px; }
+  .etapa { grid-column: 1; font-size: 16.5px; align-self: center; padding-right: 12px; }
+  .pista { grid-column: 2; position: relative; height: 36px; background:
+           repeating-linear-gradient(90deg, transparent 0, transparent calc(var(--semana) - 1px), #ececec calc(var(--semana) - 1px), #ececec var(--semana)); }
+  .barra { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; border: 1.5px solid var(--azul-borde);
+           background: var(--azul); }
+  .fecha { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 10px;
+           font-size: 16.5px; color: var(--texto-suave); white-space: nowrap; }
+  .naranja .barra { border-color: var(--naranja-borde); background: var(--naranja); }
+  .verde .barra { border-color: var(--verde-borde); background: var(--verde); }
+</style></head>
+<body>
+  <div class="gantt" id="g" data-inicio="2026-08-31" data-fin="2026-11-30">
+    <div></div><div class="eje" id="eje"></div>
+
+    <div class="seccion">Explorar</div>
+    <div class="etapa">1. Investigación y prefactibilidad</div>
+    <div class="pista"><div class="barra" data-desde="2026-09-02" data-hasta="2026-09-23"></div></div>
+    <div class="etapa">2. Laboratorio inicial</div>
+    <div class="pista"><div class="barra" data-desde="2026-09-24" data-hasta="2026-10-12"></div></div>
+
+    <div class="seccion">Construir</div>
+    <div class="etapa">3. Primeros componentes y línea base</div>
+    <div class="pista naranja"><div class="barra" data-desde="2026-10-13" data-hasta="2026-10-21"></div></div>
+    <div class="etapa">4. Corpus ampliado y elección del modelo</div>
+    <div class="pista naranja"><div class="barra" data-desde="2026-10-21" data-hasta="2026-10-31"></div></div>
+    <div class="etapa">5. Voz humana y demostración</div>
+    <div class="pista naranja"><div class="barra" data-desde="2026-10-26" data-hasta="2026-11-03"></div></div>
+
+    <div class="seccion">Revisar y medir</div>
+    <div class="etapa">6. Revisión crítica y configuración final</div>
+    <div class="pista verde"><div class="barra" data-desde="2026-11-04" data-hasta="2026-11-18"></div></div>
+    <div class="etapa">7. Mediciones en teléfonos</div>
+    <div class="pista verde"><div class="barra" data-desde="2026-11-06" data-hasta="2026-11-21"></div></div>
+    <div class="etapa">8. Evaluación final y exploración</div>
+    <div class="pista verde"><div class="barra" data-desde="2026-11-19" data-hasta="2026-11-23"></div></div>
+  </div>
+
+  <div class="leyenda">
+    <span><i></i>explorar</span>
+    <span><i class="naranja"></i>construir</span>
+    <span><i class="verde"></i>revisar y medir</span>
+  </div>
+
+<script>
+  const g = document.getElementById("g"), dia = 864e5;
+  const d = s => new Date(s + "T00:00:00Z");
+  const ini = d(g.dataset.inicio), fin = d(g.dataset.fin), total = (fin - ini) / dia;
+  const pct = f => (100 * ((d(f) - ini) / dia) / total) + "%";
+  const fmt = f => f.slice(8, 10) + "/" + f.slice(5, 7);
+  g.style.setProperty("--semana", (100 * 7 / total) + "%");
+  for (const b of document.querySelectorAll(".barra")) {
+    b.style.left = pct(b.dataset.desde);
+    b.style.width = `calc(${pct(b.dataset.hasta)} - ${pct(b.dataset.desde)})`;
+    const f = document.createElement("span");  // la fecha va a la derecha de la barra
+    f.className = "fecha";
+    const num = s => parseFloat(pct(s));
+    if (num(b.dataset.hasta) > 85) {  // cerca del borde derecho: la fecha va a la izquierda
+      f.style.right = (100 - num(b.dataset.desde)) + "%"; f.style.paddingLeft = "0"; f.style.paddingRight = "10px";
+    } else f.style.left = pct(b.dataset.hasta);
+    f.textContent = fmt(b.dataset.desde) + " – " + fmt(b.dataset.hasta);
+    b.parentNode.appendChild(f);
+  }
+  const eje = document.getElementById("eje");
+  for (let t = new Date(ini); t <= fin; t = new Date(+t + 14 * dia)) {  // fechas cada dos semanas
+    const s = t.toISOString().slice(0, 10), m = document.createElement("span");
+    m.style.left = pct(s); m.textContent = fmt(s); eje.appendChild(m);
+  }
+</script>
+</body></html>

@@ -74,6 +74,19 @@ def dibujar_mermaid(texto: str, carpeta: Path) -> str:
     return re.sub(r"```mermaid\n(.*?)```", reemplazo, texto, flags=re.S)
 
 
+def rotulos_pegados(texto: str) -> str:
+    """En el PDF, el rótulo APA (número y título) queda pegado a la figura o tabla que sigue: sin esto, typst puede
+    dejarlo solo al pie de una página."""
+    def escapar(s: str) -> str:
+        return re.sub(r"([#*_$@<>\\\[\]`])", r"\\\1", s)
+
+    def reemplazo(m: re.Match) -> str:
+        return (f"```{{=typst}}\n#block(sticky: true, breakable: false)[*{escapar(m.group(1))}* \\\n"
+                f"#emph[{escapar(m.group(2))}]]\n```\n")
+
+    return re.sub(r"^\*\*((?:Figura|Tabla) \d+\.\d+)\*\*\n\n\*(.+?)\*\n", reemplazo, texto, flags=re.M)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--con-marcas", action="store_true", help="deja las marcas de edición")
@@ -94,7 +107,9 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         texto = dibujar_mermaid(texto, Path(tmp))
         fuente = Path(tmp) / "informe.md"
-        fuente.write_text(texto, encoding="utf-8")
+        fuente.write_text(rotulos_pegados(texto), encoding="utf-8")
+        fuente_word = Path(tmp) / "informe-word.md"
+        fuente_word.write_text(texto, encoding="utf-8")
         comun = [
             "pandoc", str(fuente), "--from", "markdown+gfm_auto_identifiers", "--toc", "--toc-depth=2",
             "--resource-path", str(AQUI), "--metadata", "lang=es-AR", "--metadata", "toc-title=Índice general",
@@ -109,6 +124,7 @@ def main() -> None:
         )
         salto = Path(tmp) / "salto.xml"
         salto.write_text(SALTO_PAGINA_WORD, encoding="utf-8")
+        comun[1] = str(fuente_word)
         subprocess.run(comun + ["-B", str(salto), "-o", str(docx)], check=True)
     print(f"Listo: {pdf.relative_to(RAIZ)} y {docx.relative_to(RAIZ)}")
 

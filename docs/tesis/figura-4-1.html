@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="figuras.css">
+<style>
+  .par { position: relative; margin-right: 190px; }
+  .retorno {
+    position: absolute; left: 100%; top: 38px; bottom: 38px; width: 46px;
+    border: 2px dashed var(--linea); border-left: none; border-radius: 0 8px 8px 0;
+  }
+  .retorno::before {  /* punta hacia el detector */
+    content: ""; position: absolute; left: -2px; top: -8px;
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-right: 10px solid var(--linea);
+  }
+  .retorno em {
+    position: absolute; left: 60px; top: 50%; transform: translateY(-50%); width: 140px;
+    font-style: normal; font-size: 16.5px; line-height: 1.3; color: var(--texto-suave);
+  }
+  /* la flecha interna queda alineada con las demás */
+  .par .flecha { padding-left: calc(50% + 95px); }
+  .par .flecha::before { left: calc(50% + 95px); }
+  .par .flecha::after { left: calc(50% + 89px); }
+</style></head>
+<body>
+  <div class="caja gris">
+    <b>Activación · ¿llamada entrante de un número no agendado?</b>
+    <span>la aplicación lo decide con la dirección de la llamada y la agenda; el modelo no recibe esos datos</span>
+  </div>
+  <div class="flecha"><em>sí: el detector se activa para esta llamada</em></div>
+
+  <div class="grupo">
+    <h3>Tramo continuo, en streaming · el audio llega en bloques cortos</h3>
+    <div class="caja">
+      <b>Captura por canal</b>
+      <span>el audio de la persona protegida y el de quien llama, por separado, con su instante en el reloj de la llamada</span>
+    </div>
+    <div class="flecha"><em>bloques de audio de cada canal</em></div>
+    <div class="caja">
+      <b>Filtro de voz y corte de frases</b>
+      <span>cierra la frase cuando la energía (RMS) queda bajo 0,008 durante 0,8 s; Silero VAD descarta lo que no es voz</span>
+    </div>
+    <div class="flecha"><em>fragmentos con voz, cerrados al terminar una frase</em></div>
+    <div class="caja">
+      <b>Reconocimiento de voz · Parakeet TDT 0.6B v3</b>
+      <span>transcribe cada frase al cerrarse, en el dispositivo, con un solo modelo para los dos canales</span>
+    </div>
+  </div>
+  <div class="flecha"><em>texto de cada frase, con su canal y sus instantes</em></div>
+
+  <div class="grupo">
+    <h3>Tramo por eventos · una consulta por cada turno de quien llama</h3>
+    <div class="caja naranja">
+      <b>Armado de turnos</b>
+      <span>junta las frases con el rol de cada línea; cierra el turno cuando responde la persona protegida,
+        tras unos 2 s de silencio o a los 15 s de habla continua</span>
+    </div>
+    <div class="flecha"><em>transcripción acumulada hasta el cierre del turno</em></div>
+    <div class="par">
+      <div class="caja naranja">
+        <b>Detector · Gemma 4 E2B</b>
+        <span>prompt de intención + transcripción acumulada → riesgo entre 0 y 1</span>
+      </div>
+      <div class="flecha"><em>riesgo de esta consulta</em></div>
+      <div class="caja naranja">
+        <b>Política de aviso</b>
+        <span>avisa la primera vez que el riesgo llega a 0,3; un solo aviso por llamada;
+          un fallo se registra y no cuenta como «sin riesgo»</span>
+      </div>
+      <div class="retorno"><em>solo al avisar: segunda consulta, que pide el motivo</em></div>
+    </div>
+  </div>
+  <div class="flecha"><em>aviso inmediato; el motivo se agrega cuando llega</em></div>
+
+  <div class="caja verde">
+    <b>Aviso a la persona</b>
+    <span>aparece en pantalla sin interrumpir la llamada; si el motivo no llega, queda un texto de respaldo</span>
+  </div>
+
+  <div class="leyenda">
+    <span><i class="gris"></i>decisión previa a la llamada</span>
+    <span><i></i>procesamiento continuo del audio</span>
+    <span><i class="naranja"></i>procesamiento por eventos</span>
+    <span><i class="verde"></i>lo que ve la persona</span>
+  </div>
+</body></html>
