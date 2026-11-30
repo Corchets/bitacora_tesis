@@ -354,11 +354,9 @@ Git), que ya explica cómo implementar cada mejora; el comentario de trabajo fut
 
 Mientras sigan así, describir lo que pasó sin presentarlo como decisión tomada:
 
-- Las reglas escritas antes de correr
-  ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) no están aceptadas, aunque la
-  evaluación final se hizo con ellas. El alcance
-  ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) se aceptó el 2026-11-28, y los
-  casos que deja afuera van con sus propuestas en la sección 2.4.
+- El alcance ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) y las reglas
+  escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) están
+  aceptados: todos los ADR lo están desde el 2026-11-30. Los casos que el alcance deja afuera van en la sección 2.4.
 - La comparación con Gemini entra en el 8.10 como resultado exploratorio
   ([D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución), 2026-11-28). No es un modo del sistema.
 - La meta 80/15 es del equipo y no es criterio de aprobación: la evaluación final corrió sin criterios de aprobación.

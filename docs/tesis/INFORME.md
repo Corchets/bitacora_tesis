@@ -1542,10 +1542,9 @@ de leer los fallos de la reserva. Ninguna de estas pruebas cambió la configurac
 > **Estado: propuesta sin discutir.** La regla de pedido crítico y la lectura de los fallos de la evaluación final no
 > se discutieron en equipo.
 
-**Comparación con un modelo remoto.** Después de la evaluación se comparó también el detector con un modelo de
-lenguaje remoto, mucho más grande, sobre conversaciones de desarrollo. Sirve como referencia de cuánto se resigna al
-correr en el teléfono, y no forma parte del sistema: la conversación no sale del dispositivo. El resultado está en la
-sección 8.10.
+Después de la evaluación se comparó también el detector con un modelo de lenguaje remoto, mucho más grande, sobre
+conversaciones de desarrollo. La comparación sirve como referencia de cuánto se resigna al ejecutar en el teléfono y
+no forma parte del sistema. El resultado está en la sección 8.10.
 
 La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en el teléfono, el
 modelo genera solo el número del riesgo.

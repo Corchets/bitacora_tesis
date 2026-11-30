@@ -416,9 +416,9 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 
 **Decisiones que el equipo todavía no tomó** (describir lo que pasó; no darlas por resueltas):
 
-- El [ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) (reglas antes de correr) no
-  está aceptado: así lo dice su estado, aunque la evaluación final se hizo con él. El
-  [ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md) (alcance) se aceptó el 2026-11-28.
+- Los ADR [0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md) (alcance) y
+  [0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md) (reglas antes de correr) quedaron
+  aceptados el 2026-11-28 y el 2026-11-30. Ya no hay ADR sin aceptar.
 - La referencia con un modelo por API (#174) se corrió como exploración y entra en el informe (§8.10 del esqueleto), según D03 al 2026-11-28. No es un modo del sistema.
 - La meta 80/15 ([RNF-06 de CAP-03](CAP-03-REQUISITOS-Y-ANALISIS.md)) es idea del equipo;
   no es criterio de aprobación. La evaluación

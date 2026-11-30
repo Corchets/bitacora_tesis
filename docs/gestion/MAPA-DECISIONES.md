@@ -270,7 +270,7 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
     ([ADR 0004](../ingenieria/adr/0004-legitimas-entrantes-nuevas-y-test-aparte.md)). Luciano verificó las particiones el
     2026-11-11, en [#33](https://github.com/Corchets/bitacora_tesis/issues/33).
   - **Reglas para elegir:** escritas antes de correr, con la reserva mirada una sola vez
-    ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md), que sigue como propuesta sin discutir).
+    ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md), aceptado el 2026-11-30).
   - **Política de alerta:** un aviso por llamada, en la primera consulta con riesgo ≥ 0,3
     ([ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md)). Se consulta al cerrar cada turno de
     quien llama ([ADR 0007](../ingenieria/adr/0007-consulta-al-cerrar-cada-turno-de-otra.md)), con la salida cortada tras el riesgo

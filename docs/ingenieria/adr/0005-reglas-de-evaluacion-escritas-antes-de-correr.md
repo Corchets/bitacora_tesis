@@ -1,7 +1,7 @@
 # ADR 0005 — Elegimos con reglas escritas antes de correr y miramos la reserva una sola vez
 
 - **Fecha:** 2026-11-06
-- **Estado:** propuesta sin discutir
+- **Estado:** aceptada (2026-11-30)
 - **Participantes de la discusión:** Mateo Antenucci, en la segunda vuelta de
   [#143](https://github.com/Corchets/bitacora_tesis/issues/143). Junta prácticas que el equipo ya aplicaba, como aislar
   cada cambio (Luciano Grosso, 2026-11-04).
