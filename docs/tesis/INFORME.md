@@ -1334,8 +1334,11 @@ descartaron como objeto de estudio por tratarse de problemas distintos.
 ## 7.2. Laboratorio inicial
 
 La segunda etapa evaluó si el problema podía resolverse como una clasificación de texto con modelos livianos. Se
-probaron reglas de palabras clave, un clasificador lineal sobre pesos TF-IDF, un codificador preentrenado en español
-(RoBERTuito) con un clasificador encima y una cascada. En la cascada, el codificador resolvía los casos claros y
+probaron reglas de palabras clave, un clasificador lineal sobre pesos TF-IDF, RoBERTuito (Pérez et al., 2022) con un
+clasificador encima y una cascada. RoBERTuito es un codificador preentrenado con texto en español de redes sociales.
+Un codificador no genera texto: convierte cada frase en un vector de números que resume su contenido (sección 3.4).
+Sobre ese vector se entrenó una regresión logística, un clasificador simple, que decide si la frase pertenece a una
+estafa. Los pesos del codificador no se modificaron. En la cascada, el codificador resolvía los casos claros y
 derivaba los dudosos a un modelo de lenguaje pequeño, Llama 3.2 de mil millones de parámetros.
 
 La cascada empeoró al codificador solo. Al leer las llamadas turno por turno, el codificador detectó 12 de 16
@@ -1390,17 +1393,32 @@ estafas, contra 39 con la instrucción original (sección 8.5). El cambio se hab
 mirado y no se sostuvo en conversaciones nuevas. Desde entonces, la regla para decidir si un cambio se adopta se
 escribió antes de ejecutar cada experimento (sección 6.3.1).
 
-En la misma etapa se probaron otras tres ideas. Combinar las reglas y el modelo, con distintos umbrales y exigencias de
-persistencia, no alcanzó en ninguna de 517 configuraciones la meta que el equipo se había fijado entonces, 95 % de
-estafas detectadas con 5 % de falsas alarmas (sección 8.7). También se probó un reranker,
-bge-reranker-v2-m3, que puntúa la afinidad entre dos textos. Usado como detector sin entrenamiento, comparó la
+En la misma etapa se probaron otras tres ideas. La primera fue combinar detectores en lugar de elegir uno. Sin volver
+a ejecutar los modelos, se tomaron las respuestas ya guardadas de las reglas de palabras clave y del modelo de 2 mil
+millones de parámetros. Con ellas se calculó qué habría pasado con distintas formas de combinarlos:
+
+- avisar cuando avisan los dos;
+- avisar cuando avisa cualquiera;
+- avisar cuando el segundo confirma lo que marcó el primero.
+
+A cada forma se le probaron distintos umbrales de riesgo y la exigencia de que la alerta se repitiera en varias líneas
+seguidas. Contando cada detector solo y cada combinación, fueron 517 configuraciones. Para no elegir y medir con los
+mismos casos, la mejor se eligió con una mitad de las conversaciones y se midió en la otra. Con un tope de 20 % de
+falsas alarmas, ninguna combinación superó al modelo solo, que detectó 15 de 23 estafas de la segunda mitad, lejos del
+80 % buscado (sección 8.7).
+
+La segunda idea fue un reranker, bge-reranker-v2-m3, que puntúa la afinidad entre dos textos. Usado como detector sin entrenamiento, comparó la
 conversación con descripciones de estafas y midió el tema de la conversación, no la intención de quien llama
-(sección 8.2). Pedirle al modelo que escribiera solo el riesgo, en lugar de la respuesta completa, fue unas cinco veces
+(sección 8.2). La tercera fue pedirle al modelo que escribiera solo el riesgo, en lugar de la respuesta completa, lo que fue unas cinco veces
 más rápido en CPU, aunque con el modelo usado en esa prueba el riesgo solo no alcanzó como señal (sección 8.6).
 
-Para no consultar al modelo en cada línea se entrenó un filtro previo sobre el codificador de la etapa 2. El filtro
-examinaba cada línea y despertaba al modelo solo ante contenido sensible. Con ese filtro se compararon diez modelos
-sobre veinte conversaciones, en tres condiciones. La combinación de Gemma 4 E2B con el filtro avisó en las 10 estafas
+Para no consultar al modelo en cada línea se armó un filtro previo con el mismo esquema de la etapa 2: RoBERTuito sin
+modificar y una regresión logística encima. El filtro examinaba cada línea en unos 30 ms y despertaba al modelo de
+lenguaje solo ante contenido sensible. Se entrenó dos veces. La primera versión aprendió a separar estafas de legítimas
+con 5520 textos sintéticos cortos, cada uno leído por separado. La segunda se reentrenó para leer cada línea junto con
+lo dicho antes en la llamada, pero con ella el detector avisó en solo 2 de 10 estafas, y se descartó. Con el filtro se
+compararon diez modelos sobre veinte conversaciones, en tres condiciones: sin filtro, con la primera versión y con la
+segunda. La combinación de Gemma 4 E2B con el filtro avisó en las 10 estafas
 y en ninguna de las 10 legítimas, con 144 consultas en lugar de las 376 que requería consultar en cada línea
 (secciones 8.3 y 8.4). Sin el filtro, el mismo modelo dio una falsa alarma.
 
@@ -1437,7 +1455,7 @@ humana, observación que se repitió en la etapa 8 con las llamadas reales.
 ## 7.6. Revisión crítica y configuración final
 
 La sexta etapa comprobó si la configuración elegida con veinte conversaciones se sostenía en todo el conjunto de
-desarrollo. No se sostuvo. Sobre las 150 conversaciones, Gemma 4 E2B con el filtro previo detectó 51 de 75 estafas y
+desarrollo. No se sostuvo. Sobre las 150 conversaciones, Gemma 4 E2B con el filtro previo basado en RoBERTuito detectó 51 de 75 estafas y
 avisó en 13 de 75 legítimas, lejos de la referencia del capítulo 2. Además, no avisó en ninguna de las 11 estafas que
 terminaban sin un pedido explícito. La revisión que siguió cuestionó varias decisiones que se daban por buenas.
 
@@ -1446,7 +1464,7 @@ diferencia de ese tamaño se trató como ruido (sección 8.9). Tres versiones nu
 el resultado. Al analizar catorce condiciones en conjunto, la conversación explicó el 82 % de la variación y la
 condición, el 2 % (sección 8.5). Seguir ajustando la redacción no prometía mejoras.
 
-**El filtro previo.** Al revisar una por una las falsas alarmas que el filtro evitaba, se vio que siete desaparecían
+**El filtro previo basado en RoBERTuito.** Al revisar una por una las falsas alarmas que el filtro evitaba, se vio que siete desaparecían
 porque el filtro no despertaba al modelo ante una línea sensible. No se trataba de un filtrado correcto, sino de un
 punto ciego. El filtro se había entrenado para distinguir estafas de legítimas, cuando lo que hacía falta era dejar
 pasar todo lo sensible, también en las legítimas. La pista que el filtro le agregaba al modelo, además, le hacía perder
@@ -1495,7 +1513,7 @@ La séptima etapa midió si el detector cabía en un teléfono y respondía a ti
 revisión de la configuración, y sus resultados influyeron en ella.
 
 La primera medición se hizo en un teléfono de gama media, un Samsung Galaxy A56, con la configuración vigente en ese
-momento, que incluía el filtro previo, y sin aceleración gráfica. Con la respuesta completa del modelo, cada actualización tardó 7,85 s de mediana, demasiado
+momento, que incluía el filtro previo basado en RoBERTuito, y sin aceleración gráfica. Con la respuesta completa del modelo, cada actualización tardó 7,85 s de mediana, demasiado
 para una conversación. Esa medición motivó el corte de la salida descrito en la etapa 6. Con la configuración ya
 recortada, la mediana bajó a 3,60 s por consulta, todavía por encima del criterio de prefactibilidad. Mostrar el aviso
 sin esperar el motivo, que tardaba unos 11 s, adelantó el primer aviso de 13,8 a 3,7 s. Otros ajustes del motor, como
@@ -1561,7 +1579,7 @@ La Tabla 7.1 resume, por componente, la primera versión que funcionó, la versi
 |---|---|---|---|
 | Familia de detector | Clasificador de texto, con una cascada hacia un modelo pequeño | Un modelo de lenguaje que lee toda la conversación disponible | La cascada empeoró al clasificador solo: la evidencia está en la dirección de la conversación (etapa 2) |
 | Modelo | Qwen 3.5, en tres tamaños | Gemma 4 E2B | Fue el mejor de diez modelos, y un modelo más grande no fue mejor (etapas 3 y 4) |
-| Filtro previo | Un clasificador liviano que despierta al modelo | Sin filtro | Las falsas alarmas que evitaba eran un punto ciego (etapa 6) |
+| Filtro previo | RoBERTuito con una regresión logística, que despierta al modelo | Sin filtro | Las falsas alarmas que evitaba eran un punto ciego (etapa 6) |
 | Pregunta de la instrucción | ¿Hay un pedido peligroso? | ¿Cuál es la intención de quien llama?, con el alcance y los consejos oficiales | El detector de pedidos avisa en el pedido y no reconoce las estafas sin pedido (etapa 6) |
 | Salida del modelo | Riesgo, alerta, motivo y evidencia en cada consulta | Solo el riesgo; el motivo, en otra consulta y solo al avisar | La respuesta completa no entraba en el tiempo disponible en el teléfono (etapas 6 y 7) |
 | Momento de la consulta | En cada línea | Al cerrar cada turno de quien llama | Menos consultas, sin perder avisos (etapa 6) |
