@@ -65,6 +65,7 @@ author:
 - [Tabla 9.4. Consultas al detector y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
 - [Tabla 9.5. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
 - [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final](#97-pruebas-posteriores-a-la-evaluación).
+- [Tabla 10.1. Objetivos específicos, qué se hizo y en qué medida se cumplieron](#102-cumplimiento-de-los-objetivos).
 
 # Resumen
 
@@ -177,7 +178,7 @@ Google Scam Detection y la función de advertencia en equipos Samsung Galaxy com
 local durante una llamada. Kauto, un proyecto uruguayo, explora el análisis en vivo con una aplicación y la posibilidad
 de avisar a un familiar. Estas propuestas muestran distintas formas de intervenir. Su documentación pública describe
 cómo se presenta el aviso, aunque aporta información limitada para comparar cuándo aparece frente a un pedido riesgoso
-y con qué frecuencia se activa en llamadas legítimas (Google, s. f.; Samsung Electronics, 2025; Kauto, s. f.-a).
+y con qué frecuencia se activa en llamadas legítimas (Google, s. f.-b; Samsung Electronics, 2025; Kauto, s. f.-a).
 
 En investigación, se han estudiado modelos ajustados para clasificar transcripciones y métodos que actualizan el
 riesgo a medida que llega información. Las evaluaciones responden preguntas distintas según el idioma, los datos y el
@@ -626,7 +627,7 @@ dispara el aviso, dónde se procesa y quién puede intervenir.
 
 | Función | Qué analiza y dónde | Cuándo avisa y a quién |
 |---|---|---|
-| Google Scam Detection (Google, s. f., 2025) | Contenido de la llamada. El procesamiento es local en teléfonos Pixel compatibles. | Avisa durante la conversación a la persona que atiende, mediante notificación, sonido y vibración. |
+| Google Scam Detection (Google, s. f.-b, 2025) | Contenido de la llamada. El procesamiento es local en teléfonos Pixel compatibles. | Avisa durante la conversación a la persona que atiende, mediante notificación, sonido y vibración. |
 | Advertencia de Samsung Galaxy (Samsung Electronics, 2025) | Contenido de llamadas con números desconocidos. El análisis se realiza en el equipo. | Muestra a la persona dos niveles de advertencia durante la llamada, según el riesgo detectado. |
 | Kauto, primera versión anunciada para Google Play (Kauto, s. f.-a) | Consulta el número entrante contra una lista de reportes. | Avisa antes de atender cuando el número aparece denunciado. |
 | Kauto, piloto de análisis en vivo (Kauto, s. f.-a, s. f.-b) | Usa el altavoz y procesa el audio y el texto con proveedores externos. | Puede advertir durante la llamada y avisar a un familiar designado. |
@@ -642,7 +643,7 @@ La función de Google analiza el contenido de la llamada en el teléfono. Cuando
 una notificación, sonido y vibración. Requiere activación previa y emite un tono audible para informar a ambos
 interlocutores de que está habilitada. Google indica que el audio y la transcripción se procesan en el dispositivo
 sin conservarse ni enviarse fuera de él. La disponibilidad depende del equipo, del país y de la tarjeta SIM. La
-documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.; Google, 2025).
+documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.-b; Google, 2025).
 Samsung también documentó una función integrada en la aplicación Teléfono de equipos Galaxy compatibles, con dos
 niveles de aviso durante la llamada (Samsung Electronics, 2025). En Corea del Sur, además, operadores móviles ofrecen
 servicios de detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
@@ -688,7 +689,7 @@ El Código Penal también regula el acceso y la interceptación indebidos de com
 las telecomunicaciones (Ley 11.179, arts. 153, 153 bis y 197). La ejecución local aborda la exposición de los datos.
 Las obligaciones de informar a los participantes y las condiciones de un eventual despliegue requieren su propio
 análisis. Una medida de transparencia documentada es el tono audible que Google utiliza al comenzar la llamada y
-con intervalos mientras la función permanece activa (Google, s. f.).
+con intervalos mientras la función permanece activa (Google, s. f.-b).
 
 El acceso al audio de una llamada convencional está restringido en Android y en iOS. Android reserva el acceso
 directo al flujo telefónico para aplicaciones privilegiadas con el permiso correspondiente (Android Developers,
@@ -2650,6 +2651,122 @@ termine adoptando.
 
 ---
 
+# Capítulo 10. Conclusiones
+
+Un modelo de lenguaje pequeño, ejecutado en el teléfono y sin conexión, puede advertir sobre una estafa antes de que
+la persona cumpla lo que se le pide, en la mayoría de las conversaciones de las modalidades estudiadas. Un detector
+más simple, que avisa apenas aparece una palabra como «código», «clave» o «transferí», avisó en más estafas que el
+modelo, pero también en la mayoría de las llamadas legítimas: el aporte del modelo es distinguir esas llamadas.
+
+## 10.1. Qué se construyó
+
+Se construyó un detector incremental de vishing pensado para ejecutarse en el teléfono. Cada vez que quien llama
+cierra un turno, Gemma 4 E2B lee la transcripción acumulada de la llamada y estima el riesgo. La primera vez que el
+riesgo alcanza el umbral, el sistema avisa y genera un motivo breve en una consulta aparte (capítulo 4). Para elegir y
+medir esa configuración se armó un corpus de conversaciones en español con modalidades documentadas en la Argentina,
+separado en un conjunto de desarrollo y una reserva que solo se consultó en la evaluación final. Se sumaron
+transcripciones traducidas de llamadas reales de otros dos orígenes (sección 6.3). Sobre ese material se compararon
+reconocedores de voz, familias de detector, modelos, instrucciones, formatos de salida y políticas de aviso
+(capítulo 8). Una demostración con una llamada por internet recorrió el camino desde el audio hasta el aviso, y en un
+teléfono de gama alta se comprobó que el detector responde dentro del turno de la conversación (secciones 7.5 y 9.5).
+
+## 10.2. Cumplimiento de los objetivos
+
+La Tabla 10.1 resume qué se hizo para cada objetivo específico de la sección 2.2, dónde se presenta y en qué medida
+se cumplió.
+
+**Tabla 10.1**
+
+*Objetivos específicos, qué se hizo y en qué medida se cumplieron*
+
+| Objetivo | Qué se hizo | Dónde | Grado |
+|---|---|---|---|
+| 1. Caracterizar las situaciones de interés | Se relevaron las modalidades de vishing documentadas en la Argentina, los sistemas de detección existentes y las restricciones de privacidad y de acceso al audio | Capítulo 3 y sección 2.5 | Cumplido |
+| 2. Preparar una referencia de evaluación | Se construyó un corpus con estafas y legítimas, separado en desarrollo y reserva, y se definieron criterios para anotar el primer pedido riesgoso y el primer cumplimiento | Secciones 6.3.2 y 6.3.4 | Cumplido en parte |
+| 3. Comparar enfoques de detección incremental | Se compararon reglas de palabras clave, clasificadores de texto y modelos de lenguaje con lo dicho hasta cada consulta, y la configuración elegida se midió sobre la reserva | Secciones 8.2 a 8.7 y capítulo 9 | Cumplido |
+| 4. Caracterizar el reconocimiento de voz y la ejecución local | Se compararon reconocedores con voz grabada y se midieron la latencia y la memoria en dos teléfonos. En el de gama alta, la configuración final cumplió el criterio de latencia | Secciones 8.1, 8.8 y 9.5 | Cumplido |
+| 5. Observar la integración en condiciones controladas | Una llamada por internet recorrió el camino desde el audio hasta el aviso con su motivo, y se documentaron las condiciones de la demostración | Secciones 4.6 y 7.5 | Cumplido |
+
+El segundo objetivo se cumplió en parte, por dos razones. Las marcas de pedido y de cumplimiento de la reserva son las
+que dejó el generador de las conversaciones, sin una revisión humana independiente ni una medida de acuerdo entre
+anotadores (sección 9.9). Además, las legítimas generadas no resultaron representativas del uso real: se escribieron
+difíciles a propósito, pero prolijas en la forma, y dieron muchas menos falsas alarmas que las legítimas reales
+(sección 9.6). La referencia sirve para comparar configuraciones entre sí, pero no para estimar cuántos avisos
+vería una persona.
+
+El objetivo general proponía caracterizar también, de forma aproximada, el consumo de batería. Ese consumo no se
+caracterizó. La única observación salió de una prueba más intensa que el uso habitual y no alcanza para estimarlo
+(sección 8.8).
+
+## 10.3. Respuesta a las preguntas de investigación
+
+**Detección incremental.** Con lo dicho hasta cada turno de quien llama, el detector avisó en unas tres de cada cuatro
+estafas generadas que no había visto, y en una de cada cuatro legítimas generadas. En las llamadas reales separó mucho
+menos: avisó en todas las estafas, como también lo hicieron las reglas, y en casi dos de cada tres legítimas de
+centros de atención (secciones 9.2 a 9.4). Lo elegido en desarrollo se sostuvo en la reserva, pero no se trasladó en
+la misma medida a las llamadas reales.
+
+**Anticipación.** En casi la mitad de las estafas con pedido, el aviso llegó antes de que se le pidiera algo a la
+persona. En tres de cada cuatro estafas con cumplimiento observable, llegó antes de que la persona entregara lo que le
+pedían (sección 9.8). La anticipación se midió en líneas de diálogo: muestra que hubo oportunidad de intervenir, pero
+no cuánto tiempo tuvo la persona para reaccionar.
+
+## 10.4. Qué se aprendió
+
+**Lo que adelanta el aviso es preguntar por la intención.** Pedirle al modelo que juzgue qué busca quien llama, en
+lugar de si ya hubo un pedido peligroso, adelantó el aviso. En la reserva, con las mismas falsas alarmas, más del doble
+de estafas avisaron antes del pedido (sección 9.4). La misma pregunta explica el error principal. El detector
+reacciona al tema de la llamada, como un banco, un código o una deuda, más que a lo que efectivamente se le pide a la
+persona. Por eso deja pasar pedidos dichos con otras palabras y avisa en legítimas que solo mencionan algo sensible
+(sección 9.6).
+
+**Para entrar en el teléfono, importó cuánto texto genera el modelo.** La demora de cada consulta bajó sobre todo al
+pedirle menos salida al modelo. La respuesta se corta después del riesgo y, en el teléfono, el modelo genera solo el
+número. El motivo se pide en una consulta aparte, solo cuando hay aviso (secciones 8.6 y 8.8). Mostrar el aviso sin
+esperar el motivo no cambia ninguna decisión del modelo y acorta el tiempo hasta la advertencia.
+
+**El límite está en la separación, no en el hardware.** El riesgo que escribe el modelo funciona como tres estados, y
+el umbral de aviso cae entre dos de ellos. Por eso las estafas sin aviso quedan a un escalón del umbral, y no hay un
+umbral intermedio que las recupere sin multiplicar las falsas alarmas (sección 9.2). Las instrucciones que se probaron
+después de la evaluación cambiaron cuánto avisa el detector, no a quién avisa (sección 9.7). Para separar mejor hace
+falta un puntaje continuo, que se obtendría ajustando el modelo, o una señal más precisa sobre el pedido
+(sección 9.10).
+
+**El entorno de ejecución forma parte de la configuración.** Con temperatura cero y semilla fija, repetir una corrida
+cambió algunas conversaciones, y cambiar el motor de inferencia o sus parámetros movió el riesgo en más líneas, casi
+siempre alrededor del umbral (sección 8.9). La misma configuración final, corrida en otra sesión, movió varios casos en
+las cifras de la evaluación (sección 9.7). Por eso dos condiciones se comparan en la misma sesión, y una mejora de pocos
+casos que no se repite no se da por buena.
+
+**Los datos generados no alcanzan para medir las falsas alarmas.** Las legítimas generadas tienen la estructura de una
+estafa en el contenido, pero son prolijas en la forma. Las legítimas reales, con idas y vueltas y ofertas de venta,
+dejaron al modelo a un escalón del aviso durante gran parte de la llamada y dieron más falsas alarmas en todos los
+tipos de llamada (secciones 9.3 y 9.6). Sin las llamadas reales, esa diferencia no se habría registrado.
+
+## 10.5. Limitaciones principales
+
+Cuatro límites acotan estas conclusiones. El primero está en los datos. El corpus propio es generado, y los conjuntos
+reales vienen de otros países y están traducidos. No hubo estafas reales argentinas, de modo que los resultados no se
+pueden extender a la población argentina (sección 9.9). El segundo está en las llamadas legítimas reales: el detector
+avisó en muchas más que en las generadas, y un aviso que aparece con frecuencia sin motivo pierde credibilidad ante la
+persona (secciones 9.3 y 9.10). El tercero es el hardware. El detector necesita un teléfono de gama alta con
+aceleración gráfica: en el teléfono de gama media que se probó, ninguna variante medida respondió dentro del criterio
+de latencia (secciones 8.8 y 9.5).
+
+El cuarto límite es el acceso al audio de la llamada. Una aplicación de terceros no puede analizar llamadas
+telefónicas reales. En Android, las fuentes de audio de una llamada están reservadas a aplicaciones privilegiadas del
+sistema (Android Developers, s. f.-a, s. f.-b). En iOS, el audio queda bajo el control de la aplicación que lleva la
+llamada (Apple Developer Technical Support, 2026). Además, Google Play prohíbe usar la interfaz de accesibilidad de
+Android para grabar el audio de una llamada (Google, s. f.-a). Por eso el recorrido completo se probó en una llamada
+por internet, y su uso en llamadas telefónicas depende de que lo integre un fabricante o el proveedor del sistema
+operativo (secciones 2.5 y 4.6).
+
+El trabajo deja un detector que avisa a tiempo en la mayoría de las estafas estudiadas, en un teléfono y sin que la
+conversación salga del dispositivo, y una evaluación que muestra dónde todavía falla: en las llamadas legítimas
+reales. El capítulo 11 propone cómo continuar desde ese punto.
+
+---
+
 # Capítulo 11. Mejoras futuras y hoja de ruta
 
 ## 11.2. Mejoras del detector
@@ -2703,16 +2820,16 @@ Recuperado el 29 de noviembre de 2026, de https://huggingface.co/datasets/AIxBlo
 Ampel, B., Samtani, S., & Chen, H. (2026). Automatically detecting voice phishing: A large audio model approach
 (VishGPT). *MIS Quarterly, 50*(2). https://aisel.aisnet.org/misq/vol50/iss2/9/ [1, 3]
 
-Android Developers. (s. f.-a). *MediaRecorder.AudioSource*. https://developer.android.com/reference/android/media/MediaRecorder.AudioSource [2, 3]
+Android Developers. (s. f.-a). *MediaRecorder.AudioSource*. https://developer.android.com/reference/android/media/MediaRecorder.AudioSource [2, 3, 10]
 
-Android Developers. (s. f.-b). *Sharing audio input*. https://developer.android.com/media/platform/sharing-audio-input [2, 3]
+Android Developers. (s. f.-b). *Sharing audio input*. https://developer.android.com/media/platform/sharing-audio-input [2, 3, 10]
 
 Apple. (s. f.). *Metal*. Apple Developer. Recuperado el 29 de noviembre de 2026, de
 https://developer.apple.com/metal/ [5]
 
 Apple Developer Technical Support. (2026, agosto). *Is there any supported API for a third party app to access live
 audio from a call it isn't itself carrying?* [Respuesta en foro]. Apple Developer Forums.
-https://developer.apple.com/forums/thread/841340 [2, 3]
+https://developer.apple.com/forums/thread/841340 [2, 3, 10]
 
 Axelsson, S. (2000). The base-rate fallacy and the difficulty of intrusion detection. *ACM Transactions on
 Information and System Security, 3*(3), 186–205. https://doi.org/10.1145/357830.357849 [3]
@@ -2769,7 +2886,10 @@ https://github.com/ggml-org/llama.cpp [5]
 Gobierno de la Nación Argentina. (2022). *Recomendaciones para evitar fraudes en WhatsApp*.
 https://www.argentina.gob.ar/sites/default/files/2022/07/recomendaciones_evitar_fraudes_whatsapp.pdf [1, 3]
 
-Google. (s. f.). *Use Scam Detection*. Ayuda de la app Teléfono. Recuperado el 29 de noviembre de 2026, de
+Google. (s. f.-a). *Permissions and APIs that access sensitive information*. Ayuda de Play Console. Recuperado el
+30 de noviembre de 2026, de https://support.google.com/googleplay/android-developer/answer/16558241 [10]
+
+Google. (s. f.-b). *Use Scam Detection*. Ayuda de la app Teléfono. Recuperado el 29 de noviembre de 2026, de
 https://support.google.com/phoneapp/answer/15654065 [1, 3]
 
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.

@@ -318,7 +318,8 @@ cómo se mediría y qué riesgos tiene.
 
 1. **Premisas que deja el trabajo:** lo que cualquier continuación debería dar por sentado. Por ejemplo: preguntar por
    la intención y no por el pedido, cortar la salida en el campo que decide, tratar el entorno de ejecución como parte
-   de la configuración y no dar por buena una mejora que no se repite.
+   de la configuración y no dar por buena una mejora que no se repite. Esas lecciones ya están desarrolladas en la
+   sección 10.4 del informe: el 11.1 las remite en una línea, sin repetirlas.
 2. **Mejoras del detector:** ajuste fino con LoRA para que la probabilidad del token sirva como puntaje
    ([#176](https://github.com/Corchets/bitacora_tesis/issues/176)); rediseñar el filtro previo para detectar lo
    sensible en vez de estafas ([#149](https://github.com/Corchets/bitacora_tesis/issues/149)); bajar la demora
