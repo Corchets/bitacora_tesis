@@ -3,13 +3,15 @@
 > **Estado: propuesta sin discutir.** Corrida del 2026-11-30 (Mateo, Colab T4, tag `colab/pedido-intencion`, commit
 > `5fba573`). Exploración posterior a la evaluación final. La regla está en el [README](README.md), escrita antes de
 > correr. Las tablas completas y los casos que cambian están en [`analisis-salida.md`](analisis-salida.md).
+> La línea del primer aviso de cada caso, por conjunto y prompt, está en [`avisos.json`](avisos.json). Las salidas crudas
+> de Colab no se guardan en el repositorio.
 
 **En una oración:** ninguno de los dos prompts cerró el hueco de los pedidos de código y de clave, así que la
 configuración queda como en la evaluación final.
 
 ## Control
 
-Las 15 corridas pasaron el control: el commit del tag, el mismo Ollama y digest, y los casos esperados. La humo de
+Las 15 corridas pasaron el control: el commit del tag, Ollama 0.40.14, el digest `b37049369adf…` de `gemma4:e2b-it-q4_K_M` y los casos esperados. La humo de
 formato pasó con los tres prompts (48 de 48 líneas). Las únicas consultas inválidas son de la zona gris, por contexto
 excedido en llamadas largas (19 a 23 de unas 600).
 
