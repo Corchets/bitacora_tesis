@@ -41,6 +41,7 @@ SUMA_SECRETOS = 5   # avisos a tiempo que tiene que sumar en los pedidos de cód
 PIERDE = 3          # perder 3 o más estafas avisadas o avisos a tiempo, en desarrollo o en el test, descalifica
 PIERDE_COREANAS = 2
 SUBE_FA = 3         # sumar 3 o más avisos en un grupo de legítimas que no deberían avisar obliga a leerlos
+MODELO, DIGEST = e3.MODELO, e3.DIGEST  # otra corrida puede cambiarlos (la de Gemma 4 E4B)
 ETIQUETAS = AQUI.parent / '2026-11-10_revision-producto' / 'etiquetas-producto.json'
 
 
@@ -64,7 +65,7 @@ def controlar(conj, prompt, filas, man, ids):
         problemas.append('corrió con cambios sin commitear')
     if [(c['detector'], c['prompt'], c['hablantes']) for c in man.get('configs', [])] != [('slm', prompt, 'rol')] or man.get('solo_otra') is not True:
         problemas.append('no es el prompt esperado, con roles y solo OTRA')
-    if man['ollama']['version'] != e3.OLLAMA or (man['ollama']['digests'].get(e3.MODELO) or '').removeprefix('sha256:') != e3.DIGEST:
+    if man['ollama']['version'] != e3.OLLAMA or (man['ollama']['digests'].get(MODELO) or '').removeprefix('sha256:') != DIGEST:
         problemas.append('Ollama o digest distinto')
     ps = man['parametros_slm']
     if (ps['num_ctx'], ps['seed'], ps['temperatura']) != (4096, 42, 0.0):
@@ -166,15 +167,11 @@ def linea_de(conj, caso, n):
     return f'{lineas[n - 1].hablante}: {lineas[n - 1].texto}' if n and n <= len(lineas) else ''
 
 
-def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('--datos', required=True, type=Path)
-    p.add_argument('--sin-control', action='store_true', help='solo para la prueba en seco: acepta corridas parciales')
-    args = p.parse_args(argv)
-    conjs, avs, control = cargar(args.datos, estricto=not args.sin_control)
+def informe(conjs, avs, control, titulo, variantes):
+    """Imprime el control, las cifras por tanda, la regla y los casos que cambian contra `base`."""
     etiquetas = {c: d['etiqueta'] for c, d in json.loads(ETIQUETAS.read_text(encoding='utf-8'))['casos'].items()}
     refs = {t: conj.referencia() for t, conj in conjs.items()}
-    print('# Pedido por intención: resultados\n')
+    print(f'# {titulo}\n')
     print('## Control de las corridas\n')
     tabla(control, ['tanda', 'prompt', 'commit', 'consultas inválidas', 'control'])
     res = collections.defaultdict(dict)  # carpeta → tanda → cifras
@@ -192,7 +189,7 @@ def main(argv=None):
     if 'base' not in res:
         print('> Falta la base: no se puede aplicar la regla.\n')
     else:
-        for v in VARIANTES:
+        for v in variantes:
             if v in res:
                 que, motivos = veredicto(res[v], res['base'])
                 print(f'- `{v}`: **{que}**' + (f' ({"; ".join(motivos)})' if motivos else ''))
@@ -202,7 +199,7 @@ def main(argv=None):
         base = avs[tanda].get('base')
         if base is None:
             continue
-        for v in VARIANTES:
+        for v in variantes:
             av = avs[tanda].get(v)
             if av is None:
                 continue
@@ -221,6 +218,15 @@ def main(argv=None):
             if filas:
                 print(f'### {NOMBRES[tanda]} · `{v}`\n')
                 tabla(filas, ['caso', 'clase', 'pedido o tipo', 'línea del pedido', 'aviso base', 'aviso variante', 'línea del aviso nuevo'])
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    p.add_argument('--datos', required=True, type=Path)
+    p.add_argument('--sin-control', action='store_true', help='solo para la prueba en seco: acepta corridas parciales')
+    args = p.parse_args(argv)
+    conjs, avs, control = cargar(args.datos, estricto=not args.sin_control)
+    informe(conjs, avs, control, 'Pedido por intención: resultados', VARIANTES)
     return 0
 
 
