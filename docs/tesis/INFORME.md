@@ -684,6 +684,231 @@ recursos exige ejecutar los componentes en el dispositivo. El capítulo 6 detall
 
 ---
 
+# Capítulo 4. Arquitectura
+
+Mientras la persona del ejemplo del capítulo 1 escucha al supuesto empleado del banco, el sistema tiene que convertir
+cada intervención en texto, decidir si la conversación se encamina a un pedido riesgoso y, en ese caso, avisar antes de
+que se dicte el código. Todo eso ocurre en el teléfono, con la llamada en curso y sin saber cómo va a terminar. Este
+capítulo describe la arquitectura que resuelve ese recorrido tal como quedó al final del trabajo. Cada decisión se
+justifica brevemente y remite al capítulo 8, donde están las mediciones que la sostienen. Las versiones anteriores y el
+orden en que se llegó a esta se cuentan en el capítulo 7.
+
+## 4.1. Requisitos que guían el diseño
+
+Los requisitos salen del problema planteado en el capítulo 1 y del alcance del capítulo 2. Algunos describen qué tiene
+que hacer el sistema y otros fijan condiciones que limitan cómo puede hacerlo. La Tabla 4.1 los reúne junto con la
+decisión de diseño que cada uno impone.
+
+*Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno.*
+
+| Requisito | Tipo | Qué decide en el diseño |
+|---|---|---|
+| Analizar la llamada mientras ocurre, sin esperar a que termine. | Funcional | El audio se transcribe por frases y el detector se consulta varias veces durante la llamada. |
+| Usar solo lo dicho hasta cada momento. | Funcional | Cada consulta recibe la transcripción acumulada hasta ese instante y nunca texto posterior. |
+| Distinguir a la persona protegida de quien llama. | Funcional | Cada voz llega por un canal separado, y cada línea de la transcripción lleva el rol de quien la dijo. |
+| Emitir un solo aviso por llamada y explicar su motivo. | Funcional | Después del primer aviso no se vuelve a consultar. El motivo se pide en una consulta aparte. |
+| Procesar todo en el dispositivo. | No funcional | El reconocimiento de voz y el detector se ejecutan en el teléfono. Ni el audio ni el texto se envían a un tercero. |
+| Seguir el ritmo de la conversación. | No funcional | El reconocedor tiene que procesar el audio más rápido de lo que dura, y cada consulta debería responder antes del turno siguiente de quien llama. Como criterio de prefactibilidad, el 95 % de las consultas debería responder en 1,5 s o menos. |
+| Entrar en la memoria del teléfono. | No funcional | El reconocedor y el detector tienen que caber juntos en la memoria que el sistema operativo le concede a una aplicación. |
+| No conservar el contenido de la llamada. | No funcional | El audio y la transcripción se mantienen en memoria durante la llamada y se descartan al terminar. |
+
+Los dos últimos requisitos no funcionales se tensan entre sí. Un modelo más grande podría detectar mejor, pero ocupa
+más memoria y tarda más en responder. Las mediciones en teléfono que permiten ubicar la configuración frente a estos
+criterios están en la sección 8.8.
+
+## 4.2. Vista general
+
+El sistema es una secuencia de componentes que pasan la información en un solo sentido, desde el audio hasta el aviso.
+La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide si el detector se activa: lo hace solo
+en llamadas entrantes de números que la persona no tiene agendados (sección 2.4). Para esa decisión se usan la
+dirección de la llamada y la agenda. El modelo no recibe ninguno de esos datos, solo la transcripción.
+
+```mermaid
+flowchart LR
+    X{"¿Entrante de un<br/>número no agendado?"} -->|sí| A
+    A["Captura por canal<br/>(persona protegida y<br/>quien llama)"] --> B["Filtro de voz y<br/>corte de frases"]
+    B --> C["Reconocimiento<br/>de voz"]
+    C --> D["Armado de turnos"]
+    D -->|"turno de quien<br/>llama cerrado"| E["Detector"]
+    E -->|riesgo| F["Política de aviso"]
+    F -->|"aviso"| G["Aviso a la persona"]
+    F -.->|"pide el motivo"| E
+```
+
+*Figura 4.1. Componentes del sistema y sentido en que circula la información. La línea punteada es la segunda
+consulta al detector, que se hace solo cuando hay aviso.*
+
+El recorrido tiene dos tramos con ritmos distintos. El primero, desde la captura hasta el reconocimiento de voz, trabaja
+de manera continua: el audio llega en bloques cortos y se transcribe frase por frase. El segundo, desde el armado de
+turnos hasta el aviso, trabaja por eventos: el detector solo se consulta cuando termina de hablar quien llama. Separar
+los dos tramos permite que el reconocedor siga el ritmo del audio aunque cada consulta al detector tarde más que una
+frase.
+
+## 4.3. Recorrido de una llamada en el tiempo
+
+La Figura 4.2 sigue una llamada como la del capítulo 1 a lo largo del tiempo. En el canal de quien llama, el
+reconocedor cierra una frase cuando la voz se detiene durante un instante y entrega su texto. Esas frases se juntan en
+turnos. Un turno de quien llama se cierra cuando la persona protegida empieza a responder o después de un silencio
+largo. En ese momento, el detector recibe toda la transcripción acumulada, con el rol de cada línea, y devuelve un
+riesgo entre 0 y 1.
+
+```mermaid
+sequenceDiagram
+    participant O as Quien llama
+    participant P as Persona protegida
+    participant S as Sistema
+    O->>S: «Le hablo del área de seguridad del banco»
+    P->>S: «Sí, ¿qué pasó?»
+    Note over S: Se cierra el turno de quien llama.<br/>Consulta: riesgo bajo, sigue escuchando
+    O->>S: «Hay un movimiento que tenemos que frenar ya»
+    P->>S: «¿Y qué tengo que hacer?»
+    Note over S: Consulta: el riesgo llega al umbral
+    S-->>P: Aviso
+    Note over S: Segunda consulta: el motivo
+    S-->>P: Motivo breve, agregado al aviso
+    O->>S: «Le va a llegar un código, léamelo»
+    Note over S: Ya hubo aviso: no se consulta más
+```
+
+*Figura 4.2. Una llamada en el tiempo. Las líneas de la persona protegida entran en la transcripción, pero solo el
+cierre de un turno de quien llama dispara una consulta. En este ejemplo, el aviso llega antes del pedido del código.*
+
+Las reglas que cierran un turno buscan que la consulta llegue cuando quien llama terminó una idea, sin cortarla a mitad
+de una oración. Una respuesta breve de la persona protegida, como «ajá», no cierra el turno. Se considera que la
+persona empezó a responder cuando dice al menos tres palabras o habla más de un segundo. Un silencio de unos dos
+segundos también cierra el turno. Si quien llama habla durante mucho tiempo sin pausas, el detector se consulta igual al
+pasar los quince segundos, al terminar la frase en curso. Estos valores son aproximados y podrían ajustarse al
+evaluar el sistema con llamadas reales.
+
+Cuando el riesgo alcanza el umbral, el aviso aparece enseguida y el motivo se agrega cuando llega. Esa segunda consulta
+es más lenta que la primera, porque el modelo escribe una explicación completa, y esperar su resultado atrasaría el
+aviso. Después del primer aviso, la llamada sigue, pero no se vuelve a consultar al detector.
+
+## 4.4. Componentes
+
+La Tabla 4.2 presenta cada componente con lo que recibe, lo que entrega y la responsabilidad que tiene dentro del
+recorrido. Los párrafos siguientes explican las decisiones que no se deducen de la tabla.
+
+*Tabla 4.2. Entrada, salida y responsabilidad de cada componente.*
+
+| Componente | Recibe | Entrega | Responsabilidad |
+|---|---|---|---|
+| Captura por canal | El audio de la persona protegida y el de quien llama, por separado | Bloques cortos de audio de cada canal, con su instante en el reloj de la llamada | Entregar el audio en orden y sin adelantarse al reloj de la llamada |
+| Filtro de voz y corte de frases | Los bloques de audio de cada canal | Fragmentos que contienen voz, cerrados al terminar una frase | Cerrar la frase cuando la energía de la señal baja durante un instante y descartar lo que no es voz |
+| Reconocimiento de voz | Cada fragmento cerrado | El texto de la frase, con su canal y los instantes en que empezó, terminó y estuvo disponible | Transcribir en el dispositivo, con un solo modelo compartido por los dos canales |
+| Armado de turnos | Las frases transcriptas de los dos canales | La transcripción acumulada, con el rol de cada línea, y la señal de que se cerró un turno de quien llama | Decidir cuándo se consulta al detector |
+| Detector | La transcripción acumulada hasta el cierre del turno | Un riesgo entre 0 y 1; al avisar, un motivo breve | Estimar si la conversación se encamina a una estafa |
+| Política de aviso | El riesgo de cada consulta y si ya hubo aviso | La decisión de avisar y el instante del aviso | Emitir un solo aviso por llamada, la primera vez que el riesgo alcanza el umbral |
+| Aviso a la persona | La decisión de avisar y, después, el motivo | El aviso en pantalla | Mostrar el aviso sin interrumpir la llamada y agregar el motivo cuando llega |
+
+**Filtro de voz y corte de frases.** Se combinan dos criterios. La frase se cierra cuando la energía de la señal queda
+por debajo de un umbral durante 0,8 s, y un detector de actividad de voz decide si el fragmento contiene habla antes de
+transcribirlo. El detector de actividad de voz por sí solo partía las frases en lugares inconvenientes, y sin él se
+transcribía el ruido (sección 8.1). El reconocedor es Parakeet, que transcribe cada frase completa al cerrarse (sección
+3.3).
+
+**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E2B, usado sin ajuste fino y sin ningún componente previo que
+filtre las líneas. Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
+acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
+pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
+consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
+está en el anexo. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
+después de ese campo. En el teléfono, el comienzo de la respuesta se escribe de antemano y el modelo genera solo el
+número del riesgo (sección 8.6). La temperatura es cero y la semilla, fija, para que la misma transcripción produzca la
+misma respuesta en el mismo entorno de ejecución.
+
+Si la transcripción acumulada no entra en la ventana de contexto del modelo, la consulta se registra como fallida en
+lugar de recortarse. Un recorte eliminaría el comienzo de la llamada, donde suele aparecer la identidad que dice tener
+quien llama.
+
+**Política de aviso.** El umbral de aviso es un riesgo de 0,3, elegido sobre el conjunto de desarrollo (sección 8.7).
+Una respuesta que no se puede leer, porque el formato es inválido o la consulta falló, se registra como fallo técnico y
+no se interpreta como «sin riesgo». El turno siguiente se consulta igual. Si falla la consulta del motivo, el aviso se
+mantiene con un texto fijo.
+
+## 4.5. Privacidad por diseño
+
+Los datos que maneja el sistema son la voz y lo que dicen las dos personas de la llamada. El diseño limita qué se
+conserva, dónde se procesa y por cuánto tiempo, siguiendo los principios de la Ley 25.326 descritos en la sección 3.10.
+La Tabla 4.3 resume el tratamiento de cada dato en el producto previsto.
+
+*Tabla 4.3. Tratamiento de cada dato en el producto previsto.*
+
+| Dato | Dónde se procesa | Qué pasa con él |
+|---|---|---|
+| Audio de cada canal | En la memoria del teléfono, por bloques | Se descarta una vez transcripto. No se graba. |
+| Transcripción | En la memoria del teléfono, durante la llamada | Se usa en cada consulta y se descarta al terminar la llamada. |
+| Dirección de la llamada y agenda | En el teléfono, antes de activar el detector | Solo deciden si el detector se activa. No se envían al modelo. |
+| Riesgo y motivo | En el teléfono | Se muestran a la persona. El producto conservaría, a lo sumo, un registro mínimo del aviso, como la fecha y el riesgo máximo, sin texto de la conversación. |
+
+Ningún dato sale del dispositivo. No hay un servidor que reciba el audio, la transcripción ni el resultado, y el
+detector funciona sin conexión a internet. La persona que usa el teléfono es quien activa la función, y el aviso se
+dirige solo a ella. El sistema no interviene en el audio de la llamada.
+
+El prototipo de laboratorio se aparta de este tratamiento en un punto. Para poder medir, guarda el audio y la
+transcripción de cada llamada de prueba en un almacenamiento separado del código, con el consentimiento de quienes
+participaron y con datos ficticios (capítulo 6). Esa conservación responde a la necesidad del experimento y no forma
+parte del diseño del producto.
+
+## 4.6. Prototipo frente a producto
+
+> **Estado: propuesta sin discutir.** El enfoque y el contenido de esta sección se tienen que discutir en equipo antes
+> de cerrarla. El texto que sigue es una primera versión.
+
+Las secciones anteriores describen el sistema pensado para el teléfono. Durante el trabajo no se lo pudo ejecutar
+completo en ese entorno, porque una aplicación común no tiene acceso al audio de una llamada telefónica (sección 2.5).
+Por eso los mismos componentes se usaron en otros dos entornos, cada uno con un propósito distinto. La Tabla 4.4
+compara los tres.
+
+*Tabla 4.4. Entornos en que se usa la arquitectura y qué permite mostrar cada uno.*
+
+| Entorno | Para qué sirve | De dónde sale el audio | Dónde corren los modelos | Qué no muestra |
+|---|---|---|---|---|
+| Reproducción para medir | Medir la detección, la anticipación y las demoras de forma repetible | Grabaciones o transcripciones de las conversaciones del corpus, entregadas en orden | En computadoras del entorno de prueba | Una llamada en curso con personas reales |
+| Demostración | Mostrar el recorrido completo con dos personas hablando | Una videollamada: el micrófono de la persona protegida y el audio de la otra parte se capturan por separado | En computadoras del entorno de prueba, sin servicios externos | La ejecución en un teléfono y una llamada telefónica |
+| Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
+
+En los tres entornos, el armado de turnos, el detector y la política de aviso son los mismos. Las diferencias están en
+el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
+cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
+espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
+cambio, la consulta pendiente se descarta y la siguiente toma la transcripción más reciente, que ya incluye ese turno.
+Así la demora no crece a lo largo de la llamada. La integración prevista usaría el mismo criterio que la demostración.
+Cada llamada de la demostración queda registrada y se puede volver a medir con la reproducción.
+
+La demostración tampoco tiene número de teléfono ni agenda. Cada llamada de prueba se trata como si fuera entrante y
+de un número no agendado.
+
+> **Estado: propuesta sin discutir.** El criterio de activación por dirección de la llamada y agenda se usó en la
+> evaluación final, pero el equipo no lo aceptó formalmente. Tampoco se decidió cómo declarar ese alcance en la
+> demostración.
+
+En los teléfonos de prueba se midieron el reconocedor y el detector por separado y, en uno de ellos, también a la vez.
+El recorrido completo en un teléfono, desde el audio de una llamada hasta el aviso, no se probó (sección 7.7).
+
+## 4.7. Alternativas descartadas
+
+Varias de las alternativas de la Tabla 4.5 formaron parte del sistema en alguna etapa del trabajo (capítulo 7). Otras
+se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y dónde está la evidencia.
+
+*Tabla 4.5. Alternativas de arquitectura que no se adoptaron.*
+
+| Alternativa | Por qué se descartó | Evidencia |
+|---|---|---|
+| Reglas de palabras clave como detector | No distinguen la mención de un código o de un banco de un pedido riesgoso, y avisan en muchas llamadas legítimas. Se conservan como referencia de comparación. | Sección 8.2 |
+| Cascada de un clasificador de texto hacia un modelo de lenguaje | Detectó menos que el clasificador solo. La señal está en el rumbo de la conversación, que el clasificador no ve. | Sección 8.2 |
+| Un filtro previo que decide cuándo consultar al modelo | La reducción de falsas alarmas que se le atribuía provenía de líneas sensibles que el filtro no dejaba pasar. Además, la pista que le pasaba al modelo le hacía perder estafas. | Sección 8.4 |
+| Un prompt que pregunta si hubo un pedido peligroso | El aviso llega en el pedido y no antes, y las estafas que terminan sin un pedido no se avisan. | Sección 8.5 |
+| Leer la probabilidad que el modelo asigna a la respuesta | No detectó más que el riesgo escrito. Usarla como puntaje requeriría ajuste fino. | Sección 8.6 |
+| Pedir la respuesta completa, con el motivo, en cada consulta | Avisa en las mismas líneas y tarda más en cada consulta. | Sección 8.6 |
+| Consultar en cada frase de los dos lados | Duplica las consultas sin mejorar la detección ni la anticipación. | Sección 8.7 |
+| Sumar reglas de palabras clave al modelo | La ganancia en estafas avisadas no compensó el aumento de falsas alarmas. | Sección 8.7 |
+| Usar el mismo modelo de lenguaje como reconocedor de voz | Transcribió peor, perdió cifras dictadas y fue más lento que Parakeet. | Sección 8.1 |
+| Que el modelo escuche el audio directamente | Una llamada de varios minutos no entra en su contexto, y sin transcripción no hay motivo ni registro para medir. No se midió. | Capítulo 11 |
+| Un modelo de mayor escala consultado por API | La transcripción saldría del teléfono, el detector dependería de la red y cada consulta tendría un costo. Contradice el requisito de procesamiento local. | Sección 8.10 |
+
+---
+
 # Capítulo 7. Etapas del proyecto
 
 Este capítulo cuenta, una sola vez y en orden, cómo se llegó al sistema que describe el capítulo 4. El proyecto pasó por
