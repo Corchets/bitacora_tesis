@@ -1173,8 +1173,6 @@ Sobre una muestra de desarrollo se hizo una comparación exploratoria entre el p
 primera sospecha anotada por un integrante del equipo. Se miró caso por caso qué señal había motivado la sospecha
 y si el detector avisaba antes, en una línea cercana o después. La muestra se eligió para examinar casos difíciles
 y la clase se conocía de antemano en una parte. El test sintético se evaluó con las marcas del generador.
-Quedaron pendientes una revisión humana independiente del test y una medición del acuerdo sobre las marcas,
-especialmente en los casos en que el pedido se completa a lo largo de varias intervenciones.
 
 ### 6.3.5. Ensayos con voz y en teléfonos
 
@@ -1198,10 +1196,21 @@ comprobó la identidad de los archivos de la reserva mediante huellas SHA-256. L
 conversación y por consulta. Esto permitió recalcular las métricas y distinguir una salida inválida de una consulta
 válida con riesgo bajo. Una consulta inválida se registró como fallo técnico y no produjo aviso.
 
-En desarrollo se repitieron corridas para estimar cuánto podían cambiar las cifras con una misma configuración.
-Conservar el modelo y la semilla permitió repetir el procedimiento, y aun así se observaron diferencias entre
-sesiones y modos de ejecución. Por eso se registraron también el motor y sus parámetros, y se interpretaron las
-comparaciones pequeñas a la luz de la variación observada. En las pruebas de voz se conservaron las salidas de
+Un modelo de lenguaje no siempre da exactamente la misma respuesta ante la misma entrada. Con temperatura cero y
+semilla fija, la generación debería ser determinista, pero el resultado depende también de cómo se ejecutan los
+cálculos. Cambiar la cantidad de hilos, el tamaño de lote, el uso de la GPU o el orden en que se envían las consultas
+puede mover el riesgo, casi siempre en una décima. La explicación habitual es que cambia el orden de las operaciones
+en punto flotante, aunque no se aisló. Como el modelo escribe con frecuencia valores cercanos al umbral de 0,3, esa
+décima alcanza para que una llamada gane o pierda el aviso, o para que el aviso caiga en otra línea. En las pruebas,
+la misma configuración ejecutada del mismo modo y en el mismo entorno repitió el riesgo. Al cambiar el motor, sus
+parámetros o la forma de correr, el riesgo cambió en una parte de las consultas.
+
+Por eso se tomaron tres recaudos. El motor, su versión y sus parámetros se registraron como parte de la
+configuración. Las candidatas que podían definir una decisión se corrieron más de una vez. Y una diferencia de uno o
+dos casos entre configuraciones se trató como ruido y no como mejora. La sección 8.9 cuantifica cuánto variaron las
+cifras entre corridas.
+
+En las pruebas de voz se conservaron las salidas de
 la comparación con diálogos guionados. La pérdida del audio original de esa corrida impide repetirla con las
 mismas grabaciones. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
 
