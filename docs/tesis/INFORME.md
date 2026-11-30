@@ -881,9 +881,6 @@ parte del diseño del producto.
 
 ## 4.6. Prototipo frente a producto
 
-> **Estado: propuesta sin discutir.** El enfoque y el contenido de esta sección se tienen que discutir en equipo antes
-> de cerrarla. El texto que sigue es una primera versión.
-
 Las secciones anteriores describen el sistema pensado para el teléfono. Durante el trabajo no se lo pudo ejecutar
 completo en ese entorno, porque una aplicación común no tiene acceso al audio de una llamada telefónica (sección 2.5).
 Por eso los mismos componentes se usaron en otros dos entornos, cada uno con un propósito distinto. La Tabla 4.4
@@ -899,19 +896,21 @@ compara los tres.
 | Demostración | Mostrar el recorrido completo con dos personas hablando | Una videollamada: el micrófono de la persona protegida y el audio de la otra parte se capturan por separado | En computadoras del entorno de prueba, sin servicios externos | La ejecución en un teléfono y una llamada telefónica |
 | Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
 
-En los tres entornos, el armado de turnos, el detector y la política de aviso son los mismos. Las diferencias están en
+En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo no
+siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que la demostración y las mediciones en
+teléfonos usan Gemma 4 E2B, el modelo con que se fijó la configuración (sección 4.4). Las demás diferencias están en
 el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
 cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
 espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
 cambio, la consulta pendiente se descarta y la siguiente toma la transcripción más reciente, que ya incluye ese turno.
-Así la demora no crece a lo largo de la llamada. La integración prevista usaría el mismo criterio que la demostración.
+Así la demora no crece a lo largo de la llamada. Para la integración prevista se propone el mismo criterio que en la
+demostración.
 Cada llamada de la demostración queda registrada y se puede volver a medir con la reproducción.
 
-La demostración tampoco tiene número de teléfono ni agenda. Cada llamada de prueba se trata como si fuera entrante y
-de un número no agendado.
-
-> **Estado: propuesta sin discutir.** No se decidió cómo declarar en la demostración el criterio de activación por
-> dirección de la llamada y agenda.
+La demostración tampoco tiene número de teléfono ni agenda, así que no puede aplicar el criterio de activación de la
+sección 4.2. Cada llamada de prueba se trata como entrante y de un número no agendado: el detector se activa siempre y
+el prompt incluye esa premisa, igual que en la reproducción. La decisión de activar o no el detector según la dirección
+de la llamada y la agenda no se probó en ningún entorno, como el resto de la integración.
 
 En los teléfonos de prueba se midieron el reconocedor y el detector por separado y, en uno de ellos, también a la vez.
 El recorrido completo en un teléfono, desde el audio de una llamada hasta el aviso, no se probó, porque una aplicación
