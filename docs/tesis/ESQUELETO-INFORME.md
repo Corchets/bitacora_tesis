@@ -256,7 +256,7 @@ condiciones), resultado (tabla o figura) y qué se adoptó. Acá viven las cifra
 | 8.7 Cuándo consultar y umbral | Cada línea contra turno de la otra persona; umbral; combinación de detectores | E6, E15 |
 | 8.8 Hardware y latencia | CPU, M1, GPU, A56, iPhone; caché del prefijo | E2, E3, E13, E16, E21 |
 | 8.9 Variabilidad | Entre máquinas, entre corridas, según el orden y el entorno de ejecución | E2, E3, E10, E16, E20 |
-| 8.10 Modelo local contra modelo por API | Gemma contra Gemini en desarrollo (exploratoria; ver §5) | [corrida de Gemini](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md), [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) |
+| 8.10 Modelo local contra modelo por API | Gemma contra Gemini en desarrollo (exploratoria) | [corrida de Gemini](../../experiments/slm-directo/corridas/2026-11-23_gemini-batch/README.md), [H14](../hallazgos/H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) |
 
 **Fuente general:** las alternativas de los [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md#alternativas-consideradas) y [0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md), las corridas que enlaza cada etapa
 del [mapa](MAPA-DEL-PROCESO.md#2-las-etapas) y [CAP-08](CAP-08-RESULTADOS-EXPERIMENTALES.md) como borrador.
@@ -355,11 +355,10 @@ Git), que ya explica cómo implementar cada mejora; el comentario de trabajo fut
 Mientras sigan así, describir lo que pasó sin presentarlo como decisión tomada:
 
 - El alcance ([ADR 0003](../ingenieria/adr/0003-detector-solo-en-entrantes-de-no-agendados.md)) y las reglas
-  escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) no
-  están aceptados, aunque la evaluación final se hizo con los dos.
-- [D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución) excluye el modelo por API «ni como techo
-  experimental», y la comparación con Gemini se corrió e integró igual. Antes de escribir el 8.10, el equipo tiene que
-  actualizar D03.
+  escritas antes de correr ([ADR 0005](../ingenieria/adr/0005-reglas-de-evaluacion-escritas-antes-de-correr.md)) están
+  aceptados: todos los ADR lo están desde el 2026-11-30. Los casos que el alcance deja afuera van en la sección 2.4.
+- La comparación con Gemini entra en el 8.10 como resultado exploratorio
+  ([D03](../gestion/MAPA-DECISIONES.md#d03--congelar-alcance-y-contribución), 2026-11-28). No es un modo del sistema.
 - La meta 80/15 es del equipo y no es criterio de aprobación: la evaluación final corrió sin criterios de aprobación.
 - [D07](../gestion/MAPA-DECISIONES.md#d07--aprobar-taxonomía-y-evento-crítico) (taxonomía y evento crítico) sigue
   abierta: no hay referencia humana revisada ni medida de acuerdo.

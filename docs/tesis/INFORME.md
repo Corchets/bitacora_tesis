@@ -902,9 +902,8 @@ Cada llamada de la demostración queda registrada y se puede volver a medir con 
 La demostración tampoco tiene número de teléfono ni agenda. Cada llamada de prueba se trata como si fuera entrante y
 de un número no agendado.
 
-> **Estado: propuesta sin discutir.** El criterio de activación por dirección de la llamada y agenda se usó en la
-> evaluación final, pero el equipo no lo aceptó formalmente. Tampoco se decidió cómo declarar ese alcance en la
-> demostración.
+> **Estado: propuesta sin discutir.** No se decidió cómo declarar en la demostración el criterio de activación por
+> dirección de la llamada y agenda.
 
 En los teléfonos de prueba se midieron el reconocedor y el detector por separado y, en uno de ellos, también a la vez.
 El recorrido completo en un teléfono, desde el audio de una llamada hasta el aviso, no se probó (sección 7.7).
@@ -1486,9 +1485,6 @@ la que incorpora los consejos que difunden bancos y organismos, después de ver 
 41 de 46 estafas, 28 de 36 a tiempo. Es la única decisión sobre el detector tomada por fuera de la regla, y se trata
 como amenaza a la validez en el capítulo 9.
 
-> **Estado: propuesta sin discutir.** El alcance de entrantes de números no agendados y la práctica de escribir las
-> reglas antes de correr se usaron en la evaluación final, pero no están aceptados formalmente por el equipo.
-
 Al terminar la etapa, la configuración quedó fijada antes de consultar la reserva: Gemma 4 E2B sin filtro previo, el
 prompt de intención con los consejos oficiales, la salida cortada después del riesgo, la consulta al cierre de cada
 turno de quien llama y un aviso por llamada cuando el riesgo alcanza 0,3. Se mantuvieron el modelo, el reconocedor y
@@ -1546,9 +1542,9 @@ de leer los fallos de la reserva. Ninguna de estas pruebas cambió la configurac
 > **Estado: propuesta sin discutir.** La regla de pedido crítico y la lectura de los fallos de la evaluación final no
 > se discutieron en equipo.
 
-> **Estado: propuesta sin discutir.** Después de la evaluación se corrió también una comparación exploratoria con un
-> modelo remoto, sobre conversaciones de desarrollo (sección 8.10). El alcance vigente lo excluye incluso como
-> referencia: el equipo tiene que resolverlo antes de cerrar este párrafo.
+Después de la evaluación se comparó también el detector con un modelo de lenguaje remoto, mucho más grande, sobre
+conversaciones de desarrollo. La comparación sirve como referencia de cuánto se resigna al ejecutar en el teléfono y
+no forma parte del sistema. El resultado está en la sección 8.10.
 
 La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en el teléfono, el
 modelo genera solo el número del riesgo.
@@ -1593,9 +1589,6 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 | Evaluar sin una referencia humana revisada | Marcas de pedido y cumplimiento por conversación y una revisión humana a ciegas, que quedó incompleta | Ocurrió. La evaluación final usó marcas sin revisión humana completa ni medida de acuerdo |
 | Que una mejora aparente sea ruido | Repetir cada candidata y tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
 | Perder grabaciones con voz humana | Audio fuera del repositorio, con resguardo | Ocurrió con las nueve llamadas de la etapa 5. Se agregó una copia al terminar cada corrida |
-| Que la demostración falle en vivo | Una llamada de ejemplo reproducida en tiempo real como alternativa, y un video | Mitigado |
-
-> **Corregir:** confirmar si la demostración se ensayó en la sala y con la computadora que se va a usar en la defensa.
 
 ---
 
