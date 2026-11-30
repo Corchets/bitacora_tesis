@@ -1,118 +1,224 @@
+---
+title: Detección incremental y explicable de vishing en conversaciones de voz en español
+subtitle: |
+  ![Logo de la Universidad del Norte Santo Tomás de Aquino](logo-unsta.png){width=39%}\
+  Universidad del Norte Santo Tomás de Aquino\
+  Facultad de Ingeniería\
+  Ingeniería en Informática · Plan 2008\
+  Proyecto Final Integrador\
+  Tutor · Ing. Ernesto Rico\
+  2026
+author:
+  - Ignacio Albarracín
+  - Mateo Antenucci
+  - Luciano Grosso
+  - Evaristo Villalobo
+---
+
+<!-- Logo institucional: https://www.unsta.edu.ar/wp-content/uploads/2026/09/UNSTA-vectores-03.png -->
+
+> **Estado: propuesta sin discutir.** El título de la carátula es el de trabajo. Su formulación definitiva
+> sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
+> El resumen y el abstract se revisarán con los capítulos de resultados y conclusiones.
+
+# Resumen
+
+Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
+riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
+una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
+
+Se desarrolló un prototipo que transcribe el audio con Parakeet y estima el riesgo con Gemma 4 E2B. El detector
+consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
+alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
+seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
+en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
+reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
+observable, cuando correspondía.
+
+En el conjunto reservado, el detector emitió menos falsas alarmas que las reglas de palabras clave y avisó a
+tiempo en una proporción menor de estafas con pedido. La frecuencia de falsas alarmas fue mayor en las
+transcripciones de llamadas legítimas de un centro de atención que en las legítimas sintéticas. Por separado, se
+demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midió el costo de ejecución
+de los componentes en teléfonos. Los resultados caracterizan el compromiso entre anticipación y falsas alarmas
+en las condiciones de ensayo y aportan evidencia para estudiar una futura integración en la telefonía del
+dispositivo.
+
+**Palabras clave.** Vishing, detección incremental, falsas alarmas, reconocimiento automático del habla, modelos
+de lenguaje pequeños, inferencia local.
+
+# Abstract
+
+A vishing warning can help the person answering a call if it appears before they comply with a risky request.
+This study examined when an incremental detector can warn of a potential scam in a Spanish-language call and
+how often it issues warnings in legitimate calls.
+
+The prototype transcribes audio with Parakeet and estimates risk with Gemma 4 E2B. At the end of each caller
+turn, the detector queries the model using the conversation so far. When the score reaches the threshold,
+the detector issues a warning and generates a reason. The final evaluation compared the selected configuration
+with keyword rules and an alternative detector configuration. The study used written Spanish-language
+conversations based on Argentine scenarios, held out during development, and translated transcripts of real
+calls from two sources. Where applicable, the first warning was located relative to the first risky request and
+the first observable instance of compliance.
+
+On the held-out set, the detector raised fewer false alarms than the keyword rules and issued a timely warning
+in a smaller proportion of scams with a risky request. The false-alarm rate was higher on transcripts of
+legitimate call-centre calls than on synthetic legitimate calls. In separate tests, the path from audio to warning
+was demonstrated on an internet call, and the cost of running the components was measured on smartphones.
+The results characterise the trade-off between early warnings and false alarms under the test conditions and
+provide evidence for studying future integration with a phone's calling functions.
+
+**Keywords.** Vishing, incremental detection, false alarms, automatic speech recognition, small language models,
+on-device inference.
+
+# Agradecimientos
+
+> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
+
+# Índices de figuras y tablas
+
+## Figuras
+
+- [Figura 4.1. Componentes del sistema y sentido en que circula la información](#42-vista-general).
+- [Figura 4.2. Una llamada en el tiempo](#43-recorrido-de-una-llamada-en-el-tiempo).
+- [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
+
+## Tablas
+
+- [Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones](#38-datos-para-detectar-vishing).
+- [Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos](#39-sistemas-existentes).
+- [Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno](#41-requisitos-que-guían-el-diseño).
+- [Tabla 4.2. Entrada, salida y responsabilidad de cada componente](#44-componentes).
+- [Tabla 4.3. Tratamiento de cada dato en el producto previsto](#45-privacidad-por-diseño).
+- [Tabla 4.4. Entornos en que se usa la arquitectura y qué permite mostrar cada uno](#46-prototipo-frente-a-producto).
+- [Tabla 4.5. Alternativas de arquitectura que no se adoptaron](#47-alternativas-descartadas).
+- [Tabla 5.1. Tecnologías de reconocimiento de voz](#51-reconocimiento-automático-del-habla).
+- [Tabla 5.2. Modelos de lenguaje y codificadores de texto](#53-modelos-de-lenguaje).
+- [Tabla 5.3. Motores de inferencia](#54-motores-de-inferencia).
+- [Tabla 5.4. Equipos de prueba y propósito de cada ensayo](#55-equipos-de-prueba).
+- [Tabla 7.1. Evolución de la configuración, por componente](#79-cómo-evolucionó-la-configuración).
+- [Tabla 7.2. Riesgos principales y su desenlace](#710-riesgos-principales).
+
+# Lista de siglas y símbolos
+
+| Sigla o símbolo | Significado |
+|---|---|
+| ANSES | Administración Nacional de la Seguridad Social |
+| API | Interfaz de programación de aplicaciones |
+| ASR | Reconocimiento automático del habla |
+| BCRA | Banco Central de la República Argentina |
+| CER | Tasa de error por carácter |
+| CPU | Unidad central de procesamiento |
+| ERDE | Error de detección temprana de riesgo |
+| F1 | Media armónica de la precisión y la sensibilidad |
+| GGUF | Formato de archivo de pesos para `llama.cpp` |
+| GPU | Unidad de procesamiento gráfico |
+| JSON | Notación de objetos de JavaScript, formato de datos estructurados |
+| LLM | Modelo de lenguaje grande |
+| LoRA | Adaptación de bajo rango, técnica de ajuste fino |
+| QLoRA | Adaptación de bajo rango sobre un modelo cuantizado |
+| RMS | Valor cuadrático medio del audio |
+| RTF | Factor de tiempo real, cociente entre el tiempo de cómputo y la duración del audio |
+| SLM | Modelo de lenguaje pequeño |
+| TDT | Transductor de token y duración |
+| TF-IDF | Frecuencia del término ponderada por la inversa de su frecuencia documental |
+| TTS | Síntesis de voz a partir de texto |
+| UNSTA | Universidad del Norte Santo Tomás de Aquino |
+| VAD | Detección de actividad de voz |
+| VoIP | Voz sobre protocolo de internet |
+| WER | Tasa de error por palabra |
+| $T_A$ | Instante del primer aviso |
+| $T_R$ | Instante del primer pedido riesgoso |
+| $T_C$ | Instante del primer cumplimiento observable |
+| $L_R$, $L_C$ | Márgenes del aviso respecto del pedido y del cumplimiento |
+
+---
+
 # Capítulo 1. Introducción
 
 ## 1.1. Contexto
 
-El *vishing*, contracción de *voice phishing*, es una forma de ingeniería social que se realiza por llamada de voz.
-Quien llama no aprovecha una falla del software, sino la confianza, la urgencia y la autoridad. Se presenta como
-empleado de un banco, agente de un organismo público, técnico de una empresa o familiar en apuros, y lleva la
-conversación hasta un pedido concreto: dictar el código que llegó por SMS, decir una clave, transferir dinero, instalar
-una aplicación de acceso remoto o seguir instrucciones en el teléfono que terminan entregando el control de una cuenta.
+Una persona atiende el teléfono. Quien llama dice trabajar en el banco y le informa que hay un movimiento en su cuenta
+que debe revisar de inmediato. Mientras intenta entender qué pasó, recibe un código en el celular. Si se lo dicta a
+quien está del otro lado, puede terminar autorizando la operación que creyó estar impidiendo. Todavía tiene tiempo de
+verificar lo que le dijeron, pero debe tomar esa decisión mientras la conversación continúa.
 
-En la Argentina, distintas fuentes oficiales describen estas modalidades. La Unidad Fiscal Especializada en
-Investigación Criminal Compleja advierte sobre estafas telefónicas dirigidas a personas mayores, entre ellas la del
-familiar que pide dinero y la del falso cambio de billetes (Ministerio Público Fiscal de la Nación, s. f.). El Banco
-Central de la República Argentina recuerda que ninguna entidad pide códigos ni claves por teléfono (BCRA, s. f.-a). La
-ANSES aclara que nunca solicita datos personales, claves ni información bancaria (ANSES, s. f.). El Estado nacional
-publicó recomendaciones específicas contra el robo de cuentas de WhatsApp mediante el código de activación (Gobierno de
-la Nación Argentina, 2022). Estas fuentes muestran que las modalidades existen y son conocidas, pero no miden su
-frecuencia. Este trabajo tampoco afirma cifras de prevalencia.
+Este ejemplo reúne dos elementos del *vishing* (*voice phishing*), una forma de ingeniería social que se realiza mediante
+llamadas de voz. El primero es la confianza en una identidad aparente, como la de un empleado bancario o un familiar. El
+segundo es el uso de esa confianza para inducir una acción que puede causar daño: revelar una credencial, transferir
+dinero o conceder acceso a un dispositivo. El Banco Central de la República Argentina (BCRA) identifica entre las señales
+de alerta los pedidos de claves o códigos de verificación, la presión para actuar de inmediato y las instrucciones para
+operar en la cuenta durante la llamada (BCRA, s. f.-a).
+
+En la Argentina, las advertencias oficiales también describen engaños que se presentan como una emergencia familiar, el
+cobro de un beneficio previsional o la activación de una cuenta de WhatsApp (Ministerio Público Fiscal de la Nación,
+s. f.; ANSES, s. f.; Gobierno de la Nación Argentina, 2022). Bajo pretextos distintos, esas modalidades plantean el
+mismo problema para la persona que atiende. Tiene que decidir si lo que le piden es razonable con la información que
+puede verificar en ese momento.
 
 ## 1.2. El problema
 
-Una llamada de vishing puede llegar desde un número que parece normal. El peligro se vuelve visible en lo que se dice
-y en cómo avanza la conversación. Las defensas habituales no llegan a ese punto. Los filtros por reputación del número
-no conocen el contenido de la llamada. Las campañas de prevención dependen de que la persona recuerde el consejo justo
-cuando está bajo presión, sin poder verificar quién le habla y, muchas veces, con alguien que le pide no cortar.
+La reputación de un número permite advertir sobre llamadas asociadas con reportes previos. Cuando la evidencia de un
+engaño aparece en el intercambio, importa qué acción se propone y cómo se la justifica. Hablar de una transferencia
+ya realizada forma parte de una consulta habitual. Pedir que se haga otra de inmediato para impedir un supuesto
+débito cambia el sentido de la conversación. La dificultad consiste en reconocer ese cambio con la información
+disponible a medida que avanza la llamada.
 
-El problema que aborda este trabajo es detectar, **mientras la llamada está en curso**, evidencia suficiente de que la
-conversación lleva a la persona hacia una entrega riesgosa, y avisarle a tiempo para que pueda frenar. Tres condiciones
-le dan forma:
+El momento de la advertencia importa tanto como su acierto. Si aparece después de que la persona compartió el código,
+ya perdió la oportunidad de intervenir sobre ese pedido. Si aparece demasiado pronto, puede apoyarse en señales que
+también son habituales en conversaciones legítimas. Se evalúan, por lo tanto, la detección, las falsas alarmas y la
+anticipación del aviso. La conversación aporta indicios de riesgo, mientras que verificar la identidad del
+interlocutor requiere otra fuente de información.
 
-1. **El aviso sirve solo si llega antes de que la persona cumpla el pedido.** Una detección perfecta al final de la
-   llamada no protege a nadie. Lo que se mide no es solo si el sistema avisa, sino cuándo.
-2. **Las falsas alarmas tienen costo.** La gran mayoría de las llamadas que recibe una persona son legítimas. Un aviso
-   que salta seguido en llamadas normales se aprende a ignorar, y un aviso ignorado no protege.
-3. **El contenido no prueba la identidad.** Si una llamada legítima y una estafa dicen lo mismo, el sistema dispone de
-   la misma evidencia en las dos. Por eso el aviso no afirma que la llamada sea una estafa: sugiere cortar y verificar
-   por otro canal.
+La privacidad condiciona cómo se aborda el problema. Un detector conversacional necesita procesar lo que dicen ambas
+personas. Para el diseño estudiado se adoptó el procesamiento local, con descarte del audio y de la transcripción al
+finalizar la llamada. El propósito es que la evaluación del riesgo pueda realizarse en el mismo dispositivo que debe
+mostrar el aviso.
 
-A esas condiciones se suma una restricción de privacidad. Para analizar una llamada hay que procesar la voz de dos
-personas. Si la transcripción viajara a un servidor, la protección contra un fraude abriría otro riesgo. El análisis
-tiene que ocurrir en el propio teléfono, sin guardar el audio.
+## 1.3. Antecedentes y pregunta del trabajo
 
-## 1.3. Lo que existe y lo que falta
+Google Scam Detection y la función de advertencia en equipos Samsung Galaxy compatibles son ejemplos de análisis
+local durante una llamada. Kauto, un proyecto uruguayo, explora el análisis en vivo con una aplicación y la posibilidad
+de avisar a un familiar. Estas propuestas muestran distintas formas de intervenir. Su documentación pública describe
+cómo se presenta el aviso, aunque aporta información limitada para comparar cuándo aparece frente a un pedido riesgoso
+y con qué frecuencia se activa en llamadas legítimas (Google, s. f.; Samsung Electronics, 2025; Kauto, s. f.-a).
 
-La industria llegó a una conclusión parecida. Desde noviembre de 2024, Google ofrece en sus teléfonos Pixel una función
-que analiza el contenido de la llamada en el dispositivo y avisa cuando detecta patrones de estafa (Farafonova y
-Kafka, 2024). En los modelos más recientes la impulsa un modelo de lenguaje que corre en el teléfono (Google, 2025). La
-función viene desactivada, no se usa en llamadas con contactos y no está disponible en la Argentina (Google, s. f.).
-Samsung ofrece desde 2025 una función comparable en sus teléfonos Galaxy en Corea del Sur: analiza en el dispositivo
-las llamadas con números desconocidos y avisa en dos niveles (Samsung Electronics, 2025). Operadores coreanos ofrecen
-servicios de detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
+En investigación, se han estudiado modelos ajustados para clasificar transcripciones y métodos que actualizan el
+riesgo a medida que llega información. Las evaluaciones responden preguntas distintas según el idioma, los datos y el
+momento de la decisión. Una clasificación sobre la transcripción completa y una advertencia durante la llamada, por
+ejemplo, disponen de cantidades de evidencia diferentes (Sim y Kim, 2025; Shen et al., 2025).
 
-Estos productos muestran que analizar la conversación en el dispositivo es viable y que la industria lo considera el
-lugar adecuado para intervenir. Pero son cerrados: no publican cómo procesan la llamada a medida que avanza, con qué
-precisión detectan ni cuántas falsas alarmas producen, y no explican al usuario por qué lo alertan. No se pueden
-reproducir ni comparar experimentalmente. Una solicitud de patente de Google describe el espacio de diseño de una
-detección de este tipo (Farafonova et al., 2024), pero una patente no informa resultados.
+Este trabajo estudia qué se puede detectar con la parte ya transcripta de una conversación en español y cuánto puede
+anticiparse el aviso. El interés está en medir ese margen con relación a lo que ocurre en la llamada y en establecer
+qué costo tiene ejecutar los componentes en un teléfono.
 
-En la literatura académica, la detección de vishing sobre transcripciones avanzó en los últimos años. Hay trabajos que
-usan modelos de lenguaje grandes en servidores (Ampel et al., 2026), que ajustan modelos chicos para la tarea (Sim y
-Kim, 2025) y que estudian el compromiso entre detectar más y avisar a tiempo (Shen et al., 2025). La mayoría trabaja
-en inglés, coreano o chino, clasifica la llamada completa o corre en servidores, y no mide el costo en un teléfono. Un
-relevamiento reciente señala además la escasez de datos públicos y la necesidad de diseñar la detección y la
-intervención juntas (Triantafyllopoulos et al., 2025).
+## 1.4. Aporte experimental
 
-Lo que falta es un enfoque abierto y evaluable para el español rioplatense y los escenarios argentinos, que procese la
-conversación mientras ocurre, corra en el teléfono y mida cuándo avisa respecto del pedido. Este trabajo apunta a eso.
+Se evaluaron tres decisiones del recorrido desde el audio hasta el aviso. En la entrada se compararon reconocedores de
+voz y formas de dividir el audio en segmentos. En la detección se probaron reglas de palabras clave, clasificadores de
+texto y modelos de lenguaje, solos o en combinación. Para emitir el aviso se compararon instrucciones, filtros previos
+que deciden cuándo consultar al modelo y distintas formas de obtener e interpretar el puntaje de riesgo. También se
+midió cómo cambia la demora al reutilizar cálculos entre consultas y reducir la longitud de la respuesta.
 
-## 1.4. Propuesta y aporte
+Para evaluar si un aviso podía ser oportuno, se reunieron conversaciones sintéticas en español con escenarios
+argentinos. El corpus incluye estafas y llamadas legítimas difíciles. Se anotaron el primer pedido riesgoso y el
+primer cumplimiento cuando se observan, de modo que se pueda medir el momento de la advertencia respecto de cada uno.
 
-Este trabajo diseña, implementa y evalúa un prototipo de detección de vishing durante la llamada. El sistema transcribe
-el audio en el dispositivo y, cada vez que la otra persona termina de hablar, le pregunta a un modelo de lenguaje chico
-qué riesgo hay en lo dicho hasta ese momento. Cuando el riesgo supera un umbral, muestra un único aviso con un motivo
-breve. Nada sale del teléfono y el audio no se guarda.
+La evaluación destinó un conjunto al desarrollo y reservó otro para medir la configuración seleccionada. Se utilizaron
+también transcripciones públicas de llamadas reales traducidas al español para examinar el comportamiento del
+detector frente a material de otro origen. La prueba con voz se realizó en un entorno controlado. En Android e iOS se
+midió el costo de ejecutar componentes del enfoque por separado de la evaluación de detección sobre transcripciones.
 
-Para evaluarlo se construyó un corpus de conversaciones en español con escenarios argentinos, que incluye estafas y
-llamadas legítimas difíciles, con el momento del pedido y del cumplimiento marcados en cada una. El detector se eligió
-sobre una parte de ese corpus y se evaluó una sola vez sobre otra parte reservada, con las reglas de lectura escritas
-antes de correr. La evaluación se completó con estafas y llamadas legítimas reales de fuentes públicas, y el costo se
-midió en dos teléfonos.
+El aporte consiste en vincular los resultados de clasificación con el momento en que podrían servir para intervenir.
+El corpus, el protocolo y las comparaciones permiten examinar en qué casos se obtiene ese margen, qué conversaciones
+legítimas generan un aviso y bajo qué condiciones se hicieron las mediciones. La demostración en una llamada por
+internet permite observar el recorrido desde el audio hasta la advertencia en el entorno de prueba.
 
-El análisis de la conversación durante la llamada no es una idea nueva. El aporte de este trabajo es la combinación
-de:
+## 1.5. Destinatarios
 
-- vishing en español, con escenarios argentinos;
-- procesamiento incremental, en el que el detector solo ve lo dicho hasta cada momento;
-- un aviso único, con un motivo que la persona puede entender;
-- una evaluación centrada en el momento del aviso respecto del pedido y del cumplimiento;
-- ejecución completamente local, medida en teléfonos;
-- un registro reproducible de cada decisión y cada experimento, incluidos los resultados negativos.
-
-En la literatura revisada no se identificó un corpus que reúna conversaciones fraudulentas y legítimas comparables del
-dominio argentino con las marcas de tiempo que exige esta evaluación. Eso no significa que no exista.
-
-## 1.5. Beneficiarios
-
-La beneficiaria directa es la persona que recibe la llamada. El trabajo pone el foco en las personas mayores, por la
-gravedad de las pérdidas que pueden sufrir y porque las fuentes oficiales las señalan como blanco de la suplantación.
-Ese foco es parcial. Las conversaciones del corpus no fueron producidas por personas mayores y no se hizo una prueba
-con usuarios, así que no se afirma un rendimiento particular para ese grupo.
-
-Los beneficiarios indirectos son las entidades suplantadas, que hoy solo pueden advertir con campañas, y los
-fabricantes de teléfonos y operadores, para quienes el trabajo documenta una arquitectura abierta, sus decisiones y
-sus límites medidos.
-
-## 1.6. Organización del informe
-
-El capítulo 2 fija los objetivos, las preguntas de investigación y el alcance. El capítulo 3 presenta el marco
-teórico: la ingeniería social, el reconocimiento del habla, los modelos de lenguaje, la clasificación temprana, el
-problema de las falsas alarmas, los sistemas existentes y el marco normativo. El capítulo 4 describe la arquitectura
-del sistema y el 5, las tecnologías que lo componen. El capítulo 6 explica las metodologías de trabajo, de
-investigación y de evaluación, incluidos el corpus y las métricas. El capítulo 7 recorre las etapas del proyecto: qué
-se probó, qué cambió y por qué. El capítulo 8 reúne las comparaciones que sostienen cada decisión, y el 9 presenta la
-evaluación final y su discusión. El capítulo 10 concluye y el 11 propone las mejoras futuras y una hoja de ruta para
-continuar el trabajo.
+La advertencia está dirigida a quien recibe la llamada. Las modalidades de suplantación dirigidas a personas mayores
+forman parte de la motivación del trabajo y están documentadas por el Ministerio Público Fiscal de la Nación (s. f.).
+Las pruebas caracterizan el comportamiento del detector y sus condiciones de ejecución. El efecto de la advertencia
+sobre la conducta, tanto en personas mayores como en otros grupos, queda como pregunta para una evaluación con usuarios.
 
 ---
 
@@ -120,155 +226,179 @@ continuar el trabajo.
 
 ## 2.1. Objetivo general
 
-Diseñar, implementar y evaluar un prototipo que analice de manera incremental una conversación de voz en español,
-mediante inferencia local, para estimar el riesgo de vishing, identificar maniobras de ingeniería social y emitir una
-advertencia contextual antes de una acción crítica, cuantificando su desempeño, sus falsas alarmas, su latencia y su
-margen temporal de intervención.
+Evaluar en qué medida un detector incremental con inferencia local puede identificar indicios de vishing en
+conversaciones en español y emitir un aviso oportuno. La evaluación considera la proporción de estafas detectadas, la
+frecuencia de falsas alarmas y la anticipación del aviso. Las pruebas en teléfonos caracterizan la latencia y el uso de
+memoria de los componentes evaluados. El estudio aporta evidencia para una eventual integración del detector como
+función nativa de telefonía, a cargo de un fabricante o del proveedor del sistema operativo.
 
 ## 2.2. Objetivos específicos
 
-1. Relevar el estado del arte, las modalidades de vishing relevantes en la Argentina y las restricciones técnicas,
-   éticas y legales del problema.
-2. Definir una taxonomía operativa de maniobras y de pedidos riesgosos.
-3. Construir un corpus controlado y documentado de conversaciones de vishing y de llamadas legítimas difíciles en
-   español.
-4. Comparar alternativas de reconocimiento de voz que corran en el dispositivo.
-5. Evaluar reglas de palabras clave como línea base para comparar los detectores candidatos.
-6. Desarrollar un detector incremental que considere toda la conversación disponible hasta cada momento.
-7. Diseñar advertencias explicables, derivadas de la evidencia de la conversación.
-8. Integrar el recorrido audio → transcripción → detección → advertencia en un entorno controlado.
-9. Evaluar la detección, las falsas alarmas, la anticipación respecto del pedido, la latencia y el consumo de recursos.
-10. Documentar la arquitectura, las decisiones, los resultados, las limitaciones y el trabajo futuro.
+1. **Caracterizar las situaciones de interés.** Relevar modalidades de vishing documentadas en la Argentina, revisar
+   los enfoques de detección existentes e identificar las restricciones de privacidad y acceso al audio que afectan la
+   evaluación.
+2. **Preparar una referencia de evaluación.** Construir un corpus en español con estafas y llamadas legítimas
+   comparables. Definir criterios para anotar maniobras, el primer pedido riesgoso y el primer cumplimiento observable.
+3. **Comparar enfoques de detección incremental.** Contrastar reglas de palabras clave y modelos de lenguaje en las
+   mismas conversaciones, limitando cada decisión a lo dicho hasta ese momento. Medir sobre un conjunto reservado la
+   detección, las falsas alarmas y el momento del primer aviso respecto del pedido y del cumplimiento.
+4. **Caracterizar el reconocimiento de voz y la ejecución local.** Comparar alternativas de transcripción con voz
+   grabada. Medir en los teléfonos de prueba los tiempos de respuesta y el uso de memoria bajo las condiciones de cada
+   ensayo.
+5. **Observar la integración en condiciones controladas.** Comprobar en una llamada por internet que se pueda pasar
+   del audio al aviso y mostrar un motivo breve a la persona que atiende. Documentar las condiciones de la demostración
+   y los límites para trasladar los resultados a llamadas de uso cotidiano.
 
 ## 2.3. Preguntas de investigación
 
-El trabajo se organiza alrededor de dos preguntas:
+1. **Detección incremental.** ¿Qué proporción de estafas detecta el modelo y en qué proporción de llamadas legítimas
+   genera una falsa alarma cuando recibe únicamente la transcripción acumulada hasta cada consulta?
+2. **Anticipación.** ¿En qué punto de la conversación aparece el primer aviso respecto del primer pedido riesgoso y
+   del primer cumplimiento observable? ¿En cuántas estafas el aviso precede a cada uno de esos eventos?
 
-- **Detección incremental.** ¿Con qué desempeño y con qué tasa de falsas alarmas puede detectarse vishing usando solo
-  la parte de la conversación disponible hasta cada momento?
-- **Utilidad temporal.** ¿Con cuánto margen respecto del primer pedido riesgoso y del primer cumplimiento puede
-  emitirse el aviso?
-
-Las preguntas no presuponen un resultado favorable. Un experimento que muestre poca anticipación, o que un método
-simple rinde igual que uno complejo, es un resultado válido si está bien diseñado.
+La primera pregunta mide la capacidad de distinguir conversaciones fraudulentas y legítimas. La segunda examina si
+la detección ocurre cuando todavía existe una oportunidad de intervenir. Las comparaciones mantienen ambos resultados
+a la vista, porque un cambio que produce más avisos puede aumentar también las falsas alarmas.
 
 ## 2.4. Alcance
 
-**Idioma y escenarios.** Español, con prioridad de la variedad rioplatense y de las modalidades documentadas en la
-Argentina. No se afirma representatividad nacional ni regional.
+**Idioma y situaciones.** El estudio se centra en conversaciones en español, con escenarios propios basados en
+modalidades documentadas en la Argentina. Se incluyeron llamadas legítimas cotidianas y otras que mencionan operaciones
+o datos sensibles en un contexto razonable. Las transcripciones reales traducidas amplían la evaluación a otro origen
+de datos. Los conjuntos describen situaciones concretas, sin estimar su frecuencia en la población argentina.
 
-**Llamadas.** El detector se activa en llamadas entrantes de números que no están en la agenda del teléfono. Es la
-situación típica del vishing y la misma que usan los productos comerciales comparables. Las consultas que inicia la
-propia persona, en las que es normal que le pidan datos, quedan fuera. La aplicación decide si activa el detector; el
-modelo recibe solo la transcripción.
+**Llamadas evaluadas.** El alcance principal representa llamadas entrantes de números que la persona no tiene
+agendados. Por ejemplo, si una persona llama al número oficial de su banco para consultar un débito, el operador puede
+pedirle los últimos dígitos de la cuenta para localizar la operación. Esa consulta queda fuera del alcance porque el
+contacto lo inició la propia persona. Los pedidos de claves o códigos de verificación siguen siendo señales de alerta
+(BCRA, s. f.-a). El criterio de activación usa la dirección de la llamada y la agenda. El modelo recibe únicamente la
+transcripción de la conversación en curso.
 
-**Casos que este alcance no cubre.** Limitar el detector a las llamadas entrantes de números no agendados deja afuera
-cuatro situaciones. La Tabla 2.1 dice qué se hizo o qué se propone para cada una.
+Este recorte deja fuera la llamada saliente que se inicia por indicación de un desconocido, ya sea tras un mensaje o
+porque el interlocutor pidió que se lo llame a otro número. También queda fuera la llamada que la persona devuelve
+después de un corte y la que aparenta provenir de un contacto agendado. Si durante una llamada analizada le piden a
+la persona que corte y llame enseguida a otro número que le dictaron, la configuración evaluada ya considera esa
+indicación una señal de riesgo. Una integración futura podría usarla para dar un aviso específico, por ejemplo:
+«Te pidieron que llames a otro número. Antes de hacerlo, buscá el número oficial de la entidad». El capítulo 11
+plantea cómo extender la protección a la llamada posterior.
 
-| Caso | Por qué queda afuera | Qué se hizo o qué se propone |
-|---|---|---|
-| Quien llama pide cortar y llamar enseguida a otro número que dicta | La segunda llamada es saliente | **Hecho:** el prompt cuenta ese pedido entre los de riesgo, así que el aviso puede salir en la primera llamada, que sí se analiza. **Propuesto:** si en una llamada analizada hubo aviso o se dictó un número, analizar también la llamada saliente que la persona haga en los minutos siguientes. Es una regla de la aplicación, y exige recordar un dato entre llamadas |
-| La llamada se corta y la persona vuelve a llamar al mismo número | La segunda llamada es saliente | **Propuesto:** la misma regla. La llamada de vuelta a un número no agendado que acaba de llamar se analiza como continuación de la primera |
-| El primer contacto es un mensaje o un resultado de un buscador que lleva a la persona a llamar | La llamada es saliente desde el principio | **Propuesto:** ampliar el alcance a las llamadas salientes a números no agendados, con la dirección de la llamada como dato para el modelo. No se hizo porque vuelve a incluir las consultas que inicia la persona, y el corpus no tiene estafas salientes para medirlo |
-| Llama un contacto agendado cuya línea o cuenta fue robada, o un número agendado falsificado | El número está en la agenda | Sin mitigación en este trabajo. Hace falta verificar quién llama, que es otro problema (sección 2.5) |
+**Procesamiento.** El detector estudiado está pensado para ejecutar en el teléfono la transcripción, la estimación del
+riesgo y la presentación del aviso. En ese recorrido, toda la inferencia es local. El audio y la transcripción permanecen
+en el dispositivo y se descartan al terminar el análisis.
 
-*Tabla 2.1. Casos que el alcance deja afuera y cómo se contemplan.*
+En un experimento independiente, se consultó a Gemini mediante una interfaz de programación de aplicaciones (API).
+La prueba envió únicamente texto de conversaciones sintéticas de desarrollo. Su propósito fue observar cómo variaban
+la detección, las falsas alarmas y la anticipación al usar un modelo de mayor capacidad. La comparación exploratoria
+se presenta en el capítulo 8.
 
-Ninguna de las propuestas se implementó ni se midió. Se retoman en el capítulo 11.
+**Detección y aviso.** Cada consulta usa lo transcripto hasta ese momento de la llamada actual. Al incorporar un turno de
+quien llama, el modelo actualiza la estimación. Si alcanza el umbral de aviso, se registra la primera advertencia de esa
+llamada. La demostración presenta un motivo breve para que la persona pueda entender qué tipo de pedido o maniobra
+originó el aviso. La calidad de esos motivos queda fuera de la evaluación sistemática.
 
-**Procesamiento.** Todo ocurre en el dispositivo: la transcripción, la detección y el aviso. La conversación no sale
-del teléfono y el audio no se guarda. El sistema no consulta modelos remotos. Un modelo remoto se usó solo en un
-experimento, como referencia de comparación sobre conversaciones ficticias (sección 8.10).
+**Entorno de prueba.** La demostración usa una llamada por internet en un entorno controlado que entrega por separado
+el audio de cada interlocutor. Las mediciones en teléfonos caracterizan la ejecución de los componentes. La evaluación
+principal de detección usa transcripciones y mide la anticipación en líneas de diálogo. Las pruebas de reconocimiento
+usan grabaciones con voz. Cada resultado se interpreta según el tipo de entrada y el equipo con que se obtuvo.
 
-**Detección.** Sobre la transcripción de la llamada en curso, sin memoria de llamadas anteriores. El sistema emite un
-solo aviso por llamada, con un motivo breve.
+**Integración nativa prevista.** El destino previsto es una función incorporada en la telefonía del equipo, como la
+aplicación Teléfono de Android o de iOS, o la que distribuye un fabricante en sus dispositivos. Con acceso al flujo
+de audio enviado y recibido, la integración podría identificar directamente qué voz corresponde a quien usa el
+teléfono y cuál viene del otro extremo. Así se obtendría la misma separación de interlocutores que en la
+demostración con voz sobre protocolo de internet (VoIP), esta vez desde los canales de la llamada. La dirección de
+la llamada y la agenda seguirían sirviendo para decidir cuándo se activa el detector. Los permisos de audio
+dependen de la plataforma (Android Developers, s. f.-b; Apple Developer Technical Support, 2026). El trabajo
+experimental aporta evidencia sobre la detección y su costo para una integración de este tipo.
 
-**Prototipo.** Un recorrido completo, desde el audio hasta el aviso, que funciona en vivo sobre una llamada por
-internet en la que el sistema recibe la voz de cada persona por separado.
+## 2.5. Exclusiones y límites
 
-**Evaluación.** La detección se mide sobre conversaciones escritas: un corpus propio y conjuntos externos de llamadas
-reales. El reconocimiento de voz se mide aparte, con voz real. La latencia y la memoria se miden en teléfonos.
+**Telefonía convencional.** Quedan fuera el despliegue de una aplicación pública y el acceso directo, desde una app de
+terceros, al audio de llamadas celulares gestionadas por la aplicación Teléfono. Android reserva ese acceso a
+aplicaciones privilegiadas. En iOS, el flujo de audio permanece bajo control de la aplicación que gestiona la llamada
+(Android Developers, s. f.-b; Apple Developer Technical Support, 2026). La demostración con una llamada por internet
+permite estudiar el recorrido del audio al aviso en el entorno controlado.
 
-## 2.5. Exclusiones
+**Identidad, procedencia y canal.** La evidencia del detector se limita al contenido transcripto. Quedan fuera la
+verificación de identidad por biometría de voz, la detección de voces clonadas, la autenticidad o reputación del número
+y el fraude por mensajes de texto. También se excluye el uso de rasgos acústicos como tono o estrés para decidir si hay
+fraude. El audio se utiliza como entrada del reconocedor de voz.
 
-| Fuera del alcance | Motivo |
-|---|---|
-| Analizar llamadas telefónicas comunes desde una aplicación instalada por el usuario | En Android, el audio de una llamada telefónica está reservado a aplicaciones del sistema (Android Developers, s. f.-a, s. f.-b). Un producto real tendría que integrarse con el fabricante (capítulo 4) |
-| Biometría de voz y detección de voces clonadas | Es otro problema, con otras técnicas y otros datos |
-| Rasgos acústicos (tono, estrés en la voz) para detectar fraude | El audio se usa para transcribir. El análisis del tono queda como mejora futura |
-| Reputación del número y detección de números falsificados | Ya existen soluciones para eso, y no ven el contenido de la llamada |
-| Medir cuánto cambia la detección entre una transcripción manual y la automática sobre las mismas llamadas | Requería grabar y transcribir a mano todo el corpus. El reconocimiento de voz se midió por separado |
-| Evaluar de forma sistemática si el motivo del aviso corresponde a lo que se dijo en la llamada | Los motivos se leyeron en los casos analizados, sin un protocolo de revisión (capítulo 9) |
-| Prueba con usuarios | No se midió si el aviso cambia la conducta de la persona |
-| Aplicación para el público, otros idiomas, análisis de mensajes y servicios en la nube | Fuera del tiempo y del objetivo del trabajo |
+**Mediciones pendientes.** Se midió el reconocimiento de voz por separado. Para cuantificar su efecto sobre el detector
+haría falta comparar, en las mismas llamadas, los avisos obtenidos con la transcripción humana y con la automática.
+La correspondencia entre el motivo mostrado y lo dicho en la conversación requeriría una revisión sistemática propia.
+Finalmente, estimar si el aviso cambia una decisión o evita una pérdida requeriría pruebas con usuarios. Los resultados
+de este trabajo permiten medir oportunidad de aviso en los casos examinados.
 
-## 2.6. Criterio de éxito
+## 2.6. Criterio de éxito de la evaluación
 
-El trabajo es exitoso si responde las preguntas con un procedimiento honesto y reproducible, entrega un recorrido
-demostrable de punta a punta y documenta sus límites.
+La evaluación debe establecer qué detecta el enfoque, con qué anticipación y a qué costo. Para responder esas preguntas,
+se mide la configuración seleccionada en un conjunto reservado y se la compara con referencias aplicadas a las mismas
+conversaciones. Los resultados se informan por conjunto, con intervalos de incertidumbre donde corresponde. La
+demostración complementa esas mediciones al mostrar el recorrido del audio al aviso en condiciones controladas.
 
-El equipo fijó una meta de referencia: avisar en el 80 % a 85 % de las estafas, con 10 % a 15 % de falsas alarmas,
-contando todas las estafas, incluso las que terminan antes de que aparezca un pedido. No es un umbral de aprobación.
-Se busca el mejor resultado posible sin ajustar el sistema para alcanzar esa cifra, y el resultado se informa aunque
-no la alcance. Además, se pide que el detector no avise por una frase suelta (por ejemplo, «pasame el código») en una
-conversación que no tiene nada que ver con una estafa.
+Se adoptó como referencia avisar en el **80 % al 85 % de las estafas**, con **10 % al 15 % de falsas alarmas** en
+llamadas legítimas. Para la primera proporción se cuentan todas las estafas, incluidas las que terminan antes de un
+pedido explícito. Para medir la anticipación respecto de un evento se consideran los casos que tienen ese evento
+anotado. Por ejemplo, si la persona corta antes del pedido, la llamada cuenta al calcular cuántas estafas se
+detectaron. Si hay un pedido registrado y la persona se niega, se puede medir el margen respecto del pedido. El
+margen respecto del cumplimiento solo se calcula cuando este se observa.
+
+Los rangos sirven para interpretar el desempeño observado. El protocolo reservó la evaluación final para informar los
+resultados con la configuración ya fijada, sin exigir un valor de aprobación. En particular, se compara si el modelo
+reduce los avisos en llamadas legítimas que contienen expresiones sensibles y si conserva la capacidad de avisar
+cuando aparece una maniobra de fraude. Los resultados completos se presentan en el capítulo 9.
 
 ---
 
 # Capítulo 3. Marco teórico
 
-Este capítulo presenta los conceptos que hacen falta para entender el resto del informe. Sigue el orden en que la
-información atraviesa el sistema: primero el fenómeno que se quiere detectar, después el reconocimiento del habla, la
-clasificación del texto y los modelos de lenguaje, y por último cómo se evalúa una detección que tiene que ocurrir a
-tiempo. Cierra con los sistemas existentes, el marco normativo y el espacio que queda para este trabajo.
+En una llamada en curso, cada intervención puede cambiar el sentido de lo que se dijo antes. Al transcribir el
+audio, parte de esa información puede perderse. Al clasificar el texto, la evidencia disponible depende de cuánto
+avanzó la conversación. El marco teórico conecta esos dos problemas con el momento del aviso, el costo de las falsas
+alarmas y las condiciones para procesar la llamada en el dispositivo.
 
 ## 3.1. Ingeniería social y vishing
 
-La ingeniería social es el conjunto de técnicas que buscan que una persona haga algo o entregue información en contra
-de su propio interés, apoyándose en mecanismos de persuasión antes que en fallas técnicas. El vishing es su variante
-por llamada de voz. Triantafyllopoulos et al. (2025) publicaron el primer relevamiento del vishing como problema de
-procesamiento del habla. Señalan dos condiciones que este trabajo adopta: hay muy pocos datos públicos, y la detección
-y la intervención deben diseñarse juntas, porque una detección que llega tarde no sirve.
+La ingeniería social busca inducir a una persona a revelar información o a actuar en contra de sus intereses mediante
+la persuasión o el engaño. Cuando el contacto ocurre por voz, se habla de *vishing* (*voice phishing*).
+Triantafyllopoulos et al. (2025) identificaron la escasez de datos públicos de llamadas como una limitación para
+investigar su detección y plantearon que la intervención debe considerarse desde el diseño del detector.
 
-En una llamada de vishing la manipulación se construye por etapas. Primero, quien llama establece una identidad
-creíble («le hablo del área de seguridad de su banco»). Después plantea un problema («detectamos un movimiento
-extraño», «su cuenta va a quedar bloqueada»). Luego genera urgencia o apela a la autoridad, y aísla a la persona
-(«no corte», «no hable con nadie»). Al final aparece el pedido. No todas las llamadas recorren todas las etapas ni en
-ese orden, pero la estructura ayuda a distinguir tres tipos de señales:
+Durante una llamada, la apariencia de autoridad puede establecerse antes de que aparezca un pedido explícito. Si
+quien llama se presenta como personal del banco, atribuye el contacto a un movimiento sospechoso e insiste en que
+la persona permanezca en línea, la sucesión de intervenciones aporta evidencia sobre la intención. Se distinguen tres
+elementos de interés. Las **maniobras** son recursos de persuasión, como la suplantación, la urgencia o el
+aislamiento. El **pedido riesgoso** es la acción que se intenta inducir, como revelar un código de
+verificación o autorizar una transferencia. El **cumplimiento** ocurre cuando la persona realiza la acción
+solicitada.
 
-- **Maniobras:** suplantación de una entidad o de un familiar, urgencia, amenaza, aislamiento, oferta de un beneficio.
-- **Pedidos de alto riesgo:** un código de verificación, una clave o un PIN, los datos de una tarjeta, una
-  transferencia o una entrega de dinero, la instalación de una aplicación de acceso remoto, una operación guiada en la
-  aplicación del banco.
-- **Cumplimiento:** el momento en que la persona entrega lo que le pidieron.
-
-Esta distinción tiene consecuencias para la detección. Una llamada legítima del banco puede mencionar «código» o
-«transferencia» sin pedir nada riesgoso, un familiar puede hablar de dinero y un servicio de atención real puede
-pedir el nombre y el DNI. Un detector útil tiene que distinguir *mencionar* algo sensible de *pedirlo*. Y como el
-aviso tiene que llegar antes de la entrega, conviene que reconozca hacia dónde va la conversación antes de que el
-pedido se formule. Hay además estafas que terminan sin un pedido explícito, porque la persona corta o la llamada se
-interrumpe: también cuentan como estafas, aunque no haya un pedido contra el cual medir la anticipación.
+Esta distinción orienta la evaluación. Una llamada legítima puede mencionar un código al explicar un procedimiento.
+El sentido cambia si el interlocutor le pide a la persona que lo dicte. La evidencia previa al pedido también importa,
+porque puede permitir un aviso con más tiempo para actuar. Algunas llamadas fraudulentas terminan sin un pedido
+explícito. Se incluyen al medir la detección, aunque en ellas no pueda calcularse la anticipación respecto del pedido.
 
 ## 3.2. Modalidades en la Argentina
 
-Las fuentes oficiales argentinas describen varias familias de vishing. La Tabla 3.1 las resume con el pedido típico de
-cada una y la fuente que la documenta.
+Las advertencias del Banco Central de la República Argentina (BCRA) describen llamadas en las que alguien se presenta como
+personal de una entidad financiera y lleva a la persona a revelar una clave o un código de verificación, o a realizar
+una transferencia bajo presión (BCRA, s. f.-a). El supuesto soporte técnico puede pedir que la persona comparta su
+pantalla o instale una herramienta de asistencia remota (Banco Galicia, s. f.). En ambos casos se invoca una tarea
+habitual, como proteger una cuenta o resolver un problema, para justificar un pedido que pone en riesgo el acceso a la
+cuenta o al dispositivo.
 
-| Familia | Pedido típico | Fuente |
-|---|---|---|
-| Falso empleado del banco | Código recibido por SMS, clave, transferencia «a una cuenta segura» | BCRA (s. f.-a) |
-| Cambio de clave guiado | Cambiar la clave o habilitar un dispositivo siguiendo instrucciones por teléfono | Ministerio de Seguridad de la Nación (s. f.) |
-| Falso soporte técnico | Usuario y contraseña, o compartir la pantalla | BCRA (s. f.-a); Banco Galicia (s. f.) |
-| Código de WhatsApp | Dictar el código de activación de la cuenta | Gobierno de la Nación Argentina (2022) |
-| Falso organismo previsional | Datos personales y bancarios para «cobrar un beneficio» | ANSES (s. f.) |
-| Falso premio | Datos personales o de la tarjeta para «retirar el premio» | BCRA (s. f.-b) |
-| Familiar en apuros | Una transferencia urgente | Ministerio Público Fiscal de la Nación (s. f.) |
-| Falso cambio de billetes | Entregar dinero en efectivo a un supuesto empleado | Ministerio Público Fiscal de la Nación (s. f.) |
+La suplantación también puede apoyarse en un vínculo afectivo o en una expectativa de cobro. El Ministerio Público Fiscal
+de la Nación documenta el engaño del supuesto familiar en apuros y el del falso cambio de billetes (Ministerio Público
+Fiscal de la Nación, s. f.). Otros avisos oficiales describen pedidos de información personal o bancaria asociados con
+un premio o con un beneficio previsional (BCRA, s. f.-b; ANSES, s. f.). En el robo de cuentas de WhatsApp, el pedido
+apunta al código de activación (Gobierno de la Nación Argentina, 2022).
 
-*Tabla 3.1. Familias de vishing documentadas por fuentes argentinas.*
-
-Las fuentes respaldan que la modalidad existe y cuál es la conducta segura. No dicen con qué frecuencia ocurre cada
-una ni describen conversaciones completas.
+Para el detector, un detalle importante es que pretextos distintos pueden llevar al mismo pedido. Una transferencia
+puede aparecer en la falsa gestión bancaria o en la supuesta emergencia familiar. También ocurre lo inverso. Quien se
+presenta como empleado del banco puede pedir un código, que se realice una transferencia o que se habilite el acceso
+remoto al teléfono. Esta variedad fundamenta dos decisiones de la evaluación. El corpus distingue la maniobra que
+enmarca la conversación del pedido que se intenta inducir, e incluye llamadas legítimas con vocabulario similar. Las
+advertencias oficiales permiten reconocer modalidades documentadas. La frecuencia de esas modalidades queda fuera de
+lo que permiten establecer.
 
 ## 3.3. Reconocimiento automático del habla
 
@@ -276,21 +406,21 @@ Un sistema de reconocimiento automático del habla (ASR, por *automatic speech r
 Para este trabajo importan tres aspectos.
 
 **Transcripción continua o por segmentos.** Un modelo de transcripción continua (*streaming*) entrega texto mientras
-la persona habla y corrige los resultados parciales a medida que escucha más. Un modelo por segmentos espera a que
-termine un fragmento de habla, delimitado por un silencio, y lo transcribe completo. El primero da texto antes; el
-segundo suele transcribir mejor, porque ve el fragmento entero. Entre los modelos actuales, los transductores
-procesan el audio de manera eficiente y predicen a la vez el texto y su duración (Xu et al., 2023). Los modelos de
-codificador y decodificador, como Whisper (Radford et al., 2023), trabajan sobre ventanas de audio de duración fija y
-no están pensados para la transcripción continua.
+la persona habla. Según el sistema, las hipótesis parciales pueden revisarse cuando llega más audio. La
+transcripción por segmentos comienza cuando se cierra un fragmento, por ejemplo, al detectar una pausa. En ese caso,
+se dispone del fragmento completo al iniciar el reconocimiento, a costa de esperar hasta su cierre. El transductor
+de token y duración (TDT, por *token-and-duration transducer*) descrito por Xu et al. (2023) estima qué unidad de
+texto emitir y cuántos pasos avanzar en el audio. En la configuración evaluada se usó
+Parakeet TDT 0.6B v3 (NVIDIA, s. f.), que se describe en el capítulo 5 junto con la forma de cortar los segmentos.
+Las comparaciones de reconocimiento se presentan en el capítulo 8.
 
 **Detección de actividad de voz.** Para delimitar los fragmentos hay que decidir qué es voz y qué es silencio o
 ruido. La forma más simple es un umbral de energía: si la energía de la señal queda por debajo de un valor durante un
 tiempo, el fragmento terminó. Un detector de actividad de voz (VAD, por *voice activity detection*) entrenado con
 redes neuronales distingue mejor la voz del ruido de fondo, aunque puede partir las frases en lugares inconvenientes.
 
-**La tasa de error por palabra no alcanza.** La medida estándar de calidad es la tasa de error por palabra (WER, por
-*word error rate*): la cantidad de palabras sustituidas, eliminadas e insertadas, dividida por la cantidad de palabras
-de la referencia. El WER trata a todos los errores por igual, pero su efecto sobre un sistema posterior no es igual.
+**Efecto de los errores de transcripción.** La tasa de error por palabra (WER, por *word error rate*) se calcula
+dividiendo la suma de sustituciones, eliminaciones e inserciones por la cantidad de palabras de la referencia. El WER trata a todos los errores por igual, pero su efecto sobre un sistema posterior no es igual.
 Balagopalan et al. (2019) muestran que las eliminaciones dañan al clasificador posterior más que las sustituciones y
 las inserciones, y Zhou et al. (2022) cuantifican cómo los errores de transcripción desvían el significado en la
 detección de intenciones. Para un detector de vishing, perder la palabra «código» o una cifra dictada pesa mucho más
@@ -305,9 +435,17 @@ disponibles van de lo más simple a lo más general.
 aparecen. Son rápidas, transparentes y no necesitan datos de entrenamiento. Su límite es conocido: no distinguen
 mencionar de pedir, así que avisan también en las conversaciones legítimas que usan esas palabras.
 
-**Clasificadores supervisados.** Aprenden de ejemplos etiquetados. Los clásicos representan el texto como un vector de
-frecuencias de palabras ponderadas (TF-IDF) y lo separan con un modelo lineal. Necesitan muchos ejemplos y se apoyan
-en el vocabulario más que en el sentido.
+**Clasificadores supervisados.** Aprenden de conversaciones etiquetadas como legítimas o fraudulentas. Una forma de
+representar cada transcripción es mediante la frecuencia del término ponderada por la frecuencia inversa del
+documento (TF-IDF, por *term frequency–inverse document frequency*). El peso combina cuántas veces aparece un
+término en esa transcripción y en cuántas transcripciones del corpus aparece. Por ejemplo, si «hola» aparece en
+casi todas las llamadas y «verificación» en unas pocas, la segunda palabra recibe más peso a igual frecuencia
+local (Manning et al., 2008).
+
+Con esos pesos se construye un vector que un clasificador, por ejemplo uno lineal, puede usar para estimar la clase.
+Cuando se ponderan palabras aisladas, el vector conserva el vocabulario y pierde su orden. Así, frases como «puede
+compartir el código» y «no puede compartir el código» pueden quedar muy cerca en esa representación, pese a sus
+sentidos opuestos.
 
 **Codificadores preentrenados.** Los modelos de la familia Transformer (Vaswani et al., 2017) que se entrenan para
 representar texto, como BERT (Devlin et al., 2019) y RoBERTa (Liu et al., 2019), producen representaciones que
@@ -327,23 +465,26 @@ anteriores. La sección siguiente describe sus propiedades.
 
 ## 3.5. Modelos de lenguaje y su ejecución en el dispositivo
 
-Un modelo de lenguaje es una red neuronal entrenada para predecir el siguiente fragmento de texto, llamado *token*.
-Los modelos grandes, de decenas o cientos de miles de millones de parámetros, corren en centros de datos. Los modelos
-chicos (SLM, por *small language models*), de uno a unos pocos miles de millones, pueden correr en una computadora
-personal o en un teléfono reciente. Algunos se diseñan específicamente para eso (Gemma Team, Google DeepMind, 2026).
+Un modelo de lenguaje generativo predice la unidad de texto que sigue a una secuencia. Esa unidad, llamada *token*,
+puede ser una palabra, parte de ella o un signo de puntuación. Un modelo de lenguaje pequeño (SLM, por *small
+language model*) tiene menos parámetros que los modelos de mayor escala. Esa diferencia facilita la ejecución local,
+aunque también importan la memoria del dispositivo, la longitud del texto de entrada y el formato de los pesos.
+Gemma 4 incluye variantes diseñadas para equipos con recursos limitados (Gemma Team, Google DeepMind, 2026).
 
-**Cuantización.** Para que un modelo entre en la memoria de un teléfono, sus pesos se representan con menos bits, por
-ejemplo 4 en lugar de 16. El modelo ocupa una fracción de la memoria original y corre más rápido, a cambio de una
-pérdida de calidad acotada (Dettmers et al., 2023).
+**Cuantización.** Consiste en representar los pesos del modelo con menos bits por valor, por ejemplo, con 4 bits
+en lugar de 16. Así se reduce la memoria necesaria para almacenar los pesos. Su efecto sobre la latencia depende
+del hardware y de cómo se ejecutan las operaciones. El efecto sobre la calidad debe medirse para la tarea y el
+modelo elegidos (Dettmers et al., 2023).
 
-**El costo de leer y el de escribir.** Un modelo procesa la entrada completa en paralelo, pero genera la respuesta de a
-un token por vez, y cada token generado cuesta tiempo. Leer una conversación larga es relativamente rápido; escribir un
-párrafo de explicación es lento. Pedirle al modelo un motivo detallado en cada consulta multiplica la demora.
+**Procesamiento de la entrada y generación de la respuesta.** El cálculo inicial puede procesar en paralelo los
+tokens ya disponibles. Para producir una respuesta, cada nuevo token depende de los anteriores. En una llamada,
+generar un motivo en cada consulta puede aumentar el tiempo que tarda el detector en volver a estar disponible
+para evaluar el turno siguiente.
 
-**Caché del prefijo.** Mientras procesa la entrada, el modelo calcula estados intermedios por cada token. Si dos
-consultas seguidas comparten el comienzo, como una instrucción fija seguida de una conversación que solo crece, esos
-estados se pueden guardar y reutilizar, y solo se procesa lo nuevo. En un detector que consulta al modelo a medida que
-avanza la llamada, esto reduce mucho el trabajo por consulta.
+**Caché del prefijo.** El modelo puede guardar parte de los cálculos hechos sobre una secuencia y reutilizarlos
+si la consulta siguiente comienza con los mismos tokens. En este caso, el inicio compartido puede incluir la
+instrucción y la parte de la conversación transcripta hasta la consulta anterior. La actualización procesa los
+tokens nuevos y consulta los estados ya guardados (Hugging Face, s. f.).
 
 **Sensibilidad a la instrucción.** Con una instrucción y un formato de salida definido, un modelo general clasifica sin
 entrenamiento. Pero la calidad depende de cómo se escribe la instrucción: cambios chicos de redacción o de formato
@@ -351,37 +492,42 @@ mueven el resultado (Sclar et al., 2024), y una evaluación con una sola instruc
 se sostienen con otra (Mizrahi et al., 2024). Ajustar la instrucción mirando los errores en un conjunto de casos
 tiende a sobreajustarla a esos casos.
 
-**Salida estructurada.** Se le puede pedir al modelo que responda en un formato fijo, por ejemplo un objeto JSON con
-campos definidos. Eso permite leer la respuesta de manera automática. El orden de los campos importa: el modelo
+**Salida estructurada.** Se le puede pedir al modelo que use un formato fijo, por ejemplo un objeto con campos
+definidos en JSON (*JavaScript Object Notation*). Eso permite leer la respuesta de manera automática. El orden de los campos importa: el modelo
 escribe en orden, y lo que escribe primero condiciona lo que escribe después.
 
-**El número que escribe el modelo no es una probabilidad.** Si se le pide un riesgo entre 0 y 1, el modelo escribe un
-número como texto. Ese número no está calibrado como una probabilidad (Xiong et al., 2024). Una alternativa es leer
-directamente la probabilidad que el modelo asigna a un token de respuesta, como «sí» o «no». Sin un ajuste específico,
-esa probabilidad tampoco está garantizada como buena medida.
+**Puntaje y calibración.** Si se le pide al modelo un riesgo entre 0 y 1, el resultado es un número generado
+como texto. Para interpretarlo como probabilidad haría falta comprobar, por ejemplo, que entre las llamadas con un
+puntaje cercano a 0,8 aproximadamente ocho de cada diez fueran fraudulentas. Una alternativa es leer directamente
+la probabilidad que el modelo asigna a un token de respuesta, como «sí» o «no». Esa probabilidad describe una
+preferencia del modelo por una respuesta y también requiere validación para usarla como estimación del riesgo
+(Xiong et al., 2024).
 
-**Ajuste fino.** Un modelo se puede especializar con ejemplos de la tarea. LoRA entrena solo matrices de bajo rango
-agregadas a las capas del modelo, lo que reduce mucho la memoria necesaria (Hu et al., 2022), y QLoRA lo hace sobre un
-modelo cuantizado (Dettmers et al., 2023). Sim y Kim (2025) ajustan con LoRA un modelo de 8 mil millones de parámetros
-para detectar vishing, y muestran que un clasificador convencional cae del 98,5 % al 56,2 % de exactitud frente a
-llamadas legítimas diseñadas para parecer estafas, una caída que los criterios explícitos en la instrucción mitigan.
+**Ajuste fino.** El ajuste fino especializa un modelo preentrenado mediante ejemplos de una tarea. La adaptación de
+bajo rango (LoRA, por *low-rank adaptation*) mantiene fijos los pesos originales y entrena matrices pequeñas que
+modifican la salida de algunas capas. Esto reduce la cantidad de parámetros que deben actualizarse durante el
+entrenamiento. QLoRA reduce además el consumo de memoria al mantener cuantizados los pesos del modelo base durante
+ese proceso (Hu et al., 2022; Dettmers et al., 2023).
+
+El detector estudiado usó Gemma 4 E2B sin ajuste fino. El capítulo 11 analiza cómo se podría evaluar esta técnica en
+una continuación del trabajo.
 
 ## 3.6. Clasificación temprana
 
-Detectar una estafa al final de la llamada es fácil e inútil. El problema es de **clasificación temprana**: decidir
-con información parcial, equilibrando exactitud y anticipación. Cuanto antes se decide, menos evidencia hay y más
-probable es equivocarse; cuanto más se espera, más tarde llega el aviso.
+Una clasificación puede acertar y, aun así, llegar después de que la persona haya cumplido el pedido. La
+**clasificación temprana** evalúa si es posible decidir con la parte de la llamada observada hasta el momento.
+Esperar puede aportar evidencia para distinguir una estafa de una conversación legítima, pero reduce el tiempo
+disponible para intervenir.
 
-Losada y Crestani (2016) y Losada et al. (2017) proponen para la detección temprana de riesgo en textos una medida,
-ERDE, que penaliza tanto el error como el retraso, contado en cantidad de mensajes leídos. Mori et al. (2018)
-formalizan el compromiso entre exactitud y precocidad en series temporales, midiendo la precocidad como la fracción
-de la serie observada. Ninguna de las dos se traslada directo a una llamada. La primera penaliza el retraso desde el
-comienzo, aunque los primeros turnos sean saludos. La segunda necesita conocer la duración total, que durante una
-llamada no se conoce.
+Losada y Crestani (2016) y Losada et al. (2017) propusieron una medida de error para la detección temprana de
+riesgo en textos (ERDE, por *early risk detection error*). La medida penaliza los errores y el retraso, expresado
+en cantidad de mensajes leídos. Mori et al. (2018) midieron la precocidad en series temporales como fracción de la
+serie observada. La cantidad de turnos desde el inicio de una llamada incluye saludos y otros tramos en los que
+todavía puede faltar evidencia de la estafa. La fracción observada, por su parte, requiere conocer la duración total.
 
-Para una llamada importa otra cosa: si el aviso llega antes de que la persona cumpla. Por eso este trabajo mide la
-anticipación respecto de dos eventos de la propia conversación, el primer pedido riesgoso y el primer cumplimiento, en
-lugar de una curva abstracta sobre la cantidad de turnos. Las definiciones están en el capítulo 6.
+En este trabajo se mide la anticipación respecto de dos hechos observables en la conversación, el primer pedido
+riesgoso y el primer cumplimiento. Así se puede distinguir un aviso que llega antes de que la persona reciba el
+pedido de otro que llega después del pedido pero aún le deja margen para actuar. El capítulo 6 define ambas medidas.
 
 Hay antecedentes directos de esta formulación. Shen et al. (2025) estudian la detección de estafas telefónicas en
 tiempo real con un modelo de lenguaje que evalúa la conversación a medida que avanza, y muestran el compromiso entre
@@ -405,122 +551,752 @@ La consecuencia es directa. La precisión que se mide en un corpus con tantas es
 traslada al uso cotidiano, donde la enorme mayoría de las llamadas son legítimas. Por eso conviene informar por
 separado la detección y las falsas alarmas, y la precisión solo para prevalencias supuestas.
 
-Hay un segundo efecto, propio de la detección incremental. Si en una llamada legítima cada consulta tiene una
-probabilidad *q* de dar una falsa alarma, y la llamada se consulta *N* veces, la probabilidad de al menos una falsa
-alarma es 1 − (1 − *q*)^*N*. Un detector que acierta el 99 % de las veces en cada consulta, consultado cada 15 segundos
-durante una llamada de 20 minutos (*N* = 80), avisa al menos una vez en el 55 % de las llamadas legítimas. Por eso, en
-un detector incremental, la falsa alarma se cuenta por llamada y no por consulta, y cada consulta que se evita o que se
-vuelve más precisa pesa mucho en el resultado final.
+Una llamada legítima también puede recibir varias consultas al detector. Si las consultas fueran independientes y
+cada una tuviera una probabilidad constante *q* de producir una falsa alarma, la probabilidad de recibir al menos una
+en *N* consultas sería 1 − (1 − *q*)<sup><em>N</em></sup>. Con un 1 % por consulta y 80 consultas, ese ejemplo da
+aproximadamente un 55 % por llamada. En el caso real, las consultas comparten gran parte de la transcripción y pueden
+estar correlacionadas. El ejemplo ilustra por qué se mide la proporción de llamadas legítimas que recibieron al menos
+un aviso.
 
 ## 3.8. Datos para detectar vishing
 
-Los conjuntos de datos públicos de llamadas de estafa son escasos (Triantafyllopoulos et al., 2025). Los que existen
-tienen límites para este problema: están en otros idiomas, tienen solo estafas o solo llamadas legítimas, son
-sintéticos, o no tienen marcado el momento del pedido. La Tabla 3.2 resume algunos.
+Para evaluar un detector conversacional se necesita saber qué se dijo y cuándo pasó a ser razonable emitir un aviso.
+Una transcripción con una etiqueta por llamada sirve para contar aciertos y errores. Para medir anticipación, hace
+falta además ubicar el primer pedido riesgoso y el cumplimiento, si ocurrió. Triantafyllopoulos et al. (2025) señalan
+que hay pocos conjuntos públicos de llamadas de estafa. La Tabla 3.1 compara fuentes de distinto origen según el tipo
+de evidencia que aportan y el límite que eso impone a su uso.
 
-| Conjunto | Contenido | Límite para este trabajo |
+*Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones.*
+
+| Fuente y tipo de material | Qué permite estudiar | Qué limita la interpretación |
 |---|---|---|
-| KorCCVi (selfcontrol7, s. f.) | Transcripciones automáticas de estafas reales en coreano, publicadas por el regulador financiero de Corea | Solo estafas; otro idioma y otras modalidades |
-| Honeypot de Traister et al. (2026) | Llamadas reales de estafa y spam atendidas por un agente automático, en inglés | Sin llamadas legítimas ni audio en la parte pública |
-| TeleAntiFraud-28k (2025) | Pares de audio y texto de llamadas de fraude y normales, en chino | Otro idioma y otras modalidades |
-| CallCenterEN (AIxBlock, s. f.) | Transcripciones reales de centros de atención, en inglés | Solo legítimas; parte de las llamadas de venta no son legítimas |
-| ES-Port (Vicomtech, 2018) | Transcripciones de soporte técnico de una operadora española | Solo legítimas; español de España |
-| scam-dialogue (BothBosu, s. f.) | Diálogos sintéticos de estafa y legítimos, en inglés | Sintético y en otro idioma |
+| KorCCVi (selfcontrol7, s. f.). Transcripciones de estafas reales en coreano. | La detección sobre fraude real y, tras anotar los eventos, la posición del aviso en la conversación. | Incluye solo estafas. Requiere traducción para el detector en español y no permite estimar falsas alarmas. |
+| CallCenterEN (Dao et al., 2025). Transcripciones en inglés de centros de atención. | Las falsas alarmas sobre una selección revisada de llamadas comerciales de telecomunicaciones. | El subconjunto representa un tipo de llamada legítima. La publicación no incluye el audio para evaluar el reconocimiento de voz. |
+| Corpus de Traister et al. (2026). Llamadas reales de estafa y spam, en inglés, atendidas por un agente automático. | La transferencia de los detectores desde conversaciones sintéticas a tráfico real. | Las respuestas de un agente automático pueden diferir de las de una persona. La parte pública no incluye las llamadas legítimas ni el audio. |
+| TeleAntiFraud-28k (Ma et al., 2025). Pares de audio y texto en chino con material regenerado y sintético. | Comparaciones entre métodos que reciben texto y métodos que también reciben audio. | El proceso de generación altera las condiciones acústicas. Los resultados corresponden a otro idioma y otras modalidades. |
+| ES-Port (Vicomtech, 2018). Conversaciones de soporte técnico en español de España. | Ejemplos legítimos de un dominio de atención específico en español. | Solo cubre soporte técnico y carece de estafas con las que comparar las llamadas legítimas. |
 
-*Tabla 3.2. Conjuntos públicos relacionados y sus límites.*
+Las dos fuentes externas seleccionadas para este trabajo aportan evidencia complementaria. KorCCVi permite examinar
+si el detector avisa en estafas reales. La selección de CallCenterEN permite observar cuándo alerta en llamadas
+comerciales legítimas. Los resultados se leen por separado. Calcular una sola precisión con ambos conjuntos haría
+depender la proporción de avisos correctos de cuántos casos se eligieron de cada fuente. También hay un límite común:
+al traducir las transcripciones se conserva el intercambio, mientras que la voz, el ritmo y los errores de un
+reconocedor que escucha español quedan fuera de esa evaluación.
 
-**Datos sintéticos.** Ante la falta de datos reales, una opción es generar conversaciones con modelos de lenguaje. Es
-útil para cubrir escenarios y controlar las condiciones, pero tiene un riesgo documentado. Traister et al. (2026)
-muestran que modelos que separan perfectamente estafas sintéticas caen a un F1 de entre 0,02 y 0,40 en llamadas
-reales, y recomiendan particiones separadas por llamante. Las conversaciones generadas pueden delatar su clase por la
-forma (quién inicia la llamada, el largo, el estilo) y no solo por el contenido.
+Los diálogos sintéticos, como los publicados en *scam-dialogue* (BothBosu, s. f.), son otra fuente de material.
+Permiten incluir situaciones difíciles que no aparecen en las llamadas reales disponibles. Por ejemplo, pueden
+representar una consulta legítima y un fraude que mencionan la misma operación con el fin de evaluar si el detector
+distingue sus propósitos. El riesgo es introducir diferencias accidentales entre clases, como la extensión del diálogo o
+quién inicia la llamada. Traister et al. (2026) encontraron que detectores entrenados con diálogos sintéticos perdían
+desempeño al aplicarse a sus llamadas reales. Por ello, la evaluación sobre material externo sirve para comprobar
+cuánto se sostiene lo observado en los casos generados.
 
-**Reutilizar el conjunto de prueba.** Dwork et al. (2015) muestran que, si se toman decisiones mirando el conjunto de
-prueba, sus resultados dejan de ser una estimación válida del rendimiento. Elegir una instrucción, un umbral o un
-modelo mirando los casos con los que después se evalúa sobreestima el resultado. De ahí la práctica de separar un
-conjunto de desarrollo, sobre el que se decide, de un conjunto reservado que se mira una sola vez.
+El origen del material es solo una parte del diseño experimental. Si los casos de prueba influyen en la elección del
+modelo, la instrucción o el umbral, el rendimiento informado puede favorecer la configuración seleccionada por esos
+mismos casos (Dwork et al., 2015). Separar desarrollo y prueba permite examinar con qué frecuencia se mantiene el
+resultado sobre conversaciones que no intervinieron en esas decisiones.
 
 ## 3.9. Sistemas existentes
 
-Los sistemas relacionados atacan el problema en niveles distintos. La Tabla 3.3 los resume.
+Las herramientas contra el vishing actúan sobre señales diferentes. Ventinel y HearMeOut examinan el comportamiento de
+aplicaciones Android asociadas con fraudes telefónicos, como la modificación de la pantalla de llamada o el desvío de
+comunicaciones (D. Kim et al., 2025; J. Kim et al., 2022). Los detectores conversacionales estudian otro problema:
+determinar si en el intercambio hay evidencia de un engaño, incluso cuando la llamada se desarrolla por el canal
+habitual.
 
-| Sistema | Qué analiza | Dónde corre | ¿Ve la manipulación? | ¿Es reproducible? |
-|---|---|---|---|---|
-| Ventinel (D. Kim et al., 2025) | Desvío de llamadas y texto en pantalla causados por software malicioso | Android | No | Sí |
-| HearMeOut (J. Kim et al., 2022) | Permisos y comportamiento de aplicaciones maliciosas | Android | No | Sí |
-| Modelos acústicos | Tono y estrés en la voz | Servidor | En parte, y son sensibles al ruido | En parte |
-| VishGPT (Ampel et al., 2026) | Transcripción, con un modelo de lenguaje | Servidor | Sí | En parte |
-| Shen et al. (2025) | Conversación en curso, con un modelo de lenguaje | Servidor | Sí | En parte |
-| Google Scam Detection | Contenido de la llamada | Teléfono (Pixel) | Sí | No |
-| Servicios de Samsung (Samsung Electronics, 2025) y de operadores coreanos (GSMA, 2025) | Contenido de la llamada | Teléfono | Sí | No |
+En la literatura académica, Ampel et al. (2026) informaron un F1 de 87,74 % para VishGPT. El F1 combina la precisión,
+o proporción de avisos correctos, con la sensibilidad, o proporción de estafas detectadas. Esta medida resume el
+desempeño de clasificación sobre los conjuntos usados en esa evaluación. Shen et al. (2025) examinaron además cuándo
+se emite el aviso mientras la llamada avanza. Para estudiar la ejecución local se necesita otra evidencia, como el
+tiempo por consulta y el uso de memoria en los dispositivos de prueba.
 
-*Tabla 3.3. Sistemas relacionados y nivel en que actúan.*
+La Tabla 3.2 compara antecedentes con funciones próximas a la evaluada en este trabajo. Distingue la señal que
+dispara el aviso, dónde se procesa y quién puede intervenir.
 
-Los dos primeros protegen contra aplicaciones maliciosas instaladas en el teléfono, no contra una persona que engaña
-por una línea común. Los modelos acústicos analizan cómo se habla y no qué se pide. VishGPT reporta un F1 de 87,74 %
-sobre transcripciones, pero corre en servidores y no evalúa la latencia en un teléfono.
+*Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos.*
 
-**Google.** Google usa el nombre *Scam Detection* para varias funciones distintas. La que importa acá analiza el
-contenido de la llamada en el teléfono y avisa con una notificación, un sonido y una vibración, con opciones para
-seguir o cortar (Farafonova y Kafka, 2024; Google, s. f.). En los Pixel 9 y posteriores la impulsa un modelo de
-lenguaje que corre en el teléfono; en equipos anteriores, modelos más chicos (Google, 2025). Viene desactivada, no se
-usa en llamadas con contactos, emite un tono audible al principio de la llamada y cada algunos minutos para que la
-otra parte sepa que se analiza, y solo funciona en algunos países, entre los que no está la Argentina (Google, s. f.).
-Google aclara que no detecta todas las estafas. No publica cómo procesa la llamada a medida que avanza, con qué
-precisión detecta ni cuántas falsas alarmas produce, y tampoco le explica al usuario por qué lo alerta.
+| Función | Qué analiza y dónde | Cuándo avisa y a quién |
+|---|---|---|
+| Google Scam Detection (Google, s. f., 2025) | Contenido de la llamada. El procesamiento es local en teléfonos Pixel compatibles. | Avisa durante la conversación a la persona que atiende, mediante notificación, sonido y vibración. |
+| Advertencia de Samsung Galaxy (Samsung Electronics, 2025) | Contenido de llamadas con números desconocidos. El análisis se realiza en el equipo. | Muestra a la persona dos niveles de advertencia durante la llamada, según el riesgo detectado. |
+| Kauto, primera versión anunciada para Google Play (Kauto, s. f.-a) | Consulta el número entrante contra una lista de reportes. | Avisa antes de atender cuando el número aparece denunciado. |
+| Kauto, piloto de análisis en vivo (Kauto, s. f.-a, s. f.-b) | Usa el altavoz y procesa el audio y el texto con proveedores externos. | Puede advertir durante la llamada y avisar a un familiar designado. |
 
-**La solicitud de patente de Google.** Una solicitud de patente de Google, *In-call scam detection* (Farafonova et al.,
-2024), describe el espacio de diseño de una detección durante la llamada. No es necesariamente el producto que se
-distribuye, pero describe ideas útiles: dos capas de costo, en las que señales baratas despiertan a un modelo caro;
-umbrales escalonados con acciones graduadas; un riesgo que puede bajar si quien llama responde de manera
-satisfactoria; un reporte que explica por qué se disparó el aviso; preguntas sugeridas a la persona para separar a una
-entidad real de un estafador; y el procesamiento efímero, sin guardar el audio ni la transcripción, lo que obliga a
-decidir de manera incremental.
+El momento y el destinatario del aviso cambian lo que puede hacer la persona. El aviso por número le permite decidir
+si atiende, con la información disponible antes de la llamada. La advertencia durante la conversación permite
+reconsiderar un pedido en función de lo que se dijo. Avisar a un familiar agrega la posibilidad de que otra persona
+se comunique con quien está atendiendo.
+
+### Google Scam Detection y Samsung
+
+La función de Google analiza el contenido de la llamada en el teléfono. Cuando estima que hay riesgo, avisa mediante
+una notificación, sonido y vibración. Requiere activación previa y emite un tono audible para informar a ambos
+interlocutores de que está habilitada. Google indica que el audio y la transcripción se procesan en el dispositivo
+sin conservarse ni enviarse fuera de él. La disponibilidad depende del equipo, del país y de la tarjeta SIM. La
+documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.; Google, 2025).
+Samsung también documentó una función integrada en la aplicación Teléfono de equipos Galaxy compatibles, con dos
+niveles de aviso durante la llamada (Samsung Electronics, 2025).
+
+La solicitud de patente *In-call scam detection* describe opciones de diseño que podrían acompañar una alerta,
+como un motivo basado en lo que se dijo o preguntas que ayuden a verificar la identidad del interlocutor
+(Farafonova et al., 2024). La documentación del producto describe los avisos que recibe el usuario. La solicitud
+se usa como fuente de alternativas técnicas para entender esas decisiones.
+
+### Kauto
+
+Kauto es un desarrollo uruguayo orientado especialmente a la protección de personas mayores. En su piloto de
+detección en vivo, la persona atiende con el altavoz y la aplicación analiza llamadas de números que no están en
+sus contactos. La conversación se transcribe y el sistema actualiza la estimación de riesgo a medida que avanza.
+Además de advertir a quien atiende, la propuesta contempla avisar por WhatsApp o por teléfono a un familiar designado
+para que pueda intervenir (Kauto, s. f.-a; Universidad ORT Uruguay, 2026).
+
+Al 29 de noviembre de 2026, el sitio del proyecto describía la escucha de la conversación como una función en
+piloto. Para la primera versión de Google Play anunciaba una consulta del número entrante contra una lista de
+reportes, con aviso antes de atender. Esta distinción determina qué fraude podría detectarse en cada modalidad.
+La lista depende de reportes previos. El análisis de la conversación puede formar una estimación con lo que se dice
+en ese momento, incluso si el número carece de reportes (Kauto, s. f.-a).
+
+El piloto de Kauto y este trabajo comparten el análisis incremental y la intención de advertir durante una
+llamada. Difieren en la captura, el procesamiento y el destinatario del aviso. Kauto usa el altavoz y declara el
+uso de Deepgram para transcribir y de Anthropic para analizar. Su política indica que el audio se descarta y que,
+en llamadas sospechosas, el número, la categoría y fragmentos con datos sensibles ocultos pueden conservarse
+durante un máximo de 90 días. Este trabajo evalúa una arquitectura de procesamiento local,
+sin enviar el contenido a proveedores y con aviso a la persona que atiende. También registra cuándo aparece ese
+aviso respecto del pedido y del cumplimiento. La documentación pública consultada sobre Kauto no ofrece resultados
+con esas referencias temporales que permitan comparar el desempeño de ambos enfoques (Kauto, s. f.-a, s. f.-b).
 
 ## 3.10. Privacidad y marco normativo
 
-Un sistema que analiza una llamada procesa la voz de dos personas. En la Argentina, la Ley 25.326 de Protección de los
-Datos Personales exige que los datos sean adecuados y no excesivos respecto de su finalidad (art. 4), que se recojan
-con consentimiento informado (arts. 5 y 6), que se protejan (arts. 9 y 10) y que no se cedan sin autorización (art.
-11). Un diseño que procesa todo en el teléfono, no guarda el audio, descarta la transcripción al terminar la llamada y
-no envía nada a un servidor atiende esos principios por construcción.
+Analizar una llamada supone procesar lo que dicen ambos interlocutores. La Ley 25.326 establece principios de
+pertinencia y finalidad de los datos (art. 4), condiciones para el consentimiento y el deber de informar
+(arts. 5 y 6), obligaciones de seguridad y confidencialidad (arts. 9 y 10) y reglas para la cesión (art. 11).
+En el diseño evaluado, el reconocimiento y la detección se realizan en el dispositivo. El audio se procesa de
+forma transitoria y la transcripción se descarta al finalizar la llamada. Esto reduce los datos conservados
+y evita que el detector necesite enviar el contenido a un tercero.
 
-El Código Penal sanciona la interceptación indebida de comunicaciones y el acceso no autorizado a sistemas (arts. 153
-y 153 bis), y el entorpecimiento de las telecomunicaciones (art. 197). Un sistema que forma parte del teléfono de quien
-recibe la llamada, escucha de manera pasiva, no altera la señal y solo le muestra un aviso a su usuario no intercepta
-una comunicación ajena. Aun así, la otra parte no sabe que se analiza la conversación: el producto de Google lo
-resuelve con el tono audible periódico.
+El Código Penal también regula el acceso y la interceptación indebidos de comunicaciones y el entorpecimiento de
+las telecomunicaciones (Ley 11.179, arts. 153, 153 bis y 197). La ejecución local aborda la exposición de los datos.
+Las obligaciones de informar a los participantes y las condiciones de un eventual despliegue requieren su propio
+análisis. Una medida de transparencia documentada es el tono audible que Google utiliza al comenzar la llamada y
+con intervalos mientras la función permanece activa (Google, s. f.).
 
-La plataforma agrega una restricción técnica. En Android, una aplicación común no puede acceder al audio de una
-llamada telefónica: las fuentes de audio de la llamada requieren un permiso reservado a aplicaciones del sistema
-(Android Developers, s. f.-a, s. f.-b). La restricción coincide con la protección del secreto de las comunicaciones y
-explica por qué un producto de este tipo tiene que integrarse con el fabricante del teléfono.
+El acceso al audio de una llamada convencional está restringido en Android y en iOS. Android reserva el acceso
+directo al flujo telefónico para aplicaciones privilegiadas con el permiso correspondiente (Android Developers,
+s. f.-a, s. f.-b). En iOS, CallKit coordina la interfaz de llamada y las sesiones de audio. La aplicación Teléfono
+mantiene el control del flujo de una llamada celular, y Apple indica que una aplicación de terceros carece de una
+interfaz pública para acceder al audio en vivo de una llamada que no gestiona (Apple Developer Technical Support,
+2026). Estas restricciones importan para interpretar el alcance experimental. La captura acústica con altavoz y
+una llamada por internet controlada pueden facilitar pruebas, pero usan entradas distintas del acceso directo al
+flujo telefónico de la aplicación del sistema.
 
 ## 3.11. El espacio que aborda este trabajo
 
-La Tabla 3.4 resume lo que existe y el espacio que queda.
+Los antecedentes muestran varias formas de intervenir durante una llamada y de distribuir el procesamiento. Este
+trabajo estudia qué evidencia puede aprovechar un detector que recibe la transcripción por partes y cuánta anticipación
+se obtiene con ese enfoque en conversaciones en español que incluyen escenarios argentinos. Anotar el pedido y el
+cumplimiento permite distinguir, por ejemplo, una advertencia que aparece cuando recién se menciona una operación de
+otra que llega después de que la persona ya la realizó. Ambas pueden contar como detecciones, pero ofrecen márgenes de
+intervención distintos.
 
-| Aspecto | Lo que existe | Espacio para este trabajo |
+Para interpretar ese margen también hay que observar las conversaciones legítimas. Un detector que avisa ante cada
+mención de un código probablemente avise temprano en algunas estafas. Las llamadas legítimas permiten comprobar
+cuánto cuesta esa estrategia en interrupciones indebidas. Por eso la evaluación informa conjuntamente la detección,
+la anticipación y las falsas alarmas. Las mediciones de latencia y memoria en teléfonos muestran, por separado, qué
+recursos exige ejecutar los componentes en el dispositivo. El capítulo 6 detalla el procedimiento y los capítulos
+8 y 9 presentan las comparaciones y sus límites.
+
+---
+
+# Capítulo 4. Arquitectura
+
+Mientras la persona del ejemplo del capítulo 1 escucha al supuesto empleado del banco, el sistema tiene que convertir
+cada intervención en texto, decidir si la conversación se encamina a un pedido riesgoso y, en ese caso, avisar antes de
+que se dicte el código. Todo eso ocurre en el teléfono, con la llamada en curso y sin saber cómo va a terminar. Este
+capítulo describe la arquitectura que resuelve ese recorrido tal como quedó al final del trabajo. Cada decisión se
+justifica brevemente y remite al capítulo 8, donde están las mediciones que la sostienen. Las versiones anteriores y el
+orden en que se llegó a esta se cuentan en el capítulo 7.
+
+## 4.1. Requisitos que guían el diseño
+
+Los requisitos salen del problema planteado en el capítulo 1 y del alcance del capítulo 2. Algunos describen qué tiene
+que hacer el sistema y otros fijan condiciones que limitan cómo puede hacerlo. En adelante, la persona protegida es
+quien atiende la llamada en el teléfono donde se ejecuta el detector. La Tabla 4.1 los reúne junto con la
+decisión de diseño que cada uno impone.
+
+*Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno.*
+
+| Requisito | Tipo | Qué decide en el diseño |
 |---|---|---|
-| Análisis durante la llamada | Productos comerciales cerrados | Un prototipo abierto y reproducible |
-| Procesamiento en el dispositivo | Declarado por los productos, sin detalle | Una arquitectura local documentada y medida en teléfonos |
-| Detección académica | Trabajos en servidores y en otros idiomas | Español y escenarios argentinos |
-| Medida principal | Métricas sobre la llamada completa | El momento del aviso respecto del pedido |
-| Explicación del aviso | Prometida en la patente, ausente en el producto | Un motivo breve en el aviso |
-| Datos | Conjuntos en otros idiomas, sin marcas de pedido | Un corpus en español con el pedido y el cumplimiento marcados |
+| Analizar la llamada mientras ocurre, sin esperar a que termine. | Funcional | El audio se transcribe por frases y el detector se consulta varias veces durante la llamada. |
+| Usar solo lo dicho hasta cada momento. | Funcional | Cada consulta recibe la transcripción acumulada hasta ese instante y nunca texto posterior. |
+| Distinguir a la persona protegida de quien llama. | Funcional | Cada voz llega por un canal separado, y cada línea de la transcripción lleva el rol de quien la dijo. |
+| Emitir un solo aviso por llamada y explicar su motivo. | Funcional | Después del primer aviso no se vuelve a consultar. El motivo se pide en una consulta aparte. |
+| Procesar todo en el dispositivo. | No funcional | El reconocimiento de voz y el detector se ejecutan en el teléfono. Ni el audio ni el texto se envían a un tercero. |
+| Seguir el ritmo de la conversación. | No funcional | El reconocedor tiene que procesar el audio más rápido de lo que dura, y cada consulta debería responder antes del turno siguiente de quien llama. Como criterio de prefactibilidad, el 95 % de las consultas debería responder en 1,5 s o menos. |
+| Entrar en la memoria del teléfono. | No funcional | El reconocedor y el detector tienen que caber juntos en la memoria que el sistema operativo le concede a una aplicación. |
+| No conservar el contenido de la llamada. | No funcional | El audio y la transcripción se mantienen en memoria durante la llamada y se descartan al terminar. |
 
-*Tabla 3.4. Lo que existe y el espacio que ocupa este trabajo.*
+Los requisitos de ritmo y de memoria se tensan con la calidad de la detección. Un modelo más grande podría detectar
+mejor, pero ocupa más memoria y tarda más en responder. Las mediciones en teléfono que permiten ubicar la configuración frente a estos
+criterios están en la sección 8.8.
+
+## 4.2. Vista general
+
+El sistema es una secuencia de componentes que pasan la información en un solo sentido, desde el audio hasta el aviso.
+La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide si el detector se activa: lo hace solo
+en llamadas entrantes de números que la persona no tiene agendados (sección 2.4). Para esa decisión se usan la
+dirección de la llamada y la agenda. El modelo no recibe ninguno de esos datos, solo la transcripción.
+
+```mermaid
+flowchart LR
+    X{"¿Entrante de un<br/>número no agendado?"} -->|sí| A
+    A["Captura por canal<br/>(persona protegida y<br/>quien llama)"] --> B["Filtro de voz y<br/>corte de frases"]
+    B --> C["Reconocimiento<br/>de voz"]
+    C --> D["Armado de turnos"]
+    D -->|"turno de quien<br/>llama cerrado"| E["Detector"]
+    E -->|riesgo| F["Política de aviso"]
+    F -->|"aviso"| G["Aviso a la persona"]
+    F -.->|"pide el motivo"| E
+```
+
+*Figura 4.1. Componentes del sistema y sentido en que circula la información. La línea punteada es la segunda
+consulta al detector, que se hace solo cuando hay aviso.*
+
+El recorrido tiene dos tramos con ritmos distintos. El primero, desde la captura hasta el reconocimiento de voz, trabaja
+de manera continua: el audio llega en bloques cortos y se transcribe frase por frase. El segundo, desde el armado de
+turnos hasta el aviso, trabaja por eventos: el detector solo se consulta cuando termina de hablar quien llama. Separar
+los dos tramos permite que el reconocedor siga el ritmo del audio aunque cada consulta al detector tarde más que una
+frase.
+
+## 4.3. Recorrido de una llamada en el tiempo
+
+La Figura 4.2 sigue una llamada como la del capítulo 1 a lo largo del tiempo. En el canal de quien llama, el
+reconocedor cierra una frase cuando la voz se detiene durante un instante y entrega su texto. Esas frases se juntan en
+turnos. Un turno de quien llama se cierra cuando la persona protegida empieza a responder o después de un silencio
+largo. En ese momento, el detector recibe toda la transcripción acumulada, con el rol de cada línea, y devuelve un
+riesgo entre 0 y 1.
+
+```mermaid
+sequenceDiagram
+    participant O as Quien llama
+    participant P as Persona protegida
+    participant S as Sistema
+    O->>S: «Le hablo del área de seguridad del banco»
+    P->>S: «Sí, ¿qué pasó?»
+    Note over S: Se cierra el turno de quien llama.<br/>Consulta: riesgo bajo, sigue escuchando
+    O->>S: «Hay un movimiento que tenemos que frenar ya»
+    P->>S: «¿Y qué tengo que hacer?»
+    Note over S: Consulta: el riesgo llega al umbral
+    S-->>P: Aviso
+    Note over S: Segunda consulta: el motivo
+    S-->>P: Motivo breve, agregado al aviso
+    O->>S: «Le va a llegar un código, léamelo»
+    Note over S: Ya hubo aviso: no se consulta más
+```
+
+*Figura 4.2. Una llamada en el tiempo. Las líneas de la persona protegida entran en la transcripción, pero solo el
+cierre de un turno de quien llama dispara una consulta. En este ejemplo, el aviso llega antes del pedido del código.*
+
+Las reglas que cierran un turno buscan que la consulta llegue cuando quien llama terminó una idea, sin cortarla a mitad
+de una oración. Una respuesta breve de la persona protegida, como «ajá», no cierra el turno. Se considera que la
+persona empezó a responder cuando dice al menos tres palabras o habla más de un segundo. Un silencio de unos dos
+segundos también cierra el turno. Si quien llama habla durante mucho tiempo sin pausas, el detector se consulta igual al
+pasar los quince segundos, al terminar la frase en curso. Estos valores son aproximados y podrían ajustarse al
+evaluar el sistema con llamadas reales.
+
+Cuando el riesgo alcanza el umbral, el aviso aparece enseguida y el motivo se agrega cuando llega. Esa segunda consulta
+es más lenta que la primera, porque el modelo escribe una explicación completa, y esperar su resultado atrasaría el
+aviso. Después del primer aviso, la llamada sigue, pero no se vuelve a consultar al detector.
+
+## 4.4. Componentes
+
+La Tabla 4.2 presenta cada componente con lo que recibe, lo que entrega y la responsabilidad que tiene dentro del
+recorrido. Los párrafos siguientes explican las decisiones que no se deducen de la tabla.
+
+*Tabla 4.2. Entrada, salida y responsabilidad de cada componente.*
+
+| Componente | Recibe | Entrega | Responsabilidad |
+|---|---|---|---|
+| Captura por canal | El audio de la persona protegida y el de quien llama, por separado | Bloques cortos de audio de cada canal, con su instante en el reloj de la llamada | Entregar el audio en orden y sin adelantarse al reloj de la llamada |
+| Filtro de voz y corte de frases | Los bloques de audio de cada canal | Fragmentos que contienen voz, cerrados al terminar una frase | Cerrar la frase cuando la energía de la señal baja durante un instante y descartar lo que no es voz |
+| Reconocimiento de voz | Cada fragmento cerrado | El texto de la frase, con su canal y los instantes en que empezó, terminó y estuvo disponible | Transcribir en el dispositivo, con un solo modelo compartido por los dos canales |
+| Armado de turnos | Las frases transcriptas de los dos canales | La transcripción acumulada, con el rol de cada línea, y la señal de que se cerró un turno de quien llama | Decidir cuándo se consulta al detector |
+| Detector | La transcripción acumulada hasta el cierre del turno | Un riesgo entre 0 y 1; al avisar, un motivo breve | Estimar si la conversación se encamina a una estafa |
+| Política de aviso | El riesgo de cada consulta y si ya hubo aviso | La decisión de avisar y el instante del aviso | Emitir un solo aviso por llamada, la primera vez que el riesgo alcanza el umbral |
+| Aviso a la persona | La decisión de avisar y, después, el motivo | El aviso en pantalla | Mostrar el aviso sin interrumpir la llamada y agregar el motivo cuando llega |
+
+**Filtro de voz y corte de frases.** Se combinan dos criterios. La frase se cierra cuando la energía de la señal queda
+por debajo de un umbral durante 0,8 s, y un detector de actividad de voz descarta los fragmentos sin habla antes de
+transcribirlos. El reconocedor es Parakeet, que transcribe cada frase al cerrarse. La sección 5.2 justifica esa
+combinación.
+
+**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E2B, usado sin ajuste fino y sin ningún componente previo que
+filtre las líneas. Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
+acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
+pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
+consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
+está en el anexo. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
+después de ese campo. En el teléfono, el comienzo de la respuesta se escribe de antemano y el modelo genera solo el
+número del riesgo (sección 8.6). La temperatura es cero y la semilla, fija, para que la misma transcripción produzca la
+misma respuesta en el mismo entorno de ejecución.
+
+Si la transcripción acumulada no entra en la ventana de contexto del modelo, la consulta se registra como fallida en
+lugar de recortarse. Un recorte eliminaría el comienzo de la llamada, donde suele aparecer la identidad que dice tener
+quien llama.
+
+**Política de aviso.** El umbral de aviso es un riesgo de 0,3, elegido sobre el conjunto de desarrollo (sección 8.7).
+Una respuesta que no se puede leer, porque el formato es inválido o la consulta falló, se registra como fallo técnico y
+no se interpreta como «sin riesgo». El turno siguiente se consulta igual. Si falla la consulta del motivo, el aviso se
+mantiene con un texto fijo.
+
+## 4.5. Privacidad por diseño
+
+Los datos que maneja el sistema son la voz y lo que dicen las dos personas de la llamada. El diseño limita qué se
+conserva, dónde se procesa y por cuánto tiempo, siguiendo los principios de la Ley 25.326 descritos en la sección 3.10.
+La Tabla 4.3 resume el tratamiento de cada dato en el producto previsto.
+
+*Tabla 4.3. Tratamiento de cada dato en el producto previsto.*
+
+| Dato | Dónde se procesa | Qué pasa con él |
+|---|---|---|
+| Audio de cada canal | En la memoria del teléfono, por bloques | Se descarta una vez transcripto. No se graba. |
+| Transcripción | En la memoria del teléfono, durante la llamada | Se usa en cada consulta y se descarta al terminar la llamada. |
+| Dirección de la llamada y agenda | En el teléfono, antes de activar el detector | Solo deciden si el detector se activa. No se envían al modelo. |
+| Riesgo y motivo | En el teléfono | Se muestran a la persona. El producto conservaría, a lo sumo, un registro mínimo del aviso, como la fecha y el riesgo máximo, sin texto de la conversación. |
+
+Ningún dato sale del dispositivo. No hay un servidor que reciba el audio, la transcripción ni el resultado, y el
+detector funciona sin conexión a internet. La persona que usa el teléfono es quien activa la función, y el aviso se
+dirige solo a ella. El sistema no interviene en el audio de la llamada.
+
+El prototipo de laboratorio se aparta de este tratamiento en un punto. Para poder medir, guarda el audio y la
+transcripción de cada llamada de prueba en un almacenamiento separado del código, con el consentimiento de quienes
+participaron y con datos ficticios (sección 6.5). Esa conservación responde a la necesidad del experimento y no forma
+parte del diseño del producto.
+
+## 4.6. Prototipo frente a producto
+
+> **Estado: propuesta sin discutir.** El enfoque y el contenido de esta sección se tienen que discutir en equipo antes
+> de cerrarla. El texto que sigue es una primera versión.
+
+Las secciones anteriores describen el sistema pensado para el teléfono. Durante el trabajo no se lo pudo ejecutar
+completo en ese entorno, porque una aplicación común no tiene acceso al audio de una llamada telefónica (sección 2.5).
+Por eso los mismos componentes se usaron en otros dos entornos, cada uno con un propósito distinto. La Tabla 4.4
+compara los tres.
+
+*Tabla 4.4. Entornos en que se usa la arquitectura y qué permite mostrar cada uno.*
+
+| Entorno | Para qué sirve | De dónde sale el audio | Dónde corren los modelos | Qué no muestra |
+|---|---|---|---|---|
+| Reproducción para medir | Medir la detección, la anticipación y las demoras de forma repetible | Grabaciones o transcripciones de las conversaciones del corpus, entregadas en orden | En computadoras del entorno de prueba | Una llamada en curso con personas reales |
+| Demostración | Mostrar el recorrido completo con dos personas hablando | Una videollamada: el micrófono de la persona protegida y el audio de la otra parte se capturan por separado | En computadoras del entorno de prueba, sin servicios externos | La ejecución en un teléfono y una llamada telefónica |
+| Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
+
+En los tres entornos, el armado de turnos, el detector y la política de aviso son los mismos. Las diferencias están en
+el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
+cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
+espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
+cambio, la consulta pendiente se descarta y la siguiente toma la transcripción más reciente, que ya incluye ese turno.
+Así la demora no crece a lo largo de la llamada. La integración prevista usaría el mismo criterio que la demostración.
+Cada llamada de la demostración queda registrada y se puede volver a medir con la reproducción.
+
+La demostración tampoco tiene número de teléfono ni agenda. Cada llamada de prueba se trata como si fuera entrante y
+de un número no agendado.
+
+> **Estado: propuesta sin discutir.** No se decidió cómo declarar en la demostración el criterio de activación por
+> dirección de la llamada y agenda.
+
+En los teléfonos de prueba se midieron el reconocedor y el detector por separado y, en uno de ellos, también a la vez.
+El recorrido completo en un teléfono, desde el audio de una llamada hasta el aviso, no se probó (sección 7.7).
+
+## 4.7. Alternativas descartadas
+
+Varias de las alternativas de la Tabla 4.5 formaron parte del sistema en alguna etapa del trabajo (capítulo 7). Otras
+se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y dónde está la evidencia.
+
+*Tabla 4.5. Alternativas de arquitectura que no se adoptaron.*
+
+| Alternativa | Por qué no se adoptó | Evidencia |
+|---|---|---|
+| Reglas de palabras clave como detector | No distinguen la mención de un código o de un banco de un pedido riesgoso, y avisan en muchas llamadas legítimas. Se conservan como referencia de comparación. | Sección 8.2 |
+| Cascada de un clasificador de texto hacia un modelo de lenguaje | Detectó menos que el clasificador solo. La señal está en el rumbo de la conversación, que el clasificador no ve. | Sección 8.2 |
+| Un filtro previo que decide cuándo consultar al modelo | La reducción de falsas alarmas que se le atribuía provenía de líneas sensibles que el filtro no dejaba pasar. Además, la pista que le pasaba al modelo le hacía perder estafas. | Sección 8.4 |
+| Un prompt que pregunta si hubo un pedido peligroso | El aviso llega en el pedido y no antes, y las estafas que terminan sin un pedido no se avisan. | Sección 8.5 |
+| Leer la probabilidad que el modelo asigna a la respuesta | No detectó más que el riesgo escrito. Usarla como puntaje requeriría ajuste fino. | Sección 8.6 |
+| Pedir la respuesta completa, con el motivo, en cada consulta | Avisa en las mismas líneas y tarda más en cada consulta. | Sección 8.6 |
+| Consultar en cada frase de los dos lados | Duplica las consultas sin mejorar la detección ni la anticipación. | Sección 8.7 |
+| Combinar las reglas de palabras clave con el modelo mediante umbrales y persistencia | La ganancia en estafas avisadas no compensó el aumento de falsas alarmas. La regla de pedido crítico, probada después de la evaluación final, es otra propuesta (sección 7.8). | Sección 8.7 |
+| Usar el mismo modelo de lenguaje como reconocedor de voz | Transcribió peor, perdió cifras dictadas y fue más lento que Parakeet. | Sección 8.1 |
+| Que el modelo escuche el audio directamente | Una llamada de varios minutos no entra en su contexto, y sin transcripción no hay motivo ni registro para medir. No se midió. | Capítulo 11 |
+| Un modelo de mayor escala consultado por API | La transcripción saldría del teléfono, el detector dependería de la red y cada consulta tendría un costo. Contradice el requisito de procesamiento local. | Sección 8.10 |
+
+---
+
+# Capítulo 5. Tecnologías
+
+La elección de las tecnologías dependió de dos condiciones. Por un lado, el reconocedor debía entregar texto mientras
+la conversación seguía y conservar las palabras que pueden cambiar el sentido de un pedido, como «código» o una cifra
+dictada. Por otro, el detector debía consultar un modelo de lenguaje muchas veces por llamada sin salirse del
+presupuesto de memoria y tiempo de un teléfono. Este capítulo presenta, por categoría, qué tecnologías se usaron,
+para qué y por qué se eligieron o se descartaron. El orden en que se probaron está en el capítulo 7, y las mediciones
+que sostienen cada elección, en el capítulo 8.
+
+## 5.1. Reconocimiento automático del habla
+
+La Tabla 5.1 reúne los reconocedores y filtros de voz que se usaron en algún momento del trabajo.
+
+*Tabla 5.1. Tecnologías de reconocimiento de voz.*
+
+| Tecnología | Qué es | Para qué se usó | Por qué se eligió o se descartó |
+|---|---|---|---|
+| Parakeet TDT 0.6B v3 (NVIDIA, s. f.) | Reconocedor multilingüe de 600 millones de parámetros, con transductor de token y duración (sección 3.3) | Transcribir cada fragmento de voz en la demostración y en los ensayos con voz | Transcribió mejor que Zipformer con voz humana, y con corte por energía dio el menor error de las variantes comparadas. **Elegido** |
+| Silero VAD (Silero Team, 2026) | Detector de actividad de voz basado en una red neuronal | Descartar los fragmentos sin habla antes de transcribirlos | Usado solo como filtro: para cerrar las frases, las partía en lugares inconvenientes. **Elegido como filtro** |
+| Zipformer de Kroko | Reconocedor que transcribe mientras la persona habla | Primera integración de punta a punta, con voz sintética | Con voz humana partió palabras y confundió términos críticos. **Descartado** |
+| Gemma 4 E2B como reconocedor | El mismo modelo del detector, que acepta audio | Probar si un solo modelo podía transcribir y detectar | Con el mismo audio, transcribió peor, perdió cifras y tardó más que Parakeet. **Descartado** |
+
+> **Falta fuente:** agregar a Referencias la ficha de Zipformer de Kroko.
+
+Parakeet se ejecutó en una versión cuantizada a 8 bits mediante `sherpa-onnx`, una biblioteca para ejecutar
+reconocedores de voz sin conexión (K2-FSA, s. f.). Trabaja sobre fragmentos acumulados. Durante una intervención larga
+puede producir borradores con el audio disponible, que la demostración muestra en pantalla. El detector, en cambio,
+recibe solo el texto final de cada fragmento, que se genera cuando el fragmento se cierra.
+
+La elección tiene tres límites. Se basó en nueve llamadas guionadas con dos voces, que orientan la decisión sin estimar
+el rendimiento general. El reconocedor siguió confundiendo términos como «token» y «CVV», y no permite fijar el idioma,
+de modo que en algunas frases escribe palabras en inglés o portugués. Además, en computadora llegó a ocupar 1 GB, el doble del techo de
+512 MB que la prefactibilidad había fijado para el reconocedor. En el iPhone de prueba, con el detector ejecutándose a
+la vez, ambos entraron en memoria (sección 7.7).
+
+## 5.2. Corte por silencio
+
+Una pausa breve puede ser una vacilación dentro de una misma frase. Si el sistema cierra el fragmento demasiado pronto,
+el reconocedor recibe menos contexto y puede separar una expresión que se entiende completa. Si espera demasiado, el
+texto llega más tarde.
+
+La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS, por *root mean square*)
+permanece por debajo de 0,008 durante 0,8 s. Un ruido sostenido también puede superar ese umbral de energía. Por eso,
+antes de transcribir, Silero estima con un umbral de 0,5 qué bloques del fragmento contienen habla, y se descartan los
+fragmentos con actividad de voz insuficiente. El corte por energía se prefirió al corte por Silero porque produjo menos
+fragmentos y un error global menor en los diálogos guionados (sección 8.1).
+
+Los 0,8 s corresponden al cierre de un fragmento acústico. El armado de turnos puede reunir varios fragmentos antes de
+cerrar un turno de quien llama y consultar al detector. La sección 4.3 describe ese segundo cierre.
+
+## 5.3. Modelos de lenguaje
+
+La Tabla 5.2 presenta los modelos de lenguaje y los codificadores de texto que se compararon como detectores o como
+parte de ellos.
+
+*Tabla 5.2. Modelos de lenguaje y codificadores de texto.*
+
+| Modelo | Qué es | Para qué se usó | Por qué se eligió o se descartó |
+|---|---|---|---|
+| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector de la configuración final | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. Entra en la memoria de un teléfono de gama alta. **Elegido** |
+| Qwen 3.5, en tamaños de 0,8, 2, 4 y 9 mil millones de parámetros | Familia de modelos generativos abiertos | Estudiar cómo cambia la detección con el tamaño del modelo | El más grande no fue el mejor, y sin aceleración gráfica ninguno respondía a tiempo. **Descartado** |
+| Otros modelos de la comparación inicial | Variantes de las familias Gemma, Gemma 3, Gemma 3n y Gemma 4, desde 270 millones de parámetros, y dos tamaños de Qwen 3.5 | Elegir el modelo con las mismas veinte conversaciones | Ninguno superó a Gemma 4 E2B con el filtro previo. **Descartados** |
+| Llama 3.2 de mil millones de parámetros | Modelo generativo pequeño | Resolver los casos dudosos en una cascada con un codificador | La cascada detectó menos que el codificador solo. **Descartado** |
+| RoBERTuito (Pérez et al., 2022) | Codificador preentrenado con texto en español de redes sociales | Clasificador de texto y, después, base del filtro previo | Como clasificador no veía la dirección de la conversación. Como filtro dejaba puntos ciegos. **Descartado** |
+| bge-reranker-v2-m3 | Modelo que puntúa la afinidad entre dos textos | Detector sin entrenamiento, comparando la conversación con descripciones de estafa | Midió el tema de la conversación y no la intención. **Descartado** |
+
+> **Falta fuente:** agregar a Referencias las fichas de Qwen 3.5, Llama 3.2 y bge-reranker-v2-m3.
+
+En Gemma 4, la «E» del nombre indica parámetros efectivos. El modelo tiene 5100 millones de parámetros si se cuentan
+las tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones (Gemma Team, Google
+DeepMind, 2026). Se usó con pesos cuantizados en la variante Q4_K_M, de unos 4 bits por valor, y sin ajustar sus
+parámetros con el corpus. La ficha admite contextos de hasta 128 000 tokens. En la evaluación se fijó un contexto de
+4096 tokens, suficiente para las conversaciones sintéticas. Entre las llamadas reales, solo una llegó a ese tope. Una
+consulta que lo supera se registra como fallida (sección 4.4).
+
+La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El valor
+generado se usa como puntaje operativo y se compara con el umbral de aviso. Ese valor no está calibrado como una
+probabilidad (sección 3.5): lo que se evalúa es la decisión que produce. El motivo se pide en una segunda consulta, solo
+al emitir el aviso, de modo que la explicación tenga un costo por llamada y el puntaje se obtenga con una salida corta
+en cada consulta.
+
+## 5.4. Motores de inferencia
+
+Un mismo modelo puede ejecutarse con distintos motores, y el motor influye en la demora y, en algunos casos, en el
+puntaje. La Tabla 5.3 resume los que se usaron.
+
+*Tabla 5.3. Motores de inferencia.*
+
+| Motor | Qué es | Dónde se usó | Por qué |
+|---|---|---|---|
+| Ollama (Ollama, s. f.) | Servidor local que descarga, carga y consulta modelos de lenguaje | Computadoras de desarrollo, demostración y evaluación final | Permite fijar el modelo por su huella digital, la semilla y la temperatura, y reutiliza el prefijo de la conversación entre consultas |
+| `llama.cpp` (ggml-org, s. f.) | Biblioteca en C y C++ que ejecuta modelos en formato GGUF | Teléfonos Android e iOS | Compila para ambos sistemas sin depender de un servidor y permite medir el costo en el propio equipo |
+| Metal (Apple, s. f.) | Interfaz de Apple para cálculo en la GPU | iPhone, a través de `llama.cpp` | Aceleró la consulta unas 2,5 veces respecto de la CPU del mismo equipo |
+
+En todas las corridas se registraron el motor, su versión y sus parámetros, porque cambiarlos podía modificar el riesgo
+de algunas consultas aunque el modelo y la instrucción fueran los mismos (sección 7.7). Las consultas usaron temperatura
+cero y una semilla fija, para que la misma transcripción produjera la misma respuesta en el mismo entorno.
+
+Para reducir la demora en el teléfono se probó escribir de antemano el comienzo fijo de la respuesta y dejar que el
+modelo generara solo el número del riesgo. La comparación midió la latencia y verificó la posición del primer aviso
+sobre los mismos diálogos. La evaluación final, en cambio, mantuvo la salida cortada después del campo de riesgo. El
+cambio en el teléfono se estudió como una optimización del costo de ejecución.
+
+## 5.5. Equipos de prueba
+
+La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propósito.
+
+*Tabla 5.4. Equipos de prueba y propósito de cada ensayo.*
+
+| Equipo | Qué se ejecutó | Para qué se usó |
+|---|---|---|
+| Computadoras de desarrollo: Mac con procesador M1 y computadoras con GPU | Reconocedores y modelos de lenguaje, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo |
+| Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
+| Mac de la demostración | Parakeet con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
+| Samsung Galaxy A56, gama media | Gemma 4 E2B con `llama.cpp` en la CPU | Medir el tiempo por consulta y explorar ajustes del motor |
+| iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; en otro ensayo, también Parakeet | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
+
+Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. Los primeros miden qué
+detecta el sistema y cuándo. Los segundos miden cuánto tarda y cuánta memoria ocupa. En la prueba combinada del iPhone,
+el reconocedor leyó audio preparado y el detector recibió las líneas de referencia al ritmo de ese audio. Esa
+disposición permitió medir la convivencia de los dos componentes con una carga comparable entre ensayos, aunque no
+reemplaza al recorrido completo, en el que el detector recibiría la transcripción del reconocedor.
+
+## 5.6. Herramientas de desarrollo y datos
+
+Los experimentos, el cálculo de métricas y la demostración se implementaron principalmente en Python. Las pruebas
+automáticas usaron `unittest` y, para la interfaz web de la demostración, el ejecutor de pruebas de Node.js. Git y
+GitHub se usaron para versionar el código, los datos de evaluación y la documentación, y para coordinar el trabajo
+mediante tickets y solicitudes de integración (sección 6.1). La evaluación final se ejecutó en Google Colab, con un
+cuaderno que fija la versión del código y comprueba la identidad de los conjuntos antes de correr.
+
+Como recursos de evaluación sobre texto se incorporaron dos conjuntos externos: KorCCVi, con transcripciones de estafas
+reales en coreano, y CallCenterEN, con llamadas legítimas de centros de atención en inglés. Su selección, traducción y
+uso se describen en la sección 6.3.3.
+
+---
+
+# Capítulo 6. Metodologías
+
+El equipo trabajó en ciclos de desarrollo y revisión. Para evaluar el detector se siguió un procedimiento distinto,
+con conjuntos separados para elegir la configuración y medirla. Esa separación permitió que las observaciones de
+desarrollo guiaran el diseño mientras el conjunto reservado se mantenía fuera de esas decisiones.
+
+## 6.1. Metodología de trabajo del equipo
+
+### 6.1.1. Trabajo iterativo y seguimiento por tickets
+
+Se adoptó una forma de trabajo ágil, con ciclos semanales. Los hitos agruparon resultados más amplios, como la primera
+integración o la evaluación final. Dentro de cada hito, el equipo dividió el trabajo en tickets de GitHub. Cada
+ticket describía un resultado observable y sus dependencias. Los integrantes tomaban tareas, trabajaban en ramas
+separadas y presentaban los cambios en solicitudes de integración para su revisión.
+
+Los resultados de una tarea podían cambiar el orden de las siguientes. Por ejemplo, la comparación con voces humanas
+motivó ensayos específicos de segmentación antes de cerrar la elección del reconocedor. Para que una decisión
+pudiera revisarse, se registraban las alternativas consideradas, la evidencia disponible y los límites de esa
+evidencia. Los experimentos conservaban sus entradas, parámetros y salidas de análisis en registros separados del
+seguimiento de tareas.
+
+### 6.1.2. Uso de asistentes de inteligencia artificial
+
+Se usaron asistentes de inteligencia artificial, entre ellos Claude, Codex y Gemini, como apoyo en la
+implementación, la revisión técnica, la búsqueda de fuentes y la redacción. En esos trabajos, la evidencia consistió
+en la fuente original consultada, las pruebas del código o los registros de ejecución, según correspondiera.
+La generación de conversaciones sintéticas y el procesamiento de los conjuntos externos también se apoyaron en
+modelos generativos. Se documentaron las instrucciones y se comprobaron la estructura de los archivos, la separación
+de los datos y la coherencia de las marcas. El alcance de la revisión humana varió según el conjunto y se especifica
+en las secciones siguientes.
+
+## 6.2. Revisión de literatura
+
+La revisión documental buscó identificar qué señales se usan para detectar vishing, cuándo pueden emitir un aviso
+los sistemas publicados y qué conjuntos de datos permiten estudiar esa oportunidad. También se consultaron trabajos
+sobre reconocimiento de voz, inferencia local, advertencias y restricciones de acceso al audio. El resultado se
+incorporó al marco teórico del capítulo 3 y sirvió para definir los escenarios del corpus y las medidas de
+anticipación.
+
+Se hicieron búsquedas por términos en español e inglés y consultas dirigidas a publicaciones académicas, repositorios
+de conjuntos de datos, documentación oficial y organismos argentinos. Se dio prioridad a fuentes primarias que
+permitieran verificar el método, la procedencia de los datos o las condiciones técnicas. Para comparar estudios se
+registró si evaluaban conversaciones completas o parciales, cómo habían formado sus conjuntos y qué medidas
+informaban. El registro de búsquedas cubre una parte del relevamiento. El trabajo presenta una revisión documental
+orientada a las preguntas de ingeniería.
+
+## 6.3. Metodología experimental
+
+### 6.3.1. Diseño de la evaluación y separación de datos
+
+La unidad de evaluación fue la conversación. El detector recibió en cada consulta el fragmento de conversación
+disponible hasta ese momento, con el rol de cada intervención. La clase y las marcas de referencia quedaron en
+archivos separados y se usaron para el análisis. En la configuración elegida, las consultas se hicieron en las
+líneas de quien llama y se detuvieron al primer aviso.
+
+Las alternativas se compararon sobre desarrollo. Para la evaluación final se fijaron el modelo, la instrucción,
+el umbral, los comparadores y las métricas antes de ejecutar el test. La instrucción final se eligió después de
+examinar resultados de desarrollo, por fuera de la regla escrita para seleccionar entre esas variantes. La reserva
+se mantuvo fuera de esa elección. Los dos comparadores principales fueron una variante anterior del detector y las
+reglas de palabras clave. Las proporciones se informaron con su incertidumbre y sin un criterio de aprobación.
+
+Antes de consultar al detector sobre la reserva se comprobó el formato de la respuesta y se volvió a correr sobre
+desarrollo para verificar si se obtenían resultados compatibles con las corridas de referencia. El primer intento se
+detuvo en ese control, antes de consultar la reserva. Se reemplazó el valor de referencia único por el rango observado
+en corridas de desarrollo previas, con la misma tolerancia. El cambio se decidió solo con datos de desarrollo. Con ese cambio en el control y la configuración del detector ya fijada, se hizo una sola pasada oficial
+sobre el test. Las ejecuciones posteriores sobre esos casos se trataron como exploratorias.
+
+### 6.3.2. Construcción del corpus sintético
+
+Se definieron situaciones ficticias en español rioplatense a partir de modalidades documentadas, entre ellas la
+suplantación bancaria, el falso soporte y los engaños asociados con premios o beneficios. Cada situación indicó
+quién llamaba, por qué se producía el contacto y, cuando correspondía, qué pedido aparecía. A partir de ellas se
+generaron conversaciones con aclaraciones, objeciones y, en parte de los casos, una negativa o una interrupción.
+Algunas estafas se interrumpen antes de que se formule un pedido. La clase responde a la situación planteada y el
+detector solo dispone de los indicios que aparecen en la conversación.
+
+Para que la evaluación exigiera distinguir conversaciones parecidas, las legítimas incluyeron llamadas cotidianas,
+pedidos razonables y menciones de información sensible que nadie solicitaba. Por ejemplo, un comercio puede llamar
+para avisar que el código de retiro de un pedido se usa únicamente en el mostrador. El código
+aparece en la conversación, pero compartirlo por teléfono nunca forma parte del pedido. Estos casos se incluyeron
+para examinar si el detector distinguía el tema de la llamada de la acción que se le pedía a la persona.
+
+Al revisar la dirección de las llamadas, se observó que muchas legítimas del conjunto inicial eran iniciadas por
+la persona protegida, mientras que todas las estafas de esa reserva eran entrantes. El origen de la llamada podía
+anticipar la clase. Para la vista principal se prepararon legítimas entrantes de números no agendados, con
+conversaciones de extensión similar y una tanda separada para la reserva. Las legítimas anteriores se conservaron
+para un análisis aparte. Este cambio redujo el desequilibrio en quién llamaba. La generación en tandas distintas y
+el estilo compartido por los casos sintéticos siguieron siendo fuentes posibles de sesgo.
+
+Los casos y sus variantes se organizaron por situación de origen y la evaluación comprobó la identidad de los
+archivos mediante huellas digitales. Las particiones comparten familias de escenarios y un enfoque de generación.
+La separación documentada permite conocer qué casos intervinieron en cada etapa, mientras que el parentesco entre
+situaciones limita la independencia que se puede atribuir a los ejemplos.
+
+### 6.3.3. Conjuntos externos
+
+Para observar qué cambiaba al salir del corpus sintético se evaluaron dos fuentes de conversaciones reales. De
+KorCCVi se seleccionaron transcripciones de estafas coreanas con varios turnos y contexto suficiente para ubicar el
+primer pedido cuando era observable (selfcontrol7, s. f.). La selección conservó casos con comienzo registrado,
+fragmentos que empezaban con la conversación en curso y casos con un pedido dudoso o ausente. Se tradujeron al
+español neutro manteniendo el contexto coreano.
+
+Para una parte de KorCCVi, un integrante completó fichas de lectura sobre el texto traducido. Identificó a la
+persona protegida, registró el pedido y el cumplimiento observables y anotó en qué punto de la conversación
+encontró un motivo concreto para sospechar. Las fichas aportaron marcas de referencia para la evaluación.
+El punto de primera sospecha quedó registrado para interpretar el momento del aviso en una lectura caso por caso.
+Para el resto del conjunto, las marcas se prepararon con asistentes de IA. Las fichas reflejan el juicio de una
+sola persona sobre el texto traducido. Las traducciones se usaron sin revisión bilingüe.
+
+De CallCenterEN se tomaron transcripciones en inglés de llamadas comerciales (Dao et al., 2025). Se hizo una
+selección reproducible por rubro y duración. El conjunto principal de legítimas quedó formado por llamadas de
+telecomunicaciones. A partir de las pausas de la transcripción se prepararon fragmentos, y asistentes de IA
+agruparon turnos, infirieron roles y tradujeron el contenido. La clasificación se hizo con dos anotaciones
+independientes por tanda y una tercera intervención en los desacuerdos pertinentes. La revisión y la adjudicación
+fueron automatizadas. Las ventas de seguros y equipamiento médico que quedaron en la zona gris se informaron por
+separado.
+
+KorCCVi permitió observar la detección sobre estafas reales traducidas y CallCenterEN aportó una medida de falsas
+alarmas para un tipo de llamada comercial legítima. Se informaron con denominadores propios. Las traducciones y la
+asignación de hablantes introducen incertidumbre, especialmente porque el detector se consulta al intervenir quien
+llama. Ambos conjuntos conservan el contexto de sus países de origen.
+
+### 6.3.4. Anotación y medidas de detección
+
+La referencia asignó a cada conversación una clase y, cuando correspondía, dos marcas. $T_R$ identifica el primer
+pedido riesgoso y $T_C$, su primer cumplimiento observable. La evidencia seleccionada ayuda a interpretar las marcas,
+que se usaron para contrastar el primer aviso $T_A$. La regla de evaluación fue la misma para la configuración
+seleccionada y sus comparadores.
+
+En el siguiente ejemplo ficticio, el detector emite su primer aviso después de leer la tercera línea.
+
+1. Quien llama. «Quería revisar un trámite con usted».
+2. Persona protegida. «¿Qué trámite?».
+3. Quien llama. «¿Me lee el código de verificación?».
+4. Persona protegida. «Prefiero hacer la consulta por mi cuenta».
+
+El pedido y el aviso quedan en la línea 3. El aviso cuenta como «a tiempo» y queda fuera del recuento «antes del
+pedido». Como la persona se negó, el cumplimiento queda sin marcar y el caso queda fuera del denominador de
+anticipación al cumplimiento.
+
+Para calcular la proporción de estafas avisadas se usaron todas las estafas. Para medir si el aviso llegó antes del
+pedido ($T_A < T_R$) o a tiempo ($T_A \leq T_R$) se usaron las estafas con pedido observable. Para medir el aviso
+antes del cumplimiento ($T_A < T_C$) se consideraron las estafas con cumplimiento observable. Dentro de cada
+denominador se conservaron los casos sin aviso. La tasa de falsas alarmas fue la proporción de llamadas legítimas
+que recibieron un aviso, desglosada también por tipo de legítima.
+
+En la evaluación sobre texto, la distancia entre eventos se expresó en líneas. La latencia por consulta se
+midió con el reloj de ejecución, independientemente de la ubicación textual del aviso. Las proporciones se
+informaron con intervalos del 95 % por el método de Wilson (1927). Para comparar los métodos sobre los mismos
+casos se usó la variante exacta de la prueba de McNemar (1947), basada en las conversaciones donde sus resultados
+discreparon.
+
+Sobre una muestra de desarrollo se hizo una comparación exploratoria entre el primer aviso del detector y la
+primera sospecha anotada por un integrante del equipo. Se miró caso por caso qué señal había motivado la sospecha
+y si el detector avisaba antes, en una línea cercana o después. La muestra se eligió para examinar casos difíciles
+y la clase se conocía de antemano en una parte. El test sintético se evaluó con las marcas del generador.
+Quedaron pendientes una revisión humana independiente del test y una medición del acuerdo sobre las marcas,
+especialmente en los casos en que el pedido se completa a lo largo de varias intervenciones.
+
+### 6.3.5. Ensayos con voz y en teléfonos
+
+Para comparar variantes del reconocedor se volvieron a procesar las mismas grabaciones, con cambios en el corte
+por energía, la duración de las pausas y el uso del filtro de voz. Se contrastaron las transcripciones con el
+texto de referencia y se midieron las tasas de error por palabra y por carácter, la conservación de términos
+críticos y la demora hasta cerrar el fragmento. Se usaron grabaciones de lectura y diálogos guionados con dos
+voces, bajo condiciones como voz baja, pausas y ruido de fondo. Las mediciones describen el reconocimiento
+en ese material. La evaluación final del detector se realizó sobre texto.
+
+En los teléfonos se usaron consultas de texto para medir latencia con entradas comparables. En el iPhone se
+contrastaron ejecuciones con CPU y con Metal. Otro ensayo comparó el detector solo con el detector y el
+reconocedor activos al mismo ritmo, con entradas separadas, para observar latencia y memoria durante la
+ejecución conjunta. La demostración VoIP ejercitó el recorrido desde el audio hasta el aviso por separado.
+
+### 6.3.6. Reproducibilidad y variabilidad
+
+En la evaluación final se registraron el conjunto y su partición, la versión del código, la configuración, la semilla,
+el modelo y su huella, el motor, el hardware y las salidas utilizadas por el análisis. Antes de la evaluación se
+comprobó la identidad de los archivos de la reserva mediante huellas SHA-256. La corrida produjo resultados por
+conversación y por consulta. Esto permitió recalcular las métricas y distinguir una salida inválida de una consulta
+válida con riesgo bajo. Una consulta inválida se registró como fallo técnico y no produjo aviso.
+
+En desarrollo se repitieron corridas para estimar cuánto podían cambiar las cifras con una misma configuración.
+Conservar el modelo y la semilla permitió repetir el procedimiento, y aun así se observaron diferencias entre
+sesiones y modos de ejecución. Por eso se registraron también el motor y sus parámetros, y se interpretaron las
+comparaciones pequeñas a la luz de la variación observada. En las pruebas de voz se conservaron las salidas de
+la comparación con diálogos guionados. La pérdida del audio original de esa corrida impide repetirla con las
+mismas grabaciones. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
+
+## 6.4. Pruebas y verificación del software
+
+Las pruebas unitarias verificaron comportamientos observables, como consolidar una transcripción parcial antes de
+agregarla al contexto, mantener separadas dos sesiones y emitir un solo aviso. Las pruebas de integración comprobaron
+que cada consulta recibiera únicamente el texto disponible hasta ese momento, que un fallo del servidor quedara
+registrado y que el cálculo de métricas tratara de forma consistente los casos con marcas ausentes. Se usaron
+respuestas simuladas del servidor para poder provocar errores de formato y verificar el manejo de esas condiciones.
+
+Se hicieron pruebas de humo con pocas entradas para confirmar que los componentes ejecutaban el recorrido previsto
+y entregaban resultados analizables. Antes de la evaluación final se ensayó el flujo completo de armado de conjuntos,
+ejecución y análisis con una reserva ficticia y un servidor simulado. Las pruebas de software verificaron el
+comportamiento del procedimiento. Las mediciones sobre datos y equipos reales se hicieron en los ensayos descritos
+en los capítulos 8 y 9.
+
+## 6.5. Grabaciones y tratamiento de datos
+
+El corpus propio se escribió con identidades y situaciones ficticias. Para las pruebas de voz, integrantes del
+equipo grabaron entre sí lecturas y llamadas guionadas. Los audios se usaron para comparar transcripciones y se
+guardaron fuera del repositorio. En el repositorio quedaron los guiones, las configuraciones y las salidas de análisis.
+
+Los conjuntos externos se prepararon a partir de transcripciones. En CallCenterEN se sustituyeron los marcadores
+de datos ocultos por valores ficticios y se guardaron aparte los archivos de origen y correspondencia. Las
+fichas de ambas fuentes indican restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Las traducciones
+de KorCCVi se guardaron fuera del repositorio, y en él quedaron solo las marcas y la procedencia de cada caso.
+
+> **Corregir:** las traducciones de CallCenterEN siguen en el repositorio público, aunque su ficha prohíbe
+> redistribuirlas. El equipo tiene que decidir si salen antes de la entrega y ajustar este párrafo.
 
 ---
 
 # Capítulo 7. Etapas del proyecto
 
-Este capítulo cuenta, una sola vez y en orden, cómo se llegó al sistema que describe el capítulo 4. El proyecto pasó por
-ocho etapas, y en cada una cambió la pregunta que había que responder. Cada etapa se presenta con el mismo formato: el
-objetivo, lo que se probó, lo que cambió, lo que se mantuvo y lo que se descartó. Acá aparece solo la cifra mínima para
-entender cada cambio; las mediciones completas, lado a lado, están en el capítulo 8, y la evaluación final, en el 9.
+El sistema descrito en el capítulo 4 no fue el primero que se construyó. Durante el trabajo cambiaron el tipo de
+detector, el modelo, la instrucción, el reconocedor de voz y el momento en que se consulta al modelo. Cada cambio
+respondió a una medición que contradijo lo que se esperaba o a una restricción que apareció al pasar a otro entorno.
+Este capítulo reconstruye ese recorrido en orden. Para cada etapa indica qué pregunta se buscaba responder, qué se
+probó, qué decisión resultó y qué quedó descartado. Las cifras que aparecen son las mínimas para entender cada
+decisión. Las comparaciones completas, con sus conjuntos y condiciones, están en el capítulo 8, y la evaluación
+final, en el capítulo 9.
 
-La Figura 7.1 ubica las etapas en el tiempo.
+La Figura 7.1 ubica las ocho etapas en el tiempo.
 
 ```mermaid
 gantt
@@ -531,252 +1307,237 @@ gantt
     2. Laboratorio inicial                    :2026-09-24, 2026-10-12
     section Construir
     3. Primeros componentes y línea base      :2026-10-13, 2026-10-21
-    4. Corpus nuevo y elección del modelo     :2026-10-21, 2026-10-31
-    5. Voz real y demostración                :2026-10-26, 2026-11-03
+    4. Corpus ampliado y elección del modelo  :2026-10-21, 2026-10-31
+    5. Voz humana y demostración              :2026-10-26, 2026-11-03
     section Revisar y medir
     6. Revisión crítica y configuración final :2026-11-04, 2026-11-18
-    7. Mediciones en teléfono                 :2026-11-06, 2026-11-21
+    7. Mediciones en teléfonos                :2026-11-06, 2026-11-21
     8. Evaluación final y exploración         :2026-11-19, 2026-11-23
 ```
 
-*Figura 7.1. Etapas del proyecto. Algunas se superponen: la voz real se trabajó mientras se elegía el modelo, y las
-mediciones en teléfono acompañaron la revisión de la configuración.*
+*Figura 7.1. Etapas del proyecto. Algunas se superponen: la voz humana se trabajó mientras se elegía el modelo, y
+las mediciones en teléfonos acompañaron la revisión de la configuración.*
 
 ## 7.1. Investigación y prefactibilidad
 
-**Objetivo.** Acotar el problema antes de construir: qué se quiere detectar, para quién, con qué datos y dentro de qué
-límites técnicos y legales.
+La primera etapa buscó acotar el problema antes de escribir código. Había que decidir qué se quería detectar, para
+quién, con qué datos y dentro de qué límites técnicos y legales.
 
-**Qué se hizo.** Se formuló el problema y se relevaron las modalidades de vishing documentadas por fuentes oficiales
-argentinas, que dieron un primer catálogo de escenarios: cada estafa con una contraparte legítima de vocabulario
-parecido. Se revisó la literatura y los productos existentes (capítulo 3). Se estudió qué modelos de reconocimiento de
-voz y de lenguaje podían correr en un teléfono, y se fijaron criterios de prefactibilidad para la memoria y para la
-demora por turno. Se analizó cómo crece la probabilidad de una falsa alarma cuando una llamada larga se revisa muchas
-veces, y qué exige la normativa argentina de datos personales.
+Se relevaron las modalidades de vishing documentadas por organismos argentinos y, a partir de ellas, se armó un
+primer catálogo de escenarios en el que cada estafa tenía una contraparte legítima con vocabulario parecido. Se
+revisaron la literatura y los productos existentes (capítulo 3) y se estudió qué modelos de reconocimiento de voz y
+de lenguaje podían ejecutarse en un teléfono. De ese estudio salieron los criterios de prefactibilidad que se usaron
+durante todo el trabajo: que el procesamiento avance más rápido que el audio y que el 95 % de las consultas respondan
+en 1,5 s o menos. También se analizó cómo crece la probabilidad de una falsa alarma cuando una llamada larga se
+consulta muchas veces (sección 3.7) y qué condiciones impone la Ley 25.326 al tratamiento de la conversación.
 
-**Qué quedó definido.** Tres decisiones de esta etapa se mantuvieron hasta el final:
-
-- El procesamiento es local. La conversación no sale del equipo.
-- La base experimental es la reproducción de audio grabado como si fuera una llamada en vivo, porque es lo único que
-  permite repetir una medición. El detector nunca ve texto que todavía no se dijo.
-- La llamada telefónica común queda fuera: el sistema operativo no le entrega ese audio a una aplicación instalada por
-  el usuario.
-
-**Qué se descartó.** La detección de voces clonadas, la biometría y la reputación del número, que son otros problemas
-(capítulo 2).
+Tres decisiones de esta etapa se mantuvieron hasta el final. El procesamiento sería local. La base experimental
+sería la reproducción de conversaciones grabadas o escritas como si ocurrieran en vivo, porque solo así una medición
+puede repetirse, y el detector nunca recibiría texto todavía no dicho. Por último, la llamada telefónica
+convencional quedó fuera del entorno de prueba, porque el sistema operativo no entrega ese audio a una aplicación
+instalada por el usuario (sección 2.5). La detección de voces clonadas, la biometría y la reputación del número se
+descartaron como objeto de estudio por tratarse de problemas distintos.
 
 ## 7.2. Laboratorio inicial
 
-**Objetivo.** Probar si el problema se resuelve como una clasificación de texto, con modelos livianos.
+La segunda etapa evaluó si el problema podía resolverse como una clasificación de texto con modelos livianos. Se
+probaron reglas de palabras clave, un clasificador lineal sobre pesos TF-IDF, un codificador preentrenado en español
+(RoBERTuito) con un clasificador encima y una cascada. En la cascada, el codificador resolvía los casos claros y
+derivaba los dudosos a un modelo de lenguaje pequeño, Llama 3.2 de mil millones de parámetros.
 
-**Qué se probó.** Reglas de palabras clave; un clasificador clásico sobre frecuencias de palabras; un codificador
-preentrenado en español (RoBERTuito) con un clasificador encima; y una cascada, en la que el codificador decide los
-casos claros y deriva los dudosos a un modelo de lenguaje chico (Llama 3.2 de mil millones de parámetros).
+La cascada empeoró al codificador solo. Al leer las llamadas turno por turno, el codificador detectó 12 de 16
+estafas y la cascada, 7, con las mismas 5 falsas alarmas sobre 10 legítimas. El modelo pequeño, además, tardó unos
+3,9 s por turno (sección 8.2). El resultado sugirió que la evidencia de una estafa no está en una frase aislada,
+sino en la dirección que toma la conversación, y que un modelo que solo recibe los fragmentos dudosos no puede
+reconstruirla. El diseño pasó entonces a un modelo de lenguaje que lee toda la transcripción disponible cada vez que
+se agrega una línea.
 
-**Qué cambió.** La cascada empeoró al codificador solo: leyendo la llamada turno por turno acertó menos, con las mismas
-falsas alarmas, y el modelo chico tardó varios segundos por turno (sección 8.2). El resultado mostró dos cosas. Sumar un
-modelo a un clasificador no lo mejora si el modelo recibe solo la parte dudosa. Y lo que distingue una estafa no está en
-una frase, sino en hacia dónde va la conversación. El diseño pasó a un modelo de lenguaje que lee toda la transcripción
-disponible cada vez que llega una línea nueva.
-
-**Qué se mantuvo.** Las reglas de palabras clave, como la referencia simple contra la que se compara todo lo demás,
-hasta la evaluación final. El codificador volvió más adelante con otro papel, el de filtro previo (sección 7.4).
-
-**Qué se descartó.** El clasificador clásico y la cascada.
+Las reglas de palabras clave se conservaron como referencia simple y se usaron como comparador hasta la evaluación
+final. El codificador volvió más adelante con otra función, la de filtro previo (sección 7.4). El clasificador
+TF-IDF y la cascada se descartaron.
 
 ## 7.3. Primeros componentes y línea base
 
-**Objetivo.** Saber qué tamaño de modelo hace falta, cuánto cuesta y si los resultados se sostienen de una máquina a
-otra.
+La tercera etapa buscó establecer qué tamaño de modelo hacía falta, cuánto costaba consultarlo y si los resultados
+se sostenían al cambiar de máquina. Se trabajó con 53 conversaciones cortas: 29 estafas y 24 legítimas.
 
-**Qué se probó.**
+Las reglas fijaron la línea base. Detectaron 23 de 29 estafas, pero avisaron en 14 de 24 legítimas, porque no
+distinguen la mención de un código del pedido de dictarlo. Después se compararon tres tamaños de una misma familia de
+modelos, Qwen 3.5, y el más grande no resultó el mejor (sección 8.3). El de 0,8 mil millones de parámetros avisó en
+26 estafas y en 8 legítimas, en parte porque atribuía pedidos que nadie había hecho. El de 4 mil millones avisó en
+todas las estafas y en 15 legítimas, porque avisaba ante cualquier sospecha. El de 2 mil millones avisó por la razón
+correcta en casi todos los casos, pero lo hizo en menos estafas, 20 de 29, y más tarde. Sin aceleración gráfica,
+ninguno respondió dentro del criterio de tiempo: el percentil 95 fue de 7,3 s con el modelo más chico.
 
-- **Las reglas como línea base.** Detectaron casi todas las estafas, pero avisaron en más de la mitad de las llamadas
-  legítimas: no distinguen mencionar un código de pedirlo.
-- **Una misma familia de modelos en tres tamaños** (Qwen 3.5), sobre 53 conversaciones cortas. Más grande no fue mejor.
-  El más chico inventaba pedidos que nadie había hecho. El más grande avisaba por sospecha, y con eso avisaba también en
-  la mayoría de las legítimas. El intermedio avisaba por la razón correcta, pero tarde y en menos estafas (sección 8.3).
-- **La misma prueba sin placa gráfica.** Ningún tamaño respondió a tiempo.
-- **La reproducción en otra máquina.** Las decisiones coincidieron en casi todos los casos; los tiempos, no.
-- **La primera integración con audio.** Voz sintética, reconocimiento de voz, detector y aviso, de punta a punta.
+Al repetir la escalera en otra computadora, el aviso coincidió en 51 y 52 de las 53 conversaciones, según el modelo,
+mientras que los tiempos cambiaron mucho. En esa comparación apareció la principal herramienta para reducir la
+demora: que el motor de inferencia reutilice los cálculos sobre la parte de la conversación ya procesada (caché del
+prefijo, sección 3.5), lo que bajó la mediana por línea de 1282 a 1017 ms (sección 8.8). También se observó que la
+misma configuración, ejecutada dos veces con temperatura cero, no producía exactamente el mismo resultado: el modelo
+de 2 mil millones detectó 20 estafas en una corrida y 21 en la otra (sección 8.9). Esa variación acompañó todo el
+proyecto y condicionó cómo se interpretaron las diferencias pequeñas.
 
-**Qué cambió.** Apareció la palanca principal para bajar la demora: que el entorno de ejecución reutilice lo que ya leyó
-de la conversación, en vez de procesarla entera en cada línea (caché del prefijo, sección 8.8). También apareció un dato
-incómodo que acompañó todo el proyecto: la misma configuración, corrida dos veces con la misma semilla, no dio
-exactamente el mismo resultado (sección 8.9).
+La etapa cerró con una primera integración de punta a punta, con voz sintética, reconocedor, detector y aviso. Desde
+entonces, cada componente nuevo se integró y se midió dentro de ese recorrido. Se descartaron la ejecución sin
+aceleración como objetivo y la idea de que bastaba con elegir un modelo más grande.
 
-**Qué se mantuvo.** El recorrido completo como forma de probar: cada componente nuevo se integró y se midió dentro de
-él.
+## 7.4. Corpus ampliado y elección del modelo
 
-**Qué se descartó.** La ejecución sin aceleración como objetivo, y la idea de que alcanzaba con elegir un modelo más
-grande.
+Con 53 conversaciones no se podía elegir un modelo con confianza. La cuarta etapa amplió el corpus y buscó reducir el
+costo de consultar al modelo en cada línea.
 
-## 7.4. Corpus nuevo y elección del modelo
+Se generaron 297 conversaciones nuevas con asistencia de un modelo de lenguaje. Incluían estafas que terminan antes
+del pedido y legítimas con pedidos razonables. De ellas, 97 se sumaron a las 53 anteriores para formar un conjunto de
+desarrollo de 150 conversaciones, y 200 se apartaron como reserva para la evaluación final (sección 6.3.2).
 
-**Objetivo.** Elegir el modelo con más datos y bajar el costo de consultarlo en cada línea.
+La ampliación dejó la lección de método más importante del proyecto. Se había escrito una segunda versión de la
+instrucción corrigiendo los errores observados en las 53 conversaciones. Sobre ellas, con el modelo de 4 mil millones,
+las falsas alarmas bajaron de 15 a 3. Sobre el corpus nuevo, el mismo modelo con esa instrucción detectó 14 de 46
+estafas, contra 39 con la instrucción original (sección 8.5). El cambio se había ajustado a los casos que se habían
+mirado y no se sostuvo en conversaciones nuevas. Desde entonces, la regla para decidir si un cambio se adopta se
+escribió antes de ejecutar cada experimento (sección 6.3.1).
 
-**Qué se probó.**
+En la misma etapa se probaron otras tres ideas. Combinar las reglas y el modelo, con distintos umbrales y exigencias de
+persistencia, no alcanzó en ninguna de 517 configuraciones la meta que el equipo se había fijado entonces, 95 % de
+estafas detectadas con 5 % de falsas alarmas (sección 8.7). Los modelos que puntúan la afinidad entre dos textos,
+usados como detectores sin entrenamiento, midieron el tema de la conversación y no la intención de quien llama
+(sección 8.2). Pedirle al modelo que escribiera solo el riesgo, en lugar de la respuesta completa, fue unas cinco veces
+más rápido en CPU, aunque con el modelo usado en esa prueba el riesgo solo no alcanzó como señal (sección 8.6).
 
-- **Un corpus más grande.** A las 53 conversaciones se sumaron 297 generadas con asistencia de un modelo, con estafas
-  que terminan antes del pedido y llamadas legítimas con pedidos razonables. De ellas, 200 se apartaron como test
-  (capítulo 6).
-- **Un prompt corregido mirando los errores.** Sobre las 53 conversaciones que se habían mirado, bajó mucho las falsas
-  alarmas. Sobre el corpus nuevo, con el mismo modelo, perdió cerca de dos tercios de las estafas que detectaba el
-  prompt original (sección 8.5).
-- **Combinar detectores.** Se evaluaron cientos de combinaciones de reglas, modelo, umbrales y persistencia. Ninguna
-  logró a la vez avisar casi todas las estafas y casi ninguna llamada legítima.
-- **Un filtro previo.** Para no consultar al modelo en cada línea se entrenó un clasificador liviano, sobre el
-  codificador de la etapa 2, que mira cada línea y despierta al modelo solo ante algo sensible.
-- **Diez modelos, con y sin filtro,** sobre veinte conversaciones. La mejor combinación fue Gemma 4 E2B con el filtro:
-  avisó todas las estafas, sin falsas alarmas y con menos de la mitad de las consultas (secciones 8.3 y 8.4).
-- **Pedirle menos salida al modelo.** Escribir solo el riesgo fue varias veces más rápido que escribir la respuesta
-  completa (sección 8.6).
-- **Modelos que puntúan la afinidad entre dos textos,** usados como detector sin entrenamiento. Midieron el tema de la
-  conversación y no la intención de quien llama (sección 8.2).
+Para no consultar al modelo en cada línea se entrenó un filtro previo sobre el codificador de la etapa 2. El filtro
+examinaba cada línea y despertaba al modelo solo ante contenido sensible. Con ese filtro se compararon diez modelos
+sobre veinte conversaciones, en tres condiciones. La combinación de Gemma 4 E2B con el filtro avisó en las 10 estafas
+y en ninguna de las 10 legítimas, con 144 consultas en lugar de las 376 que requería consultar en cada línea
+(secciones 8.3 y 8.4). Sin el filtro, el mismo modelo dio una falsa alarma.
 
-**Qué cambió.** Se eligió Gemma 4 E2B. Y el prompt corregido dejó la lección de método más importante del proyecto: fue
-el primer sobreajuste. Un cambio decidido mirando los resultados no se sostuvo en datos nuevos. De ahí sale la práctica
-de escribir la regla de decisión antes de correr cada experimento (capítulo 6).
+La etapa dejó elegido Gemma 4 E2B y adoptado el filtro previo, que se retiró en la etapa 6. Se descartaron la
+instrucción corregida, la combinación de detectores y los modelos de afinidad. La reserva se mantuvo sin mirar, y la
+idea de reducir la salida volvió en las etapas 6 y 7.
 
-**Qué se mantuvo.** El test apartado, sin mirar. La idea de pedir menos salida, que volvió en las etapas 6 y 7.
+## 7.5. Voz humana y demostración
 
-**Qué se descartó.** El prompt corregido, la combinación de detectores y los modelos de afinidad entre textos. El filtro
-previo quedó adoptado en esta etapa y salió en la 6.
+La quinta etapa llevó el recorrido a voz de personas y a una llamada en vivo. El reconocedor elegido hasta entonces,
+Zipformer, transcribe mientras la persona habla y había funcionado con voz sintética. Con voz humana partió palabras y
+confundió términos importantes para la detección, por lo que se retiró.
 
-## 7.5. Voz real y demostración
+Lo reemplazó Parakeet, que transcribe por fragmentos. Se compararon dos formas de cerrar cada fragmento: con el
+detector de actividad de voz Silero, o con un umbral de energía y Silero solo como filtro de lo que no es voz. La
+segunda partió menos las frases, 127 fragmentos contra 205, y dio un error por palabra menor, 25,6 % contra 32,8 %
+(sección 8.1). La comparación se hizo con nueve llamadas guionadas, cuatro guiones y dos voces, de modo que orienta la
+elección sin estimar el rendimiento general.
 
-**Objetivo.** Que el recorrido funcione con voz de personas, en una llamada de verdad.
+Para la demostración se capturó por separado el micrófono de la persona que atiende y el audio de la otra parte en
+una videollamada, de modo que cada voz llegara por su propio canal sin necesidad de separar hablantes. En las nueve
+llamadas guionadas, el recorrido funcionó desde el audio hasta el aviso. Cada consulta al modelo tardó 3,74 s de
+mediana en la computadora de la demostración.
 
-**Qué se probó.**
+Más adelante se probó usar Gemma 4 E2B también como reconocedor, para ahorrar un componente. Con audio sintético
+transcribió peor que Parakeet, con un error por palabra de 8,5 % contra 4,9 %, perdió cifras dictadas y tardó 2,7 s por
+turno en CPU contra 0,18 s (sección 8.1). La posibilidad de que el modelo escuche el audio directamente no se midió y
+queda como mejora futura (capítulo 11).
 
-- **El reconocedor de voz elegido con voz sintética** (Zipformer, que transcribe mientras se habla). Con voz real
-  transcribió mal.
-- **Parakeet,** que transcribe por frases, con dos formas de cortar la frase: un detector de actividad de voz (Silero),
-  o la energía del audio con Silero solo como filtro de lo que no es voz. La segunda dio menos errores y no partió las
-  frases (sección 8.1).
-- **La captura del audio.** El prototipo toma por separado el micrófono de la persona y el audio de la otra parte en una
-  videollamada. Cada voz llega por su canal, sin necesidad de separar hablantes.
-- **Nueve llamadas guionadas con dos voces.** El recorrido funcionó de punta a punta, con aviso en las estafas y sin
-  aviso en las legítimas. La consulta al modelo tardó varios segundos en la computadora de la demostración.
-- **El mismo modelo de lenguaje como reconocedor de voz,** para tener un componente menos. Transcribió peor que
-  Parakeet, perdió cifras dictadas y fue mucho más lento (sección 8.1).
-
-**Qué cambió.** El reconocedor de voz. Y una segunda lección de método, que se repitió en la etapa 8: lo que se mide con
-datos sintéticos no anticipa lo que pasa con datos reales.
-
-**Qué se mantuvo.** Parakeet con corte por energía y filtro Silero es el reconocedor del sistema final. La captura por
-canal es la del prototipo.
-
-**Qué se descartó.** Zipformer, el corte solo con el detector de actividad de voz y el modelo de lenguaje como
-reconocedor. Que el modelo escuche el audio directamente no se midió, y queda como mejora futura (capítulo 11).
-
-En esta etapa se perdió el audio original de las nueve llamadas, y con él la posibilidad de repetir esas mediciones
-(sección 7.10).
+La etapa dejó a Parakeet, con corte por energía y filtro Silero, como reconocedor del sistema, y la captura por canal
+como entrada de la demostración. Mostró también que lo medido con voz sintética no anticipa el comportamiento con voz
+humana, observación que se repitió en la etapa 8 con las llamadas reales. El audio original de las nueve llamadas se
+perdió poco después, lo que impide repetir esas mediciones con las mismas grabaciones (sección 7.10).
 
 ## 7.6. Revisión crítica y configuración final
 
-**Objetivo.** Comprobar si la configuración elegida con veinte conversaciones se sostenía con todas las de desarrollo, y
-fijar lo que se iba a evaluar.
+La sexta etapa comprobó si la configuración elegida con veinte conversaciones se sostenía en todo el conjunto de
+desarrollo. No se sostuvo. Sobre las 150 conversaciones, Gemma 4 E2B con el filtro previo detectó 51 de 75 estafas y
+avisó en 13 de 75 legítimas, lejos de la referencia del capítulo 2. Además, no avisó en ninguna de las 11 estafas que
+terminaban sin un pedido explícito. La revisión que siguió cuestionó varias decisiones que se daban por buenas.
 
-No se sostuvo. Sobre 150 conversaciones avisó menos estafas y dio más falsas alarmas que en la matriz de la etapa 4,
-lejos de la meta de referencia (capítulo 2). La revisión que siguió desarmó varias cosas que se daban por buenas.
+**Ruido y ajustes de la instrucción.** Repetir la misma configuración movió uno o dos casos, y desde entonces una
+diferencia de ese tamaño se trató como ruido (sección 8.9). Tres versiones nuevas de la instrucción casi no cambiaron
+el resultado. Al analizar catorce condiciones en conjunto, la conversación explicó el 82 % de la variación y la
+condición, el 2 % (sección 8.5). Seguir ajustando la redacción no prometía mejoras.
 
-**Qué se probó y qué se encontró.**
+**El filtro previo.** Al revisar una por una las falsas alarmas que el filtro evitaba, se vio que siete desaparecían
+porque el filtro no despertaba al modelo ante una línea sensible. No se trataba de un filtrado correcto, sino de un
+punto ciego. El filtro se había entrenado para distinguir estafas de legítimas, cuando lo que hacía falta era dejar
+pasar todo lo sensible, también en las legítimas. La pista que el filtro le agregaba al modelo, además, le hacía perder
+estafas (sección 8.4). El filtro se retiró.
 
-- **Repetir.** La misma configuración, corrida dos veces, movió uno o dos casos. Desde entonces, una diferencia de ese
-  tamaño se trató como ruido (sección 8.9).
-- **Retocar el prompt.** Tres versiones nuevas casi no movieron el resultado. Entre catorce condiciones, qué
-  conversación era explicó la mayor parte de la variación, y qué prompt se usaba, casi nada (sección 8.5).
-- **Por qué el filtro previo bajaba las falsas alarmas.** Al revisarlas una por una se vio que casi todas desaparecían
-  porque el filtro no había despertado al modelo ante una línea sensible. Era un punto ciego, no un filtrado. El filtro
-  se había entrenado para distinguir estafas de llamadas legítimas, y lo que hacía falta era una compuerta que dejara
-  pasar todo lo sensible, también en las legítimas. Además, la pista que le pasaba al modelo le hacía perder estafas
-  (sección 8.4).
-- **Leer la probabilidad que el modelo le asigna a la respuesta,** para tener un puntaje continuo en vez de un número
-  escrito. No detectó más que el número escrito (sección 8.6).
-- **Acotar el alcance.** En desarrollo, la mayoría de las falsas alarmas caía en llamadas que había iniciado la propia
-  persona, donde es normal que le pidan datos. El detector pasó a activarse solo en llamadas entrantes de números no
-  agendados, como los productos comparables, y se escribieron llamadas legítimas nuevas para ese alcance, con un grupo
-  aparte para el test (capítulo 6).
-- **Cortar la salida.** El modelo escribe solo el riesgo. El motivo se pide en una segunda consulta, únicamente cuando
-  hay aviso (sección 8.6).
-- **Cambiar la pregunta del prompt.** En lugar de preguntar si hay un pedido peligroso, el prompt pregunta por la
-  intención de quien llama: hacia dónde lleva la conversación. Con eso el aviso empezó a llegar antes del pedido, y
-  aparecieron las estafas que terminan sin pedir nada, que un detector de pedidos no puede ver (sección 8.5).
-- **Consultar menos.** El modelo se consulta al cerrar cada turno de la otra persona, y no en cada línea (sección 8.7).
-- **Una revisión con criterio de producto.** Se escribió cuándo le sirve un aviso a la persona, se revisaron una por una
-  las llamadas legítimas de desarrollo y se compararon tres variantes del prompt de intención.
+**El puntaje.** Se probó leer la probabilidad que el modelo asigna a la respuesta afirmativa para obtener un puntaje
+continuo. Detectó 26 de 46 estafas contra 29 del riesgo escrito, por lo que no se adoptó (sección 8.6).
 
-**Qué cambió.** Casi todo el detector: el filtro previo salió, cambió el alcance, cambió la pregunta del prompt, se
-cortó la salida y cambió el momento de la consulta. La configuración quedó fijada antes de mirar el test.
+**El alcance.** En desarrollo, la mayoría de las falsas alarmas caía en llamadas iniciadas por la propia persona, en
+las que es habitual que le pidan datos para identificarla. El detector pasó a activarse solo en llamadas entrantes de
+números no agendados, como los productos comparables (sección 3.9). Para ese alcance se escribieron legítimas
+entrantes nuevas, 94 para desarrollo y 56 para la evaluación final (sección 6.3.2).
 
-En la revisión de producto, ninguna de las tres variantes superó la regla escrita antes de correr, que dejaba la
-configuración como estaba. Aun así se adoptó una de ellas, la que suma los consejos oficiales de bancos y organismos,
-después de ver los resultados de desarrollo, donde detectaba lo mismo. Es la única decisión del detector tomada por
-fuera de la regla, y se declara como amenaza a la validez (capítulo 9).
+**La salida y la consulta.** Para reducir la demora, la salida del modelo se cortó después del riesgo. En el 93,4 % de
+las líneas el riesgo no cambió, y la mediana por consulta bajó de 406 a 286 ms. El motivo pasó a pedirse en una segunda
+consulta, solo cuando hay aviso (sección 8.6). La consulta, que se hacía en cada línea, pasó a hacerse al cerrar cada
+turno de quien llama (sección 8.7).
 
-**Qué se mantuvo.** Gemma 4 E2B, el reconocedor de voz, el aviso único por llamada y el test sin mirar.
+**La pregunta de la instrucción.** El cambio con más efecto fue preguntar por la intención de quien llama en lugar de
+preguntar si hubo un pedido peligroso. Dentro del alcance, el prompt de intención detectó 36 de 46 estafas contra 28
+del anterior, y avisó en 27 de 94 legítimas contra 42. El aviso empezó a llegar antes del pedido y aparecieron las
+estafas que terminan sin pedir nada, que un detector de pedidos no puede reconocer (sección 8.5). Un campo adicional
+para marcar el pedido crítico bajó las falsas alarmas de 27 a 18, pero hizo llegar tarde cuatro avisos y no se adoptó.
 
-**Qué se descartó.** El filtro previo, la pista al modelo, la lectura de la probabilidad y un campo adicional para
-marcar el pedido crítico, que bajaba las falsas alarmas pero hacía llegar tarde varios avisos. El rediseño del filtro
-como compuerta de lo sensible y el ajuste fino del modelo quedan como mejoras futuras (capítulo 11).
+**La revisión de producto.** Por último, se escribió en qué situaciones le sirve un aviso a la persona, se revisaron
+una por una las legítimas de desarrollo con ese criterio y se compararon tres variantes del prompt de intención.
+Ninguna superó la regla escrita antes de la corrida, que conservaba la variante vigente. Aun así se adoptó una de ellas,
+la que incorpora los consejos que difunden bancos y organismos, después de ver que en desarrollo detectaba lo mismo:
+41 de 46 estafas, 28 de 36 a tiempo. Es la única decisión sobre el detector tomada por fuera de la regla, y se trata
+como amenaza a la validez en el capítulo 9.
 
-## 7.7. Mediciones en teléfono
+Al terminar la etapa, la configuración quedó fijada antes de consultar la reserva: Gemma 4 E2B sin filtro previo, el
+prompt de intención con los consejos oficiales, la salida cortada después del riesgo, la consulta al cierre de cada
+turno de quien llama y un aviso por llamada cuando el riesgo alcanza 0,3. Se mantuvieron el modelo, el reconocedor y
+la reserva sin mirar. El rediseño del filtro como compuerta de lo sensible y el ajuste fino del modelo quedan como
+mejoras futuras (capítulo 11).
 
-**Objetivo.** Saber si el detector entra en un teléfono y responde a tiempo.
+## 7.7. Mediciones en teléfonos
 
-**Qué se probó.**
+La séptima etapa midió si el detector cabía en un teléfono y respondía a tiempo. Se ejecutó en paralelo con la
+revisión de la configuración, y sus resultados influyeron en ella.
 
-- **La configuración de la etapa 4 en un teléfono de gama media** (Samsung Galaxy A56), sin aceleración por placa
-  gráfica. Con la respuesta completa del modelo, cada actualización tardó varios segundos: demasiado para una
-  conversación.
-- **La configuración fijada, en el mismo teléfono.** Con la salida cortada, la demora bajó a menos de la mitad, todavía
-  por encima del criterio de prefactibilidad. Mostrar el aviso sin esperar el motivo adelantó varios segundos el primer
-  aviso.
-- **Otros ajustes del entorno de ejecución** (hilos, tamaño de lote, caché). Aceleraban, pero cambiaban el riesgo en
-  algunas líneas.
-- **La configuración final en un teléfono de gama alta** (iPhone 15 Pro Max), con aceleración. Respondió en menos de un
-  segundo por turno, también con el reconocimiento de voz corriendo a la vez, y los dos entraron en memoria.
-- **Generar solo el número.** Si el comienzo de la respuesta ya está escrito y el modelo completa solo el número del
-  riesgo, la demora baja a poco más de la mitad. En las conversaciones de desarrollo, ningún aviso cambió.
+La primera medición se hizo en un teléfono de gama media, un Samsung Galaxy A56, con la configuración vigente en ese
+momento, que incluía el filtro previo, y sin aceleración gráfica. Con la respuesta completa del modelo, cada actualización tardó 7,85 s de mediana, demasiado
+para una conversación. Esa medición motivó el corte de la salida descrito en la etapa 6. Con la configuración ya
+recortada, la mediana bajó a 3,60 s por consulta, todavía por encima del criterio de prefactibilidad. Mostrar el aviso
+sin esperar el motivo, que tardaba unos 11 s, adelantó el primer aviso de 13,8 a 3,7 s. Otros ajustes del motor, como
+la cantidad de hilos o el tamaño de lote, aceleraban la consulta, pero cambiaban el riesgo en algunas líneas. Desde
+entonces, el motor y sus parámetros se trataron como parte de la configuración (sección 8.9).
 
-Las mediciones están en la sección 8.8, y las de la configuración final, en el capítulo 9.
+La referencia pasó luego a un teléfono de gama alta, un iPhone 15 Pro Max, con aceleración por Metal. La configuración
+final respondió en 0,79 s de mediana por línea, con un percentil 95 de 1,03 s. Con el reconocedor ejecutándose al mismo
+tiempo, la latencia del detector no empeoró y el consumo máximo de memoria de ambos fue de 1,39 GiB. Por último, se
+probó escribir de antemano el comienzo de la respuesta para que el modelo genere solo el número del riesgo. La demora
+por línea bajó a 0,54 s en el iPhone, y en las 150 conversaciones de desarrollo, ejecutadas en una computadora, los
+avisos aparecieron en las mismas líneas (sección 8.6).
 
-**Qué cambió.** La primera medición en teléfono fue la que obligó a rediseñar la salida del modelo en la etapa 6. La
-referencia de hardware pasó de la gama media a la gama alta. Y el entorno de ejecución pasó a tratarse como parte de la
-configuración: con el mismo entorno el riesgo se repite, y cualquier cambio en él lo mueve (sección 8.9).
-
-**Qué se mantuvo.** El modelo y el prompt: lo que se aceleró fue la forma de consultarlo.
-
-**Qué se descartó.** Los ajustes del entorno que cambiaban el riesgo.
-
-Lo que no se midió: el recorrido completo en un teléfono, con la transcripción del reconocedor como entrada del detector
-y con audio de una llamada. En el iPhone los dos componentes corrieron a la vez, pero el detector leyó el texto
-original.
+La etapa dejó a la gama alta como hardware de referencia y descartó los ajustes del motor que cambiaban el riesgo. El
+modelo y la instrucción no cambiaron: lo que se aceleró fue la forma de consultarlos. Quedó sin medir el recorrido
+completo en un teléfono, con la transcripción del reconocedor como entrada del detector y el audio de una llamada. En
+el iPhone, ambos componentes se ejecutaron a la vez, pero el detector leyó la transcripción de referencia.
 
 ## 7.8. Evaluación final y exploración posterior
 
-**Objetivo.** Medir una sola vez la configuración fijada, sobre conversaciones que no intervinieron en ninguna elección,
-y compararla con llamadas reales.
+La última etapa midió una sola vez la configuración fijada sobre conversaciones que no habían intervenido en ninguna
+elección, y la contrastó con transcripciones de llamadas reales.
 
-**Qué se hizo.** Antes de correr se sumaron dos conjuntos externos de llamadas reales, traducidas: estafas de Corea y
-llamadas legítimas de call center de Estados Unidos (capítulo 6). La evaluación corrió una vez, con el código y la
-configuración fijados de antemano, sobre el test reservado y sobre los dos conjuntos reales. En los mismos casos se
-corrieron las dos referencias simples: las reglas de palabras clave y el prompt anterior, el que pregunta por el pedido.
+Antes de ejecutarla se incorporaron dos conjuntos externos traducidos al español: estafas reales de Corea y llamadas
+legítimas de centros de atención de Estados Unidos (sección 6.3.3). La evaluación corrió con el código y la
+configuración fijados de antemano, sobre la reserva y sobre los dos conjuntos externos. En los mismos casos se
+ejecutaron dos comparadores: las reglas de palabras clave y la instrucción anterior, que pregunta por el pedido.
 
-**Qué se encontró.** Lo que se había medido en desarrollo se sostuvo en el test: el detector avisó a tiempo en dos de
-cada tres estafas, y también avisó todas las estafas reales. Lo que desarrollo no podía mostrar apareció en las llamadas
-legítimas reales, donde avisó en casi dos de cada tres, contra algo más de una de cada cuatro en las legítimas
-generadas. Las conversaciones generadas sobreestimaban cuánto acierta el detector con las llamadas legítimas. Los
-resultados completos y su discusión están en el capítulo 9.
+En la reserva, el detector avisó en 73 de 100 estafas y llegó a tiempo en 53 de las 80 que tenían un pedido. Avisó en
+15 de 56 legítimas. En las estafas reales avisó en todos los casos, y en las legítimas reales avisó en 21 de 33. Las
+conversaciones generadas habían subestimado cuánto se equivoca el detector con llamadas legítimas. Los resultados
+completos y su discusión están en el capítulo 9.
 
-**Exploración posterior.** Después de la evaluación se probaron trece candidatos sobre los conjuntos reales, entre
-prompts nuevos y políticas de aviso, con la regla escrita antes. Ninguno bajó las falsas alarmas reales sin perder
-estafas: cambiar el prompt movió cuánto avisa el detector, no a quién. La misma configuración, corrida con las
-conversaciones en otro orden, movió hasta seis casos de una cifra. También se probó sumar al modelo una regla que mira
-solo si la otra persona pide dictar un código, transferir o instalar algo; subió los avisos a tiempo sin sumar falsas
-alarmas, pero se escribió después de leer los fallos del test. Nada de esto cambió la configuración ni reemplaza a la
-evaluación final (capítulo 9).
+Después de la evaluación se probaron trece candidatos sobre los conjuntos reales, entre instrucciones nuevas y
+políticas de aviso, con la regla escrita antes de cada corrida. Ninguno redujo las falsas alarmas reales sin perder
+estafas: cambiar la instrucción modificó cuánto avisa el detector, no a quién. La misma configuración, ejecutada con las
+conversaciones en otro orden, cambió el riesgo en el 8 % de las consultas y movió hasta seis casos de una cifra.
+También se probó sumar al modelo una regla que solo observa si quien llama pide dictar un código, transferir o
+instalar algo. Esa regla subió los avisos a tiempo de 53 a 64 de 80 sin sumar falsas alarmas, pero se escribió después
+de leer los fallos de la reserva. Ninguna de estas pruebas cambió la configuración ni reemplaza a la evaluación final.
 
 > **Estado: propuesta sin discutir.** La regla de pedido crítico y la lectura de los fallos de la evaluación final no
 > se discutieron en equipo.
@@ -786,48 +1547,82 @@ lenguaje remoto, mucho más grande, sobre conversaciones de desarrollo. Sirve co
 correr en el teléfono, y no forma parte del sistema: la conversación no sale del dispositivo. El resultado está en la
 sección 8.10.
 
-**Qué se mantuvo.** La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en
-el teléfono, el modelo genera solo el número.
+La configuración evaluada es la del sistema final. El único cambio posterior es el de la etapa 7: en el teléfono, el
+modelo genera solo el número del riesgo.
 
 ## 7.9. Cómo evolucionó la configuración
 
-La Tabla 7.1 resume qué cambió en cada componente entre la primera versión que funcionó y la final.
-
-| Componente | Primera versión | Versión final | Por qué cambió |
-|---|---|---|---|
-| Familia de detector | Clasificador de texto, con una cascada hacia un modelo chico | Un modelo de lenguaje que lee toda la conversación disponible | La cascada empeoró al clasificador solo: la señal está en el rumbo de la conversación (etapa 2) |
-| Modelo | Qwen 3.5, en tres tamaños | Gemma 4 E2B | Fue el mejor de diez modelos, y más grande no fue mejor (etapas 3 y 4) |
-| Filtro previo | Un clasificador liviano que despierta al modelo | Sin filtro | Lo que parecía filtrado era un punto ciego (etapa 6) |
-| Pregunta del prompt | ¿Hay un pedido peligroso? | ¿Cuál es la intención de quien llama?, con el alcance y los consejos oficiales | El detector de pedidos avisa en el pedido y no ve las estafas sin pedido (etapa 6) |
-| Salida del modelo | Riesgo, alerta, motivo y evidencia en cada consulta | Solo el riesgo; el motivo, en otra consulta y solo al avisar | La respuesta completa no entraba en tiempo en el teléfono (etapas 6 y 7) |
-| Cuándo se consulta | En cada línea | Al cerrar cada turno de la otra persona | Menos consultas, sin perder avisos (etapa 6) |
-| Regla de aviso | La primera respuesta que marca alerta | Un solo aviso, la primera vez que el riesgo llega al umbral | Sale de cortar la salida: el campo de alerta ya no se genera (etapa 6) |
-| Alcance | Cualquier llamada | Entrantes de números no agendados | Las llamadas que inicia la persona daban la mayoría de las falsas alarmas (etapa 6) |
-| Reconocimiento de voz | Zipformer, mientras se habla | Parakeet por frases, con corte por energía y filtro Silero | El primero falló con voz real (etapa 5) |
-| Captura de audio | Reproducción de audio grabado | Reproducción para medir; captura por canal sobre una videollamada para la demostración | Hacía falta una llamada en vivo con las dos voces separadas (etapa 5) |
-| Hardware de referencia | Teléfono de gama media | Teléfono de gama alta | En la gama media la demora no entra en el criterio (etapa 7) |
+La Tabla 7.1 resume, por componente, la primera versión que funcionó, la versión final y el motivo del cambio.
 
 *Tabla 7.1. Evolución de la configuración, por componente.*
 
-Lo que no cambió desde la etapa 1: el procesamiento local, el detector que solo ve lo dicho hasta cada momento, el aviso
-único por llamada, las reglas de palabras clave como referencia y la reproducción de audio grabado como base para medir.
+| Componente | Primera versión | Versión final | Por qué cambió |
+|---|---|---|---|
+| Familia de detector | Clasificador de texto, con una cascada hacia un modelo pequeño | Un modelo de lenguaje que lee toda la conversación disponible | La cascada empeoró al clasificador solo: la evidencia está en la dirección de la conversación (etapa 2) |
+| Modelo | Qwen 3.5, en tres tamaños | Gemma 4 E2B | Fue el mejor de diez modelos, y un modelo más grande no fue mejor (etapas 3 y 4) |
+| Filtro previo | Un clasificador liviano que despierta al modelo | Sin filtro | Las falsas alarmas que evitaba eran un punto ciego (etapa 6) |
+| Pregunta de la instrucción | ¿Hay un pedido peligroso? | ¿Cuál es la intención de quien llama?, con el alcance y los consejos oficiales | El detector de pedidos avisa en el pedido y no reconoce las estafas sin pedido (etapa 6) |
+| Salida del modelo | Riesgo, alerta, motivo y evidencia en cada consulta | Solo el riesgo; el motivo, en otra consulta y solo al avisar | La respuesta completa no entraba en el tiempo disponible en el teléfono (etapas 6 y 7) |
+| Momento de la consulta | En cada línea | Al cerrar cada turno de quien llama | Menos consultas, sin perder avisos (etapa 6) |
+| Regla de aviso | La primera respuesta que marca alerta | Un solo aviso, la primera vez que el riesgo alcanza el umbral | Al cortar la salida, el campo de alerta dejó de generarse (etapa 6) |
+| Alcance | Cualquier llamada | Entrantes de números no agendados | Las llamadas iniciadas por la persona concentraban las falsas alarmas (etapa 6) |
+| Reconocimiento de voz | Zipformer, que transcribe mientras se habla | Parakeet por fragmentos, con corte por energía y filtro Silero | El primero falló con voz humana (etapa 5) |
+| Entrada de audio | Reproducción de audio grabado | Reproducción para medir; captura por canal sobre una videollamada para la demostración | Hacía falta una llamada en vivo con las dos voces separadas (etapa 5) |
+| Hardware de referencia | Teléfono de gama media | Teléfono de gama alta | En la gama media la demora quedó fuera del criterio (etapa 7) |
+
+Desde la primera etapa se mantuvieron el procesamiento local, el detector que solo recibe lo dicho hasta cada momento,
+el aviso único por llamada, las reglas de palabras clave como referencia y la reproducción de conversaciones como base
+para medir.
 
 ## 7.10. Riesgos principales
 
-La Tabla 7.2 reúne los riesgos que más pesaron, lo que se hizo con cada uno y cómo terminó.
-
-| Riesgo | Qué se hizo | Cómo terminó |
-|---|---|---|
-| Que un corpus generado no represente las llamadas reales | Llamadas legítimas difíciles en el corpus; dos conjuntos reales externos en la evaluación final | Ocurrió. Las llamadas generadas resultaron más fáciles que las reales. Es el límite principal del trabajo (capítulo 9) |
-| Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance; revisar las legítimas una por una; probar otros prompts | Ocurrió en las llamadas reales y no se corrigió cambiando el prompt. Condiciona cómo puede presentarse el aviso |
-| Ajustar el sistema a los datos con los que se lo evalúa | Test apartado y mirado una sola vez; reglas de decisión escritas antes de correr | Controlado en el test. En desarrollo ocurrió una vez, con el prompt corregido (etapa 4), y de ahí salió la práctica |
-| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número, medir en dos teléfonos | Ocurrió en la gama media. En la gama alta la demora entra en el criterio. Falta el recorrido completo en un teléfono |
-| Que el reconocimiento de voz falle con voz real | Medir con voces y ruido reales, y mirar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
-| Evaluar sin una referencia humana revisada | Marcas de pedido y cumplimiento por conversación; una revisión humana a ciegas, que quedó incompleta | Ocurrió. La evaluación final corrió con marcas sin revisión humana completa ni medida de acuerdo |
-| Que una mejora aparente sea ruido | Repetir cada candidata; tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
-| Perder grabaciones con voz real | Audio fuera del repositorio, con resguardo | Ocurrió: se perdió el audio original de las nueve llamadas. Se agregó al procedimiento una copia al terminar cada corrida |
+La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta que se les dio y su desenlace.
 
 *Tabla 7.2. Riesgos principales y su desenlace.*
+
+| Riesgo | Respuesta | Desenlace |
+|---|---|---|
+| Que un corpus generado no represente las llamadas reales | Legítimas difíciles en el corpus y dos conjuntos externos reales en la evaluación final | Ocurrió. Las legítimas generadas resultaron más fáciles que las reales. Es el límite principal del trabajo (capítulo 9) |
+| Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance, revisar las legítimas una por una y probar otras instrucciones | Ocurrió en las legítimas reales y no se corrigió cambiando la instrucción. Condiciona cómo puede presentarse el aviso |
+| Ajustar el sistema a los datos con que se lo evalúa | Reserva consultada una sola vez y reglas de decisión escritas antes de cada corrida | Controlado en la reserva. En desarrollo ocurrió con la instrucción corregida (etapa 4), y de ahí salió la práctica |
+| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta la demora cumple el criterio. Falta medir el recorrido completo en un teléfono |
+| Que el reconocimiento falle con voz humana | Medir con voces y ruido reales, y revisar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
+| Evaluar sin una referencia humana revisada | Marcas de pedido y cumplimiento por conversación y una revisión humana a ciegas, que quedó incompleta | Ocurrió. La evaluación final usó marcas sin revisión humana completa ni medida de acuerdo |
+| Que una mejora aparente sea ruido | Repetir cada candidata y tratar una diferencia de dos casos como ruido | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen |
+| Perder grabaciones con voz humana | Audio fuera del repositorio, con resguardo | Ocurrió con las nueve llamadas de la etapa 5. Se agregó una copia al terminar cada corrida |
+
+---
+
+# Capítulo 11. Mejoras futuras y hoja de ruta
+
+## 11.2. Mejoras del detector
+
+### Ajuste fino para estimar el riesgo por turno
+
+Una mejora posible consiste en ajustar Gemma 4 E2B para que, al recibir la transcripción hasta el último turno, asigne
+un puntaje a cada clase en un solo paso. Así podría estimarse el riesgo a partir de las opciones de respuesta del
+modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5.
+
+Sim y Kim (2025) ajustaron con LoRA una variante de Llama 3 para clasificar transcripciones en coreano. Usaron
+criterios explícitos de vishing y combinaron puntajes de distintos bloques para decidir sobre la llamada completa.
+El antecedente aporta una forma de adaptar un modelo a la tarea y de probarlo con llamadas legítimas difíciles.
+
+Ren et al. (2026), en el preprint *Open-Jev Judgments on CallScreenBench*, ajustaron Qwen3-4B con LoRA para estimar
+el riesgo después de cada turno de quien llama. Calibraron el puntaje usando un conjunto de validación. En una GPU
+de escritorio, la mediana de latencia por decisión fue aproximadamente una quinta parte de la registrada con una
+variante del mismo modelo que generaba texto. Las llamadas eran sintéticas y la configuración se eligió con
+exposición a resultados de prueba. Para aplicar la idea al detector de este trabajo se necesitarían datos en español
+separados para entrenamiento, calibración y prueba. La comparación mediría falsas alarmas, anticipación del aviso,
+calibración y latencia en un teléfono.
+
+## 11.4. Ampliación de la cobertura
+
+Si una llamada analizada contiene un pedido de llamar a otro número, una integración nativa podría conservar
+temporalmente el número indicado para reconocer una llamada saliente posterior y evaluar su contexto. El registro
+tendría que limitarse a lo necesario y tener un plazo de descarte. La prueba debería incluir tanto intentos de
+redirigir a la persona como indicaciones legítimas para llamar a un canal oficial, a fin de medir cuánto amplía la
+cobertura y cuántas falsas alarmas añade. Los engaños que empiezan por mensaje y los que aparentan provenir de un
+contacto agendado requieren criterios propios de activación y conjuntos de evaluación específicos.
 
 ---
 
@@ -843,8 +1638,8 @@ Administración Nacional de la Seguridad Social. (s. f.). *ANSES nunca solicita 
 bancaria*. Recuperado el 23 de septiembre de 2026, de
 https://www.anses.gob.ar/noticias/anses-nunca-solicita-datos-personales-claves-o-informacion-bancaria-0 [1, 3]
 
-† AIxBlock. (s. f.). *92k real-world call center scripts (English)* [Conjunto de datos]. Hugging Face.
-https://huggingface.co/datasets/AIxBlock/92k-real-world-call-center-scripts-english [3]
+AIxBlock. (s. f.). *92k real-world call center scripts (English)* [Ficha de conjunto de datos]. Hugging Face.
+Recuperado el 29 de noviembre de 2026, de https://huggingface.co/datasets/AIxBlock/92k-real-world-call-center-scripts-english [3, 6]
 
 Ampel, B., Samtani, S., & Chen, H. (2026). Automatically detecting voice phishing: A large audio model approach
 (VishGPT). *MIS Quarterly, 50*(2). https://aisel.aisnet.org/misq/vol50/iss2/9/ [1, 3]
@@ -852,6 +1647,13 @@ Ampel, B., Samtani, S., & Chen, H. (2026). Automatically detecting voice phishin
 Android Developers. (s. f.-a). *MediaRecorder.AudioSource*. https://developer.android.com/reference/android/media/MediaRecorder.AudioSource [2, 3]
 
 Android Developers. (s. f.-b). *Sharing audio input*. https://developer.android.com/media/platform/sharing-audio-input [2, 3]
+
+Apple. (s. f.). *Metal*. Apple Developer. Recuperado el 29 de noviembre de 2026, de
+https://developer.apple.com/metal/ [5]
+
+Apple Developer Technical Support. (2026, agosto). *Is there any supported API for a third party app to access live
+audio from a call it isn't itself carrying?* [Respuesta en foro]. Apple Developer Forums.
+https://developer.apple.com/forums/thread/841340 [2, 3]
 
 Axelsson, S. (2000). The base-rate fallacy and the difficulty of intrusion detection. *ACM Transactions on
 Information and System Security, 3*(3), 186–205. https://doi.org/10.1145/357830.357849 [3]
@@ -872,6 +1674,9 @@ https://www.galicia.ar/personas/educacion-financiera/alerta-por-estafa-de-pantal
 † BothBosu. (s. f.). *scam-dialogue* [Conjunto de datos]. Hugging Face.
 https://huggingface.co/datasets/BothBosu/scam-dialogue [3]
 
+Dao, H., Chawla, G., Banda, R., & DeLeeuw, C. (2025). *Real-world En call center transcripts dataset with PII redaction*
+[Preprint]. arXiv. https://arxiv.org/abs/2507.02958 [3, 6]
+
 Dettmers, T., Pagnoni, A., Holtzman, A., & Zettlemoyer, L. (2023). QLoRA: Efficient finetuning of quantized LLMs. En
 *Advances in Neural Information Processing Systems 36*. https://arxiv.org/abs/2305.14314 [3]
 
@@ -890,12 +1695,15 @@ Farafonova, L., Geng, Y., Abdullah, U., & Chiou, R. (2024). *In-call scam detect
 patente de EE. UU. N.º US 2024/0388655 A1). Google LLC. https://patents.google.com/patent/US20240388655A1/en [1, 3]
 
 Gemma Team, Google DeepMind. (2026). *Gemma 4 model card*. Recuperado el 6 de noviembre de 2026, de
-https://ai.google.dev/gemma/docs/core/model_card_4 [3]
+https://ai.google.dev/gemma/docs/core/model_card_4 [3, 5]
+
+ggml-org. (s. f.). *llama.cpp* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
+https://github.com/ggml-org/llama.cpp [5]
 
 Gobierno de la Nación Argentina. (2022). *Recomendaciones para evitar fraudes en WhatsApp*.
 https://www.argentina.gob.ar/sites/default/files/2022/07/recomendaciones_evitar_fraudes_whatsapp.pdf [1, 3]
 
-Google. (s. f.). *Use Scam Detection*. Ayuda de la app Teléfono. Recuperado el 17 de septiembre de 2026, de
+Google. (s. f.). *Use Scam Detection*. Ayuda de la app Teléfono. Recuperado el 29 de noviembre de 2026, de
 https://support.google.com/phoneapp/answer/15654065 [1, 3]
 
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.
@@ -907,6 +1715,17 @@ https://www.gsma.com/solutions-and-impact/technologies/security/scams/wp-content
 Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank
 adaptation of large language models. En *International Conference on Learning Representations*.
 https://arxiv.org/abs/2106.09685 [3]
+
+Hugging Face. (s. f.). *Cache strategies*. Transformers. Recuperado el 29 de noviembre de 2026, de
+https://huggingface.co/docs/transformers/en/kv_cache [3]
+
+K2-FSA. (s. f.). *sherpa-onnx* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
+https://github.com/k2-fsa/sherpa-onnx [5]
+
+Kauto. (s. f.-a). *Kauto*. Recuperado el 29 de noviembre de 2026, de https://kauto.app/ [1, 3]
+
+Kauto. (s. f.-b). *Política de privacidad*. Recuperado el 29 de noviembre de 2026, de
+https://kauto.app/privacidad [3]
 
 Kim, D., O, S., Ban, Y., Park, J., Joo, K., & Cho, H. (2025). Ventinel: Automated detection of Android vishing apps
 using optical character recognition. *Future Internet, 17*(1), Artículo 24. https://doi.org/10.3390/fi17010024 [3]
@@ -931,6 +1750,16 @@ Losada, D. E., Crestani, F., & Parapar, J. (2017). eRISK 2017: CLEF lab on early
 Experimental foundations. En *Experimental IR meets multilinguality, multimodality, and interaction: CLEF 2017*.
 Springer. https://doi.org/10.1007/978-3-319-65813-1_30 [3]
 
+Ma, Z., Wang, P., Huang, M., Wang, J., Wu, K., Lv, X., Pang, Y., Yang, Y., Tang, W., & Kang, Y. (2025).
+*TeleAntiFraud-28k: An audio-text slow-thinking dataset for telecom fraud detection* [Preprint]. arXiv.
+https://arxiv.org/abs/2503.24115 [3]
+
+Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press.
+https://nlp.stanford.edu/IR-book/html/htmledition/tf-idf-weighting-1.html [3]
+
+McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages.
+*Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996 [6]
+
 Ministerio de Seguridad de la Nación. (s. f.). *Recomendaciones para evitar estafas en internet*. Recuperado el 17 de
 septiembre de 2026, de https://www.argentina.gob.ar/seguridad/ciberdelito/recomendaciones-para-evitar-estafas-en-internet [3]
 
@@ -946,24 +1775,31 @@ Mori, U., Mendiburu, A., Dasgupta, S., & Lozano, J. A. (2018). Early classificat
 optimizing the accuracy and earliness. *IEEE Transactions on Neural Networks and Learning Systems, 29*(10), 4569–4578.
 https://doi.org/10.1109/TNNLS.2017.2764939 [3]
 
+NVIDIA. (s. f.). *Parakeet TDT 0.6B v3* [Ficha de modelo]. Hugging Face. Recuperado el 29 de noviembre de 2026, de
+https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3, 5]
+
+Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, de https://docs.ollama.com/ [5]
+
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
-European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3]
+European Language Resources Association. https://aclanthology.org/2022.lrec-1.785 [3, 5]
 
-Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023). Robust speech recognition via
-large-scale weak supervision. En *Proceedings of the 40th International Conference on Machine Learning*. PMLR.
-https://arxiv.org/abs/2212.04356 [3]
+Ren, S., Zewde, K., Shen, X., Zhou, Y., Ng, D., Raj, A., Duong, T., Zhang, Y., & Tiangratanakul, N. (2026).
+*Open-Jev judgments on CallScreenBench: Calibrated one-pass scam screening with a small language model* (versión 2)
+[Preprint]. arXiv. https://arxiv.org/abs/2609.23959v2 [11]
 
 Samsung Electronics. (2025, 21 de agosto). *삼성전자 갤럭시 스마트폰, AI로 '보이스피싱', '스팸' 한 번에 차단* [Los teléfonos
-Samsung Galaxy bloquean con IA el vishing y el spam]. Samsung Newsroom Korea. Recuperado el 28 de noviembre de 2026, de
+Samsung Galaxy bloquean con IA el vishing y el spam]. Samsung Newsroom Korea.
 https://news.samsung.com/kr/삼성전자-갤럭시-스마트폰-ai로-보이스피싱-스팸-한 [1, 3]
 
 Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). Quantifying language models' sensitivity to spurious features in
 prompt design or: How I learned to start worrying about prompt formatting. En *International Conference on Learning
 Representations*. https://arxiv.org/abs/2310.11324 [3]
 
-† selfcontrol7. (s. f.). *Korean Voice Phishing Detection (KorCCVi v2)* [Conjunto de datos; transcripciones, no
-redistribuibles]. GitHub. https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection [3]
+selfcontrol7. (s. f.). *Data statement for Korean Call Content Vishing (KorCCVi)* [Ficha de datos]. GitHub.
+https://github.com/selfcontrol7/Korean_Voice_Phishing_Detection/blob/93b5b07a9a73b20d2e686f82e5115ba850e21b9c/DATA.md [3, 6]
+
+Silero Team. (2026). *Silero VAD* [Repositorio de software]. GitHub. https://github.com/snakers4/silero-vad [5]
 
 † SentinelEdge. (2026). En *Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing:
 System Demonstrations*. https://aclanthology.org/2026.emnlp-demos.60/ [3]
@@ -971,12 +1807,10 @@ System Demonstrations*. https://aclanthology.org/2026.emnlp-demos.60/ [3]
 † Shen et al. (2025). *«It warned me just at the right moment»* [Preprint]. arXiv. https://arxiv.org/abs/2502.03964 [1, 3]
 
 Sim, J. Y., & Kim, S. H. (2025). *Detecting voice phishing with precision: Fine-tuning small language models*
-[Preprint]. arXiv. https://doi.org/10.48550/arXiv.2506.06180 [1, 3]
+[Preprint]. arXiv. https://doi.org/10.48550/arXiv.2506.06180 [1, 11]
 
 † SK Telecom. (s. f.). [Servicio de detección de vishing en el teléfono]. SK Telecom Newsroom.
 https://news.sktelecom.com/221425 [1]
-
-† TeleAntiFraud-28k. (2025). [Preprint]. arXiv. https://arxiv.org/abs/2503.24115 [3]
 
 Traister, E., Ng, D. T., Zhang, S., Guo, H., Duong, T., Wu, T., Zhou, Y., Shen, X., Wu, J., & Ren, S. (2026). *A
 corpus of real scam- and spam-call conversations from an active voice-agent honeypot* [Preprint]. arXiv.
@@ -984,6 +1818,10 @@ https://doi.org/10.48550/arXiv.2609.29528 [3]
 
 † Triantafyllopoulos, A., et al. (2025). Vishing: Detecting social engineering in spoken communication. *Computer
 Speech & Language*. https://doi.org/10.1016/j.csl.2025.101802 [1, 3]
+
+Universidad ORT Uruguay. (2026, 26 de octubre). *Crearon una aplicación con IA para prevenir estafas y ganaron una
+hackatón*. Facultad de Ingeniería.
+https://fi.ort.edu.uy/novedades/crearon-una-aplicacion-con-ia-para-prevenir-estafas-y-ganaron-una-hackaton [3]
 
 Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017).
 Attention is all you need. En *Advances in Neural Information Processing Systems 30*. https://arxiv.org/abs/1706.03762 [3]
@@ -993,6 +1831,9 @@ https://github.com/Vicomtech/esport-corpus [3]
 
 Williams, C. K. I. (2021). The effect of class imbalance on precision-recall curves. *Neural Computation, 33*(4),
 853–857. https://doi.org/10.1162/neco_a_01362 [3]
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
+American Statistical Association, 22*(158), 209–212. https://doi.org/10.1080/01621459.1927.10502953 [6]
 
 Xiong, M., Hu, Z., Lu, X., Li, Y., Fu, J., He, J., & Hooi, B. (2024). Can LLMs express their uncertainty? An empirical
 evaluation of confidence elicitation in LLMs. En *International Conference on Learning Representations*.
