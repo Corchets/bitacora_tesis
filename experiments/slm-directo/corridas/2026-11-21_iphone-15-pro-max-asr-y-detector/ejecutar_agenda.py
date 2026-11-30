@@ -10,6 +10,9 @@ queda anotado. Cada conversación empieza con el detector reiniciado.
 
 Deja `turnos.jsonl` con los campos de `correr_android_latencia.py` (lo lee `resumir.py`) más `programada_s`,
 `inicio_s` (segundos desde el inicio del audio) y `retraso_s` (inicio real menos programado), y `manifiesto.json`.
+
+`--consulta numero` es la primera consulta con solo el número (ADR 0009, `--prefijo salto` de
+`correr_android_latencia.py`); por defecto, `chat`, la de esta corrida. `--modelo` solo cambia lo que se anota.
 """
 import argparse
 import dataclasses
@@ -42,14 +45,17 @@ def main():
     p.add_argument("--base", default=cal.BASE)
     p.add_argument("--prompt", default="c-consejos-corte-riesgo")
     p.add_argument("--servidor", default="", help="los parámetros de llama-server, para el manifiesto")
+    p.add_argument("--consulta", choices=("chat", "numero"), default="chat")
+    p.add_argument("--modelo", default=cal.MODELO, help="nombre del modelo, para el manifiesto")
     a = p.parse_args()
     cal.BASE = a.base  # _post lee la base del módulo en cada consulta
     datos = json.loads(CONVERSACIONES.read_text(encoding="utf-8"))
     agenda = json.loads(AGENDA.read_text(encoding="utf-8"))
     assert agenda["conversaciones_sha256"] == sha(CONVERSACIONES.read_bytes())
     esquema = esquema_de(a.prompt)
-    cliente = cal.Cliente("chat", esquema)
-    detector = DetectorSLMCorteRiesgo(cliente, cal.MODELO, cargar_prompt(a.prompt), "rol", 4096, 42, esquema=esquema)
+    cliente = cal.Cliente(a.consulta, esquema, cal.PREFIJOS["salto"]) if a.consulta == "numero" else \
+        cal.Cliente("chat", esquema)
+    detector = DetectorSLMCorteRiesgo(cliente, a.modelo, cargar_prompt(a.prompt), "rol", 4096, 42, esquema=esquema)
     calentamiento = detector.evaluar((Linea("OTRA", "Hola, ¿qué tal?"),))
     detector.reiniciar()
 
@@ -59,8 +65,9 @@ def main():
         props = json.load(r)
     manifiesto = {
         "experimento": "iphone-15-pro-max-asr-y-detector",
-        "configuracion": {"prompt": a.prompt, "modelo": cal.MODELO, "detector": type(detector).__name__,
-                          "consulta": "chat", "hablantes": "rol", "solo_otra": True, "num_ctx": 4096, "seed": 42,
+        "configuracion": {"prompt": a.prompt, "modelo": a.modelo, "detector": type(detector).__name__,
+                          "consulta": a.consulta,
+                          **({"prefijo": cal.PREFIJOS["salto"]} if a.consulta == "numero" else {}), "hablantes": "rol", "solo_otra": True, "num_ctx": 4096, "seed": 42,
                           "temperatura": detector.opciones()["temperature"],
                           "num_predict": detector.opciones()["num_predict"], "umbral": detector.umbral,
                           "recorrido": "todas las líneas, sin detener al primer aviso; PROTEGIDA no consulta",
