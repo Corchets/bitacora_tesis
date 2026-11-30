@@ -1,7 +1,8 @@
 # Gemma 4 E4B en el iPhone 15 Pro Max — 2026-11-30
 
-> **Estado al 2026-11-30: preparado, sin medir.** Lo corre Mateo con el teléfono. Este README está escrito antes de
-> medir; los resultados van en `analisis.md` cuando estén.
+> **Estado al 2026-11-30: medido; no cumple la regla.** La app abortó a los 3 min de audio (`std::bad_alloc` en
+> `llama-server`), después de 20 de las 83 consultas. Ver [`analisis.md`](analisis.md). Lo que sigue (escrito antes de
+> medir) no se cambió, salvo los pasos ya hechos y la nota de la IP.
 
 E4B pasó la regla de la [corrida en Colab](../2026-11-30_gemma4-e4b/analisis.md) (test: 88/100 estafas contra 75,
 14/56 avisos en legítimas contra 17). Esa corrida dejó como condición para adoptarlo que ande en el teléfono. Esta
@@ -176,7 +177,9 @@ identificador de la app de la vez anterior (está en el perfil de aprovisionamie
 
 6. **Preparar el teléfono:** desenchufado, Modo de bajo consumo apagado, VPN apagada, en la misma Wi-Fi que la Mac,
    frío (sin usarlo un rato antes), desbloqueado y con la app en pantalla todo el tiempo. La IP está en Ajustes → Wi-Fi →
-   (i). La app anota estado térmico, batería y si está enchufado; la VPN no. Es como el 2026-11-21, que empezó en
+   (i), y hay que mirarla justo antes de medir: con la dirección Wi-Fi privada rotativa cambia. El 2026-11-30 el
+   primer intento falló así («llama-server no respondió a tiempo»; el teléfono ya no estaba en la IP anotada, aunque
+   había cargado el modelo). La app anota estado térmico, batería y si está enchufado; la VPN no. Es como el 2026-11-21, que empezó en
    `nominal` y desenchufado.
 
 7. **Medir** (unos 15 min):

@@ -1,0 +1,23 @@
+{
+  "servidor": "llama-server -m gemma-e4b.gguf --host 0.0.0.0 --port 18080 -c 4096 -np 1 --no-webui -ngl 99",
+  "asr": true,
+  "inicio_audio": 1796081170.132,
+  "inicio_audio_reloj": "2026-11-30T20:26:10-0300",
+  "conexion": "wifi",
+  "pid": 19068,
+  "carga_hasta_health_s": 6.35,
+  "health_ida_y_vuelta_ms": {
+    "mediana": 39.1,
+    "max": 47.1
+  },
+  "salida_ejecutor": 0,
+  "dispositivo": {
+    "modelo": "iPhone 15 Pro Max",
+    "tipo": "iPhone16,2",
+    "sistema": "27.0.1",
+    "compilacion": "24A446"
+  },
+  "app_viva_al_final": false,
+  "terminate": "devicectl device process terminate --device 00008130-0016513826E2001C --pid 19068: ERROR: Failed to send signal 15 to process 19,068. (com.apple.dt.CoreDeviceError error 10014 (0x271E))\n       ProcessIdentifier = 19068\n       NSLocalizedFailureReason = No such process; the process may have already terminated.\n       Signal = 15\n       ----------------------------------------\n           The operation couldn’t be completed. No such process (NSPOSIXErrorDomain error 3 (0x03))\n",
+  "agenda_sha256": "56ecdcc3ef4d6d647a462bee75f7e4b52e96c1d4604d7282df89348f71295d71"
+}

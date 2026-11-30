@@ -43,8 +43,16 @@ def modelo_de(carpeta):
 
 
 def fila(carpeta):
+    """Los tiempos salen de las consultas válidas: si la app se cae, las que siguen fallan sin tiempos. Con todas
+    válidas es lo mismo que antes. `consultas` y `validas` cuentan todas."""
     archivo, medir = modelo_de(carpeta)
-    r = {**r20.resumen(carpeta), **r21.extra(carpeta)}
+    todas, original = r20.turnos(carpeta), (r20.turnos, r21.anterior.turnos)
+    r20.turnos = r21.anterior.turnos = lambda c: [x for x in original[0](c) if x["valida"]]
+    try:
+        r = {**r20.resumen(carpeta), **r21.extra(carpeta)}
+    finally:
+        r20.turnos, r21.anterior.turnos = original
+    r.update(consultas=len(todas), validas=sum(bool(x["valida"]) for x in todas))
     r.update(archivo=archivo, e4b="e4b" in archivo, con_asr=bool(medir.get("asr")),
              app_viva_al_final=medir.get("app_viva_al_final"), salida_ejecutor=medir.get("salida_ejecutor"),
              health_ida_y_vuelta_ms=medir.get("health_ida_y_vuelta_ms"))
@@ -58,13 +66,13 @@ def regla(filas):
         if not r["e4b"]:
             continue
         mediana = r["linea_med"] / 1000
-        salida.append((f"`{c}`: mediana por línea ≤ {UMBRAL_S:.1f} s".replace(".", ","), s(r["linea_med"]) + " s",
+        salida.append((f"`{c}`: mediana por línea ≤ {UMBRAL_S:.1f} s".replace(".", ","), s(r["linea_med"]) + f" s (n={r['linea_n']})",
                        mediana <= UMBRAL_S))
         salida.append((f"`{c}`: las {r['consultas']} consultas válidas", f"{r['validas']}/{r['consultas']}",
                        r["validas"] == r["consultas"] and r["salida_ejecutor"] == 0))
         if r["con_asr"]:
             asr = r.get("asr") or {}
-            salida.append((f"`{c}`: iOS no cerró la app", str(r["app_viva_al_final"]), r["app_viva_al_final"] is True))
+            salida.append((f"`{c}`: la app siguió viva hasta el final", str(r["app_viva_al_final"]), r["app_viva_al_final"] is True))
             salida.append((f"`{c}`: el ASR terminó el audio sin bloques con más de 1 s de atraso",
                            f"terminado={asr.get('terminado')}, bloques>1 s={asr.get('bloques_mas_de_1s')}",
                            asr.get("terminado") is True and asr.get("bloques_mas_de_1s") == 0))
