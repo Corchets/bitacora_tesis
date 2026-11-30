@@ -2133,12 +2133,14 @@ otros parámetros. Cómo afecta esta variación a las cifras de la evaluación f
 **Pregunta.** ¿Cuánto mejoraría la detección un modelo de mayor escala, ejecutado en servidores de un tercero, frente
 al modelo local?
 
-**Cómo se comparó.** Se consultó a Gemini 3.8 Flash, de Google, por medio de la interfaz por lotes de OpenRouter,
+**Cómo se comparó.** Se consultó a Gemini 3.8 Flash (Google DeepMind, 2026) por medio de la interfaz por lotes de
+OpenRouter (OpenRouter, s. f.-a),
 con las mismas consultas que Gemma 4 E2B: el mismo prompt final, las mismas transcripciones acumuladas hasta cada
 línea de quien llama y el mismo umbral de 0,3. Se usaron las 150 conversaciones de desarrollo, que incluyen legítimas
 anteriores al cambio de alcance, en una sola pasada. Para Gemma se reutilizaron sus respuestas generando solo el
 número (sección 8.6). Las dos configuraciones difieren en más que el modelo: Gemini generó la respuesta completa, con
-un razonamiento breve habilitado, y el proveedor no garantiza que la misma consulta produzca la misma respuesta. Tres
+un razonamiento breve habilitado. El servicio acepta una semilla, pero no permite fijar la temperatura
+(OpenRouter, s. f.-b), así que no se puede asegurar que repita la misma respuesta ante la misma consulta. Tres
 consultas de Gemini se cortaron por el límite de longitud de la respuesta, y sus tres conversaciones se excluyeron
 para los dos modelos. La comparación quedó en 147 conversaciones, que se presentan en la Tabla 8.12. Las columnas
 «Solo Gemma» y «Solo Gemini» cuentan las conversaciones en que la medida se cumple para un modelo y no para el otro, y
@@ -2158,15 +2160,12 @@ el mismo umbral.*
 **Resultado.** En este conjunto, el modelo remoto fue mejor en todas las medidas. Avisó en todas las estafas que avisó
 Gemma y en cinco más. Avisó antes que Gemma en 32 de las 72 estafas que avisaron los dos, en la misma línea en 38 y
 después en 2. Tuvo la mitad de las falsas alarmas, aunque hubo cinco legítimas en las que solo Gemini avisó. El costo de
-las 1392 consultas fue de USD 0,71. La latencia no se midió: la interfaz por lotes devuelve las respuestas cuando
-termina el lote completo, y no permite medir cuánto tarda una consulta en el curso de una llamada.
+las 1392 consultas fue de USD 0,71. La latencia no se midió: la interfaz por lotes procesa las consultas en segundo
+plano y entrega los resultados cuando termina el lote (OpenRouter, s. f.-a), y no permite medir cuánto tarda una consulta en el curso de una llamada.
 
 La comparación tiene los límites de las demás cifras de desarrollo: una sola pasada, conversaciones sintéticas y marcas
 sin revisión humana. Además, la diferencia no se puede atribuir solo al tamaño del modelo, porque también cambiaron el
 motor, el razonamiento y el formato de la respuesta.
-
-> **Falta fuente:** agregar a Referencias la ficha de Gemini 3.8 Flash y la documentación de la interfaz por lotes de
-> OpenRouter.
 
 **Qué se adoptó.** El detector sigue siendo local. La comparación muestra que un modelo de mayor escala avisaría antes y
 con menos falsas alarmas, pero ese modelo no es viable para este sistema por un solo motivo: se ejecuta en
@@ -2293,6 +2292,9 @@ https://support.google.com/phoneapp/answer/15654065 [1, 3]
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.
 https://blog.google/security/new-ai-powered-scam-detection-features/ [1, 3]
 
+Google DeepMind. (2026, 2 de septiembre). *Gemini 3.8 Flash* [Ficha de modelo]. Recuperado el 30 de noviembre de 2026,
+de https://deepmind.google/models/model-cards/gemini-3-8-flash/ [8]
+
 † GSMA. (2025). *Case study: Real-time on-device vishing detection and anti-deepvoice protection*.
 https://www.gsma.com/solutions-and-impact/technologies/security/scams/wp-content/uploads/2025/08/Case-Study_Real-time-On-device-Vishing-Detection-and-Anti-DeepVoice-Protection-v2.pdf [1]
 
@@ -2363,6 +2365,12 @@ NVIDIA. (s. f.). *Parakeet TDT 0.6B v3* [Ficha de modelo]. Hugging Face. Recuper
 https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 [3, 5]
 
 Ollama. (s. f.). *Ollama documentation*. Recuperado el 29 de noviembre de 2026, de https://docs.ollama.com/ [5]
+
+OpenRouter. (s. f.-a). *Batch API*. Recuperado el 30 de noviembre de 2026, de
+https://openrouter.ai/docs/guides/features/batch-api [8]
+
+OpenRouter. (s. f.-b). *Google: Gemini 3.8 Flash (batch)* [Proveedores y parámetros admitidos]. Recuperado el 30 de
+noviembre de 2026, de https://openrouter.ai/api/v1/models/google/gemini-3.8-flash%3Abatch/endpoints [8]
 
 Pérez, J. M., Furman, D. A., Alonso Alemany, L., & Luque, F. M. (2022). RoBERTuito: A pre-trained language model for
 social media text in Spanish. En *Proceedings of the Thirteenth Language Resources and Evaluation Conference*.
