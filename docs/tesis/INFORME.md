@@ -3076,10 +3076,6 @@ llamada».
 
 La voz clonada plantea otro problema: una voz sintética que imita a un familiar. Un detector de voz sintética podría
 sumarse como señal, con la misma lógica.
-
-> **Falta fuente:** un antecedente verificable de detección de voz sintética en llamadas, con sus condiciones de
-> prueba, antes de proponer cómo integrarlo.
-
 Se mediría con llamadas que suplantan a un contacto, con voz real y con voz sintética, y con llamadas legítimas de
 contactos. El riesgo propio es que el análisis de la voz trata un dato de la persona que llama, con requisitos de
 privacidad que el detector actual evita al descartar el audio (sección 4.5).
