@@ -306,19 +306,20 @@ def _cifras_evaluacion(seccion: str) -> dict[str, tuple[int, int]]:
 
 def fig_9_1() -> Path:
     series = [
-        ("Legítimas generadas de la reserva", _cifras_evaluacion("Test reservado"), GRIS_OSCURO, None),
-        ("Legítimas reales de centros de atención", _cifras_evaluacion("Legítimas reales"), "white", "////"),
+        ("Legítimas generadas de la reserva", _cifras_evaluacion("Test reservado"), (AZUL_RELLENO, AZUL), None),
+        ("Legítimas reales de centros de atención", _cifras_evaluacion("Legítimas reales"), (GRIS_CLARO, GRIS_BORDE),
+         "////"),
     ]
     fig = figura(7.5)
     ax = fig.subplots()
-    ancho = 0.36
-    for j, (rotulo, cifras, color, trama) in enumerate(series):
+    ancho, separacion = 0.32, 0.2  # aire entre barras, como en la figura 8.1
+    for j, (rotulo, cifras, (color, borde), trama) in enumerate(series):
         for i, (_, columna) in enumerate(TIPOS_LEGITIMA):
             parte, total = cifras[columna]
-            x = i + (j - 0.5) * ancho
-            ax.bar(x, 100 * parte / total, ancho, color=color, edgecolor=GRIS_OSCURO, hatch=trama,
+            x = i + (2 * j - 1) * separacion
+            ax.bar(x, 100 * parte / total, ancho, color=color, edgecolor=borde, linewidth=0.8, hatch=trama,
                    label=rotulo if i == 0 else None)
-            ax.text(x, 100 * parte / total + 2, f"{parte}/{total}", ha="center", fontsize=7)
+            ax.text(x, 100 * parte / total + 2, f"{parte}/{total}", ha="center", fontsize=8)
     ax.axvline(len(TIPOS_LEGITIMA) - 1.5, color=GRIS_CLARO, linewidth=0.8)
     ax.set_xticks(range(len(TIPOS_LEGITIMA)), [r for r, _ in TIPOS_LEGITIMA])
     ax.set_ylabel("Legítimas con al menos un aviso")

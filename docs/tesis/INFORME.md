@@ -2346,10 +2346,10 @@ el 21 % en desarrollo. No avisó en ninguna de las 14 cotidianas. Avisó en 7 de
 las 16 que mencionan un código, un PIN o un pago sin pedirlo. Cinco de las quince falsas alarmas fueron llamadas
 legítimas de un banco, que avisaron en 5 de 7.
 
-Como referencia, la sección 2.6 había fijado avisar en el 80 % al 85 % de las estafas con un 10 % al 15 % de falsas
-alarmas. La evaluación se hizo sin un criterio de aprobación y la referencia se usa solo para interpretar los
-resultados. En la reserva, el detector avisó en el 73 % de las estafas, con un 27 % de falsas alarmas. Quedó por debajo
-de la referencia en las dos medidas.
+Como referencia, la sección 2.6 había fijado avisar en el 80 % de las estafas con a lo sumo un 20 % de falsas alarmas.
+La evaluación se hizo sin un criterio de aprobación y la referencia se usa solo para interpretar los resultados. En la
+reserva, el detector avisó en el 73 % de las estafas, con un 27 % de falsas alarmas. No alcanzó la referencia en
+ninguna de las dos medidas: avisó en menos estafas y en más legítimas de lo buscado.
 
 ## 9.3. Resultados en los conjuntos reales
 
@@ -2507,7 +2507,7 @@ las legítimas. Sin las 33 llamadas reales, la evaluación no la habría registr
 
 ## 9.7. Pruebas posteriores a la evaluación
 
-Después de la evaluación final se hicieron cuatro pruebas más. Ninguna cambió la configuración ni reemplaza las cifras
+Después de la evaluación final se hicieron cinco pruebas más. Ninguna cambió la configuración ni reemplaza las cifras
 de las secciones 9.2 a 9.5. Los conjuntos reales ya se habían usado para mirar los resultados, de modo que cualquier
 cifra de una alternativa elegida sobre ellos sería optimista.
 
@@ -2555,6 +2555,14 @@ de la reserva, de desarrollo y de una legítima real, así que su resultado es o
 y del voseo escrito, que una transcripción automática puede no conservar, y no reconoce un pedido armado a lo largo de
 varias líneas. Por esas razones no se incorporó a la configuración. Confirma, en cambio, dónde está el hueco del
 modelo, y su integración con transcripciones del reconocedor queda entre las mejoras del capítulo 11.
+
+**Dos instrucciones para los pedidos de código y de clave.** También se probaron dos variantes de la instrucción
+final, con un párrafo agregado para los pedidos de código y de clave que el modelo deja pasar. La regla escrita antes
+de correr pedía sumar al menos cinco avisos a tiempo en esos pedidos, sin perder detección ni sumar avisos en
+legítimas que no deberían recibirlo. Las variantes sumaron uno y dos avisos, los dos en desarrollo. En la reserva, las
+tres configuraciones avisaron a tiempo en 31 de los 43 pedidos de código o de clave de esa sesión. Una de las
+variantes, además, sumó seis avisos en legítimas de desarrollo que no debían recibirlo. Ninguna se adoptó: los pedidos
+que se escapan cambiaron de caso, pero no de cantidad.
 
 **Un aviso en dos niveles.** En una de esas sesiones se probó separar un aviso suave, con riesgo 0,3, de uno fuerte,
 con riesgo 0,5 o la regla de pedido crítico. El aviso fuerte apareció en 5 de las 33 legítimas reales y en 4 de las
