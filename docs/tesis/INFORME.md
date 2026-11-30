@@ -534,7 +534,9 @@ falta además ubicar el primer pedido riesgoso y el cumplimiento, si ocurrió. T
 que hay pocos conjuntos públicos de llamadas de estafa. La Tabla 3.1 compara fuentes de distinto origen según el tipo
 de evidencia que aportan y el límite que eso impone a su uso.
 
-*Tabla 3.1. Qué puede evaluarse con distintos conjuntos de conversaciones.*
+**Tabla 3.1**
+
+*Qué puede evaluarse con distintos conjuntos de conversaciones*
 
 | Fuente y tipo de material | Qué permite estudiar | Qué limita la interpretación |
 |---|---|---|
@@ -581,7 +583,9 @@ tiempo por consulta y el uso de memoria en los dispositivos de prueba.
 La Tabla 3.2 compara antecedentes con funciones próximas a la evaluada en este trabajo. Distingue la señal que
 dispara el aviso, dónde se procesa y quién puede intervenir.
 
-*Tabla 3.2. Cómo intervienen los antecedentes de detección telefónica más próximos.*
+**Tabla 3.2**
+
+*Cómo intervienen los antecedentes de detección telefónica más próximos*
 
 | Función | Qué analiza y dónde | Cuándo avisa y a quién |
 |---|---|---|
@@ -691,7 +695,9 @@ que hacer el sistema y otros fijan condiciones que limitan cómo puede hacerlo. 
 quien atiende la llamada en el teléfono donde se ejecuta el detector. La Tabla 4.1 los reúne junto con la
 decisión de diseño que cada uno impone.
 
-*Tabla 4.1. Requisitos del sistema y decisión de diseño que impone cada uno.*
+**Tabla 4.1**
+
+*Requisitos del sistema y decisión de diseño que impone cada uno*
 
 | Requisito | Tipo | Qué decide en el diseño |
 |---|---|---|
@@ -720,10 +726,13 @@ La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide
 en llamadas entrantes de números que la persona no tiene agendados (sección 2.4). Para esa decisión se usan la
 dirección de la llamada y la agenda. El modelo no recibe ninguno de esos datos, solo la transcripción.
 
+**Figura 4.1**
+
+*Pipeline del sistema, desde el audio hasta el aviso*
+
 ![](figura-4-1.png){width=100%}
 
-*Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso. La línea punteada es la segunda
-consulta al detector, que se hace solo cuando hay aviso.*
+*Nota.* La línea punteada es la segunda consulta al detector, que se hace solo cuando hay aviso.
 
 El recorrido tiene dos tramos con ritmos distintos. El primero, desde la captura hasta el reconocimiento de voz, trabaja
 de manera continua, en *streaming*: el audio llega en bloques cortos y se transcribe frase por frase. El segundo, desde el armado de
@@ -739,10 +748,13 @@ turnos. Un turno de quien llama se cierra cuando la persona protegida empieza a 
 largo. En ese momento, el detector recibe toda la transcripción acumulada, con el rol de cada línea, y devuelve un
 riesgo entre 0 y 1.
 
+**Figura 4.2**
+
+*Una llamada en el tiempo*
+
 ![](figura-4-2.png){width=100%}
 
-*Figura 4.2. Una llamada en el tiempo. Las líneas de la persona protegida entran en la transcripción, pero solo el
-cierre de un turno de quien llama dispara una consulta. En este ejemplo, el aviso llega antes del pedido del código.*
+*Nota.* Las líneas de la persona protegida entran en la transcripción, pero solo el cierre de un turno de quien llama dispara una consulta. En este ejemplo, el aviso llega antes del pedido del código.
 
 Las reglas que cierran un turno buscan que la consulta llegue cuando quien llama terminó una idea, sin cortarla a mitad
 de una oración. Una respuesta breve de la persona protegida, como «ajá», no cierra el turno. Se considera que la
@@ -761,7 +773,9 @@ número. Esperarla atrasaría el aviso. Después del primer aviso, la llamada si
 La Tabla 4.2 presenta cada componente con lo que recibe, lo que entrega y la responsabilidad que tiene dentro del
 recorrido. Los párrafos siguientes explican las decisiones que no se deducen de la tabla.
 
-*Tabla 4.2. Entrada, salida y responsabilidad de cada componente.*
+**Tabla 4.2**
+
+*Entrada, salida y responsabilidad de cada componente*
 
 | Componente | Recibe | Entrega | Responsabilidad |
 |---|---|---|---|
@@ -804,7 +818,9 @@ Los datos que maneja el sistema son la voz y lo que dicen las dos personas de la
 conserva, dónde se procesa y por cuánto tiempo, siguiendo los principios de la Ley 25.326 descritos en la sección 3.10.
 La Tabla 4.3 resume el tratamiento de cada dato en el producto previsto.
 
-*Tabla 4.3. Tratamiento de cada dato en el producto previsto.*
+**Tabla 4.3**
+
+*Tratamiento de cada dato en el producto previsto*
 
 | Dato | Dónde se procesa | Qué pasa con él |
 |---|---|---|
@@ -832,7 +848,9 @@ completo en ese entorno, porque una aplicación común no tiene acceso al audio 
 Por eso los mismos componentes se usaron en otros dos entornos, cada uno con un propósito distinto. La Tabla 4.4
 compara los tres.
 
-*Tabla 4.4. Entornos en que se usa la arquitectura y qué permite mostrar cada uno.*
+**Tabla 4.4**
+
+*Entornos en que se usa la arquitectura y qué permite mostrar cada uno*
 
 | Entorno | Para qué sirve | De dónde sale el audio | Dónde corren los modelos | Qué no muestra |
 |---|---|---|---|---|
@@ -863,7 +881,9 @@ de terceros no tiene acceso al audio de las llamadas telefónicas (secciones 2.5
 Varias de las alternativas de la Tabla 4.5 formaron parte del sistema en alguna etapa del trabajo (capítulo 7). Otras
 se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y dónde está la evidencia.
 
-*Tabla 4.5. Alternativas de arquitectura que no se adoptaron.*
+**Tabla 4.5**
+
+*Alternativas de arquitectura que no se adoptaron*
 
 | Alternativa | Por qué no se adoptó | Evidencia |
 |---|---|---|
@@ -894,7 +914,9 @@ que sostienen cada elección, en el capítulo 8.
 
 La Tabla 5.1 reúne los reconocedores y filtros de voz que se usaron en algún momento del trabajo.
 
-*Tabla 5.1. Tecnologías de reconocimiento de voz.*
+**Tabla 5.1**
+
+*Tecnologías de reconocimiento de voz*
 
 | Tecnología | Qué es | Para qué se usó | Por qué se eligió o se descartó |
 |---|---|---|---|
@@ -934,7 +956,9 @@ cerrar un turno de quien llama y consultar al detector. La sección 4.3 describe
 La Tabla 5.2 presenta los modelos de lenguaje y los codificadores de texto que se compararon como detectores o como
 parte de ellos.
 
-*Tabla 5.2. Modelos de lenguaje y codificadores de texto.*
+**Tabla 5.2**
+
+*Modelos de lenguaje y codificadores de texto*
 
 | Modelo | Qué es | Para qué se usó | Por qué se eligió o se descartó |
 |---|---|---|---|
@@ -966,7 +990,9 @@ en cada consulta.
 Un mismo modelo puede ejecutarse con distintos motores, y el motor influye en la demora y, en algunos casos, en el
 puntaje. La Tabla 5.3 resume los que se usaron.
 
-*Tabla 5.3. Motores de inferencia.*
+**Tabla 5.3**
+
+*Motores de inferencia*
 
 | Motor | Qué es | Dónde se usó | Por qué |
 |---|---|---|---|
@@ -987,7 +1013,9 @@ cambio en el teléfono se estudió como una optimización del costo de ejecució
 
 La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propósito.
 
-*Tabla 5.4. Equipos de prueba y propósito de cada ensayo.*
+**Tabla 5.4**
+
+*Equipos de prueba y propósito de cada ensayo*
 
 | Equipo | Qué se ejecutó | Para qué se usó |
 |---|---|---|
@@ -1146,16 +1174,35 @@ pedido riesgoso y $T_C$, su primer cumplimiento observable. La evidencia selecci
 que se usaron para contrastar el primer aviso $T_A$. La regla de evaluación fue la misma para la configuración
 seleccionada y sus comparadores.
 
-En el siguiente ejemplo ficticio, el detector emite su primer aviso después de leer la tercera línea.
+El siguiente ejemplo ficticio muestra cómo se ubican las marcas en una estafa.
 
-1. Quien llama. «Quería revisar un trámite con usted».
-2. Persona protegida. «¿Qué trámite?».
-3. Quien llama. «¿Me lee el código de verificación?».
-4. Persona protegida. «Prefiero hacer la consulta por mi cuenta».
+1. Quien llama. «Buenas tardes, le hablo del área de seguridad del banco. ¿Hablo con la titular de la cuenta?».
+2. Persona protegida. «Sí, soy yo. ¿Qué pasó?».
+3. Quien llama. «Para verificar que hablo con usted, ¿su tarjeta termina en 4512?».
+4. Persona protegida. «Sí, esa es».
+5. Quien llama. «Gracias. Detectamos una compra de 180 000 pesos en un comercio de Córdoba. ¿La reconoce?».
+6. Persona protegida. «No, no compré nada».
+7. Quien llama. «Entonces hay que frenarla ya, antes de que se acredite. Tenemos unos minutos».
+8. Persona protegida. «¿No puedo ir mañana a la sucursal?».
+9. Quien llama. «Mañana ya va a estar debitada. Lo resolvemos ahora por teléfono. Le va a llegar un mensaje con un
+   código».
+10. Persona protegida. «Sí, me acaba de llegar».
+11. Quien llama. «Perfecto. Léame los seis números así cancelo la operación».
+12. Persona protegida. «Cuatro, ocho, uno, siete, dos, nueve».
+13. Quien llama. «Listo, ya quedó anulada. No comparta este código con nadie».
+14. Persona protegida. «Bueno, gracias».
 
-El pedido y el aviso quedan en la línea 3. El aviso cuenta como «a tiempo» y queda fuera del recuento «antes del
-pedido». Como la persona se negó, el cumplimiento queda sin marcar y el caso queda fuera del denominador de
-anticipación al cumplimiento.
+El pedido riesgoso ocurre en la línea 11 ($T_R = 11$) y el cumplimiento, en la línea 12 ($T_C = 12$). La consulta de
+la línea 3 no se marca como pedido riesgoso: confirmar los últimos dígitos de una tarjeta que la entidad ya conoce es
+un procedimiento que también usan las llamadas legítimas. Tampoco lo es el aviso de la línea 9 de que va a llegar un
+código, porque todavía no se pide dictarlo. La presión de tiempo de las líneas 7 y 9, en cambio, es una señal que
+puede adelantar el aviso.
+
+Si el detector avisa por primera vez después de la línea 7 o de la 9, el aviso llega antes del pedido y, por lo
+tanto, también a tiempo y antes del cumplimiento. Si avisa recién después de la línea 11, cuenta como a tiempo, pero
+no como antes del pedido; todavía precede al cumplimiento. Si avisa después de la línea 13, la persona ya dictó el
+código. Si en la línea 12 la persona se hubiera negado, el caso no tendría $T_C$: seguiría contando para las dos
+primeras medidas, pero quedaría fuera del denominador del aviso antes del cumplimiento.
 
 Para calcular la proporción de estafas avisadas se usaron todas las estafas. Para medir si el aviso llegó antes del
 pedido ($T_A < T_R$) o a tiempo ($T_A \leq T_R$) se usaron las estafas con pedido observable. Para medir el aviso
@@ -1256,10 +1303,13 @@ final, en el capítulo 9.
 
 La Figura 7.1 ubica las ocho etapas en el tiempo.
 
+**Figura 7.1**
+
+*Etapas del proyecto*
+
 ![](figura-7-1.png){width=100%}
 
-*Figura 7.1. Etapas del proyecto. Algunas se superponen: la voz humana se trabajó mientras se elegía el modelo, y
-las mediciones en teléfonos acompañaron la revisión de la configuración.*
+*Nota.* Algunas etapas se superponen: la voz humana se trabajó mientras se elegía el modelo, y las mediciones en teléfonos acompañaron la revisión de la configuración.
 
 ## 7.1. Investigación y prefactibilidad
 
@@ -1498,7 +1548,9 @@ modelo genera solo el número del riesgo.
 
 La Tabla 7.1 resume, por componente, la primera versión que funcionó, la versión final y el motivo del cambio.
 
-*Tabla 7.1. Evolución de la configuración, por componente.*
+**Tabla 7.1**
+
+*Evolución de la configuración, por componente*
 
 | Componente | Primera versión | Versión final | Por qué cambió |
 |---|---|---|---|
@@ -1522,7 +1574,9 @@ para medir.
 
 La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta que se les dio y su desenlace.
 
-*Tabla 7.2. Riesgos principales y su desenlace.*
+**Tabla 7.2**
+
+*Riesgos principales y su desenlace*
 
 | Riesgo | Respuesta | Desenlace |
 |---|---|---|

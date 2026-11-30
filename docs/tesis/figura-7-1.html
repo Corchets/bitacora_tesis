@@ -4,7 +4,7 @@
   /* Las barras se ubican con las fechas de data-desde y data-hasta (ver el script del final). */
   .gantt { display: grid; grid-template-columns: 330px 1fr; row-gap: 8px; }
   .eje { grid-column: 2; position: relative; height: 26px; border-bottom: 1.5px solid var(--linea); }
-  .eje span { position: absolute; bottom: 5px; transform: translateX(-50%); font-size: 14px; color: var(--texto-suave); }
+  .eje span { position: absolute; bottom: 5px; transform: translateX(-50%); font-size: 16.5px; color: var(--texto-suave); }
   .eje span::after { content: ""; position: absolute; left: 50%; top: 22px; height: 6px; border-left: 1.5px solid var(--linea); }
   .seccion { grid-column: 1 / span 2; font-size: 17px; font-weight: 600; margin-top: 12px;
              border-top: 1.5px dashed #a9a9a9; padding-top: 10px; }
@@ -14,7 +14,7 @@
   .barra { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; border: 1.5px solid var(--azul-borde);
            background: var(--azul); }
   .fecha { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: 10px;
-           font-size: 14.5px; color: var(--texto-suave); white-space: nowrap; }
+           font-size: 16.5px; color: var(--texto-suave); white-space: nowrap; }
   .naranja .barra { border-color: var(--naranja-borde); background: var(--naranja); }
   .verde .barra { border-color: var(--verde-borde); background: var(--verde); }
 </style></head>
