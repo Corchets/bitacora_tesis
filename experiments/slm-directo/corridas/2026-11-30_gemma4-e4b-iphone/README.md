@@ -1,13 +1,48 @@
 # Gemma 4 E4B en el iPhone 15 Pro Max — 2026-11-30
 
-> **Estado al 2026-11-30: medido; no cumple la regla.** La app abortó a los 3 min de audio (`std::bad_alloc` en
-> `llama-server`), después de 20 de las 83 consultas. Ver [`analisis.md`](analisis.md). Lo que sigue (escrito antes de
-> medir) no se cambió, salvo los pasos ya hechos y la nota de la IP.
+> **Estado al 2026-11-30: primera pasada medida, no cumple la regla; segunda pasada preparada, sin medir.** La
+> primera (`asr-e4b`) abortó a los 3 min de audio (`std::bad_alloc` en `llama-server`), después de 20 de las 83
+> consultas: ver [`analisis.md`](analisis.md). La segunda (`asr-e4b-2`) cambia dos opciones de `llama-server`: ver
+> [Segunda prueba](#segunda-prueba-escrita-antes-de-medir). Lo demás (escrito antes de la primera) no se cambió, salvo
+> los pasos ya hechos y la nota de la IP.
 
 E4B pasó la regla de la [corrida en Colab](../2026-11-30_gemma4-e4b/analisis.md) (test: 88/100 estafas contra 75,
 14/56 avisos en legítimas contra 17). Esa corrida dejó como condición para adoptarlo que ande en el teléfono. Esta
 corrida mide eso: **demora por línea y memoria de E4B en el iPhone, con el reconocedor de voz corriendo a la vez.** No
 mide detección. La configuración del sistema y los ADR no cambian por esta corrida: se decide después de medir.
+
+## Segunda prueba, escrita antes de medir
+
+> **Estado: propuesta sin discutir.** La pidió Mateo el 2026-11-30, después de la primera pasada. Las opciones de
+> `llama-server` que cambian son una decisión de medición; si se adoptan para el teléfono, eso se decide aparte.
+
+**Por qué:** la primera pasada (`asr-e4b`) se cayó con `std::bad_alloc` justo cuando empezó la segunda conversación
+([análisis](analisis.md)). En la Mac, con el mismo `llama-server` y las mismas seis conversaciones
+([`memoria_mac.sh`](memoria_mac.sh) → [`memoria-mac.json`](memoria-mac.json)), las opciones por defecto hacen crecer
+la memoria del proceso unos 900 MiB por dos mecanismos que este uso no necesita:
+
+- **Caché de prompts en RAM** (`--cache-ram`, 8192 MiB por defecto): al cambiar de conversación guarda la anterior
+  entera, 453 MiB con E4B (45 MiB de estado más 21 checkpoints).
+- **Checkpoints de contexto** (`--ctx-checkpoints`, 32 por defecto): unos dos por consulta, de 20 MiB cada uno con
+  E4B, que solo se descartan al llegar a 32.
+
+**Qué cambia:** la misma pasada, `asr-e4b-2`, con `--cache-ram 0 --ctx-checkpoints 8`. En la Mac, con esas opciones,
+el riesgo es el mismo en las 83 líneas y los primeros avisos son los mismos. La memoria crece unos 260 MiB en vez de
+900. La mediana por línea no cambió en una primera ronda; en la segunda fue más alta, pero también fue más lento
+generar, que no depende de estas opciones ([análisis](analisis.md#causa-probable-lo-que-se-vio-en-la-mac)). El costo: al empezar cada conversación ya no queda el estado del prompt del
+sistema y se reprocesan unos 550 tokens (5 consultas de 83 en la Mac; la mediana no se mueve, el máximo sí).
+
+**Además,** la app anota en `recursos.log` la memoria virtual del proceso (`virtual_kb`) y, en la cabecera, el rango de
+direcciones que tiene la app (`espacio_virtual_kb`). Si se cae de nuevo con la memoria física lejos del límite, eso
+permite ver si se quedó sin espacio de direcciones. El permiso de Apple que lo amplía («Extended Virtual Addressing»)
+no está disponible con la cuenta gratuita ([tabla de Apple](https://developer.apple.com/help/account/reference/supported-capabilities-ios),
+leída el 2026-11-30: solo las columnas ADP y ADEP lo tienen marcado).
+
+**Regla:** la misma de abajo, sin cambios, sobre `asr-e4b-2`.
+
+**Pasos:** los mismos 6 a 8, con `sh medir.sh asr-e4b-2 IP UDID ID.DE.LA.APP` y
+`python3 -I resumir.py asr-e4b asr-e4b-2`. La app nueva se instala encima de la anterior (`xcrun devicectl device
+install app`), y los archivos de `Documents/` quedan.
 
 ## Qué se mide
 
@@ -139,7 +174,9 @@ identificador de la app de la vez anterior (está en el perfil de aprovisionamie
    corrido a mano): le faltaba indicarle a sherpa-onnx dónde está onnxruntime para iOS, y se corrigió. Con eso los dos
    `construir.sh` compilaron y firmaron la app, y se instaló en el teléfono. La primera firma pide permiso para usar la
    clave del certificado en el llavero: contraseña de la Mac y «Permitir siempre». El comando de la Mac también se
-   probó ese día: compila.
+   probó ese día: compila. Si `xcodebuild` no encuentra el iPhone (pasa cuando el teléfono figura `unavailable` en
+   `xcrun devicectl list devices`), con un perfil vigente que ya incluye el teléfono alcanza con repetir el último
+   paso con `-destination "generic/platform=iOS"`; así se recompiló la app de la segunda prueba.
 
    Con E4B levantado en la Mac, en otra terminal, el recorrido entero de las seis conversaciones:
 
@@ -185,7 +222,7 @@ identificador de la app de la vez anterior (está en el perfil de aprovisionamie
 7. **Medir** (unos 15 min):
 
    ```sh
-   sh medir.sh IP UDID ID.DE.LA.APP
+   sh medir.sh asr-e4b IP UDID ID.DE.LA.APP
    ```
 
 8. **Resumir:**
@@ -248,6 +285,9 @@ Con eso se escribe `analisis.md`. Las salidas no se copian a otros documentos.
 
 ## Archivos
 
-- [`medir.sh`](medir.sh): la pasada.
+- [`medir.sh`](medir.sh): las pasadas (`asr-e4b` y `asr-e4b-2`).
+- [`memoria_mac.sh`](memoria_mac.sh) y [`memoria_mac.py`](memoria_mac.py) → [`memoria-mac.json`](memoria-mac.json): la memoria de
+  `llama-server` en la Mac con distintas opciones.
+- [`analisis.md`](analisis.md): el análisis de la primera pasada.
 - [`resumir.py`](resumir.py): la tabla, las referencias y la regla.
 - [`prueba_en_seco.py`](prueba_en_seco.py): la prueba sin teléfono.

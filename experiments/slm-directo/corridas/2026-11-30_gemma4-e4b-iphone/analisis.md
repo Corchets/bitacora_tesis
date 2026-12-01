@@ -1,7 +1,8 @@
 # Análisis — Gemma 4 E4B en el iPhone 15 Pro Max, 2026-11-30
 
-> **Estado: propuesta sin discutir.** Qué hacer con este resultado (dejar E4B como mejora futura o probar de nuevo)
-> lo decide Mateo.
+> **Estado: propuesta sin discutir.** Es el análisis de la primera pasada (`asr-e4b`). Mateo pidió probar de nuevo; la
+> segunda pasada (`asr-e4b-2`) está preparada en el [README](README.md#segunda-prueba-escrita-antes-de-medir), sin
+> medir.
 
 ## Resultado en una línea
 
@@ -46,12 +47,48 @@ consultas válidas:
   la que abortó al no poder reservar memoria.
 - **No fue por el largo del contexto.** Dos consultas antes, al final de BANCO-001, la caché tenía 1.553 y 1.589
   tokens sin problema; la que falló tenía 867.
-- **Hipótesis, sin comprobar:** que se acabe el espacio de direcciones virtuales de la app, y no la memoria. El GGUF
-  de 5,49 GB va mapeado entero, más los modelos del reconocedor y los búferes de Metal. iOS limita ese espacio por
-  app salvo que la app pida un permiso especial. Con E2B (3,50 GB) no pasó en ninguna de las corridas del 2026-11-20 y
-  2026-11-21. No se probó con ese permiso, ni se averiguó si la cuenta gratuita de Apple lo permite.
+- **Por qué no pudo reservar memoria no está comprobado.** Ver [Causa probable](#causa-probable-lo-que-se-vio-en-la-mac)
+  más abajo.
 - **El reconocedor iba a tiempo real hasta la caída:** 39 finales y 199 borradores, el último final con 0,31 s de
   atraso.
+
+## Causa probable: lo que se vio en la Mac
+
+Con el `llama-server` del mismo commit en la Mac, E4B, las mismas seis conversaciones y la consulta del teléfono, con
+el registro detallado (`-lv 5`) y el `footprint` del proceso cada segundo ([`memoria_mac.sh`](memoria_mac.sh),
+[`memoria_mac.py`](memoria_mac.py) → [`memoria-mac.json`](memoria-mac.json)):
+
+| Opciones de `llama-server` | Footprint: inicio → pico | Crecimiento | Riesgo distinto de «por defecto» | Consultas que reprocesan el prompt |
+|---|---:|---:|---:|---:|
+| por defecto (`asr-e4b`) | 300 → 1.207 MiB | +906 MiB | — | 0 |
+| `--cache-ram 0` | 248 → 767 MiB | +520 MiB | 0/83 | 0 |
+| `--cache-ram 0 --ctx-checkpoints 4` | 248 → 447 MiB | +200 MiB | 0/83 | 5 |
+| `--cache-ram 0 --ctx-checkpoints 8` | 248 → 507 MiB | +259 MiB | 0/83 | 5 |
+
+- **Dos mecanismos de `llama-server` hacen crecer la memoria, y ninguno le sirve a este uso:**
+  - **Checkpoints de contexto.** Gemma usa atención con ventana deslizante, y el servidor guarda copias de ese
+    estado para poder retroceder: unas dos por consulta, de 20 MiB cada una con E4B, hasta 32 por slot (640 MiB).
+  - **Caché de prompts en RAM.** Al cambiar de conversación guarda la anterior entera: con E4B fueron 453 MiB
+    (45 MiB de estado más 21 checkpoints).
+- **En el teléfono, la caída fue justo en ese cambio de conversación:** la primera consulta de BANCO-002 llegó con
+  `f_keep` = 0,441 (el servidor guarda en la caché cuando es menor que 0,5), y la consulta siguiente dio
+  `std::bad_alloc`. El registro del teléfono no muestra esos mensajes porque se anotan con más detalle que el que
+  tenía activado; el mecanismo se vio en la Mac, con el mismo código.
+- **Con `--cache-ram 0 --ctx-checkpoints 8` el riesgo y los primeros avisos son iguales en las 83 líneas.** El costo
+  es que al empezar cada conversación ya no queda el estado del prompt del sistema, y se reprocesan unos 550 tokens
+  (5 consultas de 83).
+- **Latencia en la Mac:** en una primera ronda, la mediana por línea fue la misma con esas opciones que por defecto
+  (440 contra 435 ms). En la ronda que quedó en `memoria-mac.json` dio 518 ms, pero también generar fue más lento
+  (222 contra 206 ms), y generar no depende de estas opciones: se atribuye a la carga de la Mac, sin comprobar.
+- **Qué no explica:** por qué `malloc` falló con 1,79 GiB todavía disponibles según iOS. Puede ser el espacio de
+  direcciones virtuales (el GGUF de 5,49 GB va mapeado entero) o un pico de memoria que la muestra cada 5 s no
+  alcanzó a ver. No está comprobado. El permiso de Apple que amplía el espacio de direcciones
+  ([«Extended Virtual Addressing»](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.extended-virtual-addressing),
+  para apps que necesitan «a larger addressable space») no está disponible con la cuenta gratuita: en la
+  [tabla de capacidades de Apple](https://developer.apple.com/help/account/reference/supported-capabilities-ios),
+  leída el 2026-11-30, solo lo tienen marcado las columnas ADP y ADEP, que son los programas pagos.
+- **Con E2B no se midió esto en la Mac.** Sus checkpoints deberían ser más chicos, porque tiene menos capas y la
+  mitad de cabezas KV, pero no se comprobó.
 
 ## Comparación con E2B, con cuidado
 

@@ -1,9 +1,9 @@
 """Prueba en seco de la medición, sin teléfono: un `llama-server` falso y un `xcrun devicectl` falso.
 
-Corre `medir.sh` (la pasada de E4B con el reconocedor, con los mismos argumentos que en el teléfono) en una carpeta
-temporal, y después `resumir.py`. Verifica que la app se lance con `gemma-e4b.gguf` y con el reconocedor, que el
-manifiesto registre el modelo, que las 83 consultas sean válidas con la consulta `numero` (6 tokens) y que el resumen
-salga con la regla. Tarda lo que la pasada real: unos 15 min, porque el audio va a ritmo real.
+Corre `medir.sh asr-e4b-2` (la segunda pasada de E4B con el reconocedor, con los mismos argumentos que en el teléfono)
+en una carpeta temporal, y después `resumir.py`. Verifica que la app se lance con `gemma-e4b.gguf`, con el
+reconocedor y con `--cache-ram 0 --ctx-checkpoints 8`, que el manifiesto registre el modelo, que las 83 consultas
+sean válidas con la consulta `numero` (6 tokens) y que el resumen salga con la regla. Tarda lo que la pasada real: unos 15 min, porque el audio va a ritmo real.
 
 Los números que salen son del servidor falso: no son una medición y no van a ningún lado.
 
@@ -114,10 +114,10 @@ elif args[:3] == ["device", "copy", "from"]:
     grande = "e4b" in modelo[modelo.index("-m") + 1]
     if fuente.endswith("recursos.log"):
         fp = 1400000 if grande else 600000
-        texto = "# memoria_fisica_kb=7843000 nucleos=6 sistema=FALSO\n" + "".join(
+        texto = "# memoria_fisica_kb=7843000 nucleos=6 sistema=FALSO espacio_virtual_kb=9000000\n" + "".join(
             f"2026-11-30T10:00:0{{i}}-03:00 footprint_kb={{fp}} footprint_pico_kb={{fp + i}} residente_kb=3000000 "
             f"residente_pico_kb={{3100000 + i}} disponible_kb={{2800000 - i}} termico=nominal bateria=0.80 cargando=0 "
-            f"bajo_consumo=0\n" for i in range(3))
+            f"bajo_consumo=0 virtual_kb={{8000000 + i}}\n" for i in range(3))
     elif fuente.endswith("asr.jsonl"):
         texto = "".join(json.dumps(e) + "\n" for e in [
             {{"tipo": "carga", "carga_ms": 900, "faltan_s": 100}},
@@ -206,14 +206,16 @@ def main():
         entorno = levantar(tmp / "bin")
         salida = tmp / "corrida"
         salida.mkdir()
-        sh(entorno, "127.0.0.1", "UDID-FALSO", "app.falsa", salida)
-        problemas = {"asr-e4b": verificar(salida / "asr-e4b", *E4B)}
+        sh(entorno, "asr-e4b-2", "127.0.0.1", "UDID-FALSO", "app.falsa", salida)
+        problemas = {"asr-e4b-2": verificar(salida / "asr-e4b-2", *E4B)}
         lanzado = json.loads(Path(ESTADO["lanzamientos"]).read_text(encoding="utf-8").splitlines()[-1])
         if lanzado["entorno"].get("ASR_WAV") != "audio.wav":
-            problemas["asr-e4b"].append(f"la app no recibió el ASR: {lanzado['entorno']}")
-        print(correr(entorno, AQUI / "resumir.py", "asr-e4b", "--carpeta", salida, "--salida", tmp / "resumen.json"))
+            problemas["asr-e4b-2"].append(f"la app no recibió el ASR: {lanzado['entorno']}")
+        if " ".join(lanzado["args"][-6:]) != "-ngl 99 --cache-ram 0 --ctx-checkpoints 8":
+            problemas["asr-e4b-2"].append(f"la app no recibió las opciones: {lanzado['args']}")
+        print(correr(entorno, AQUI / "resumir.py", "asr-e4b-2", "--carpeta", salida, "--salida", tmp / "resumen.json"))
         resumen = json.loads((tmp / "resumen.json").read_text(encoding="utf-8"))
-        if "asr-e4b" not in resumen["corridas"] or len(resumen["regla"]) != 4:
+        if "asr-e4b-2" not in resumen["corridas"] or len(resumen["regla"]) != 4:
             problemas["resumen"] = [f"corridas {list(resumen['corridas'])}, regla {resumen['regla']}"]
         malos = {k: v for k, v in problemas.items() if v}
         for k, v in malos.items():

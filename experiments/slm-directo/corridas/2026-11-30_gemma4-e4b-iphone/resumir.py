@@ -12,6 +12,7 @@ detección). Escribe `resumen.json`.
 import argparse
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -53,6 +54,13 @@ def fila(carpeta):
     finally:
         r20.turnos, r21.anterior.turnos = original
     r.update(consultas=len(todas), validas=sum(bool(x["valida"]) for x in todas))
+    # Desde el 2026-11-30 la app anota la memoria virtual (virtual_kb) y el rango de direcciones (espacio_virtual_kb).
+    log = carpeta / "recursos.log"
+    texto = log.read_text(encoding="utf-8") if log.exists() else ""
+    virtual = [int(x) for x in re.findall(r"virtual_kb=(\d+)", texto)]
+    espacio = re.search(r"espacio_virtual_kb=(\d+)", texto)
+    r.update(virtual_pico_gib=max(virtual) / 2**20 if virtual else None,
+             espacio_virtual_gib=int(espacio.group(1)) / 2**20 if espacio else None)
     r.update(archivo=archivo, e4b="e4b" in archivo, con_asr=bool(medir.get("asr")),
              app_viva_al_final=medir.get("app_viva_al_final"), salida_ejecutor=medir.get("salida_ejecutor"),
              health_ida_y_vuelta_ms=medir.get("health_ida_y_vuelta_ms"))
@@ -91,8 +99,8 @@ def main():
 
     print("| Corrida | Modelo | ASR | Válidas | Por línea: mediana / p95 / máx. | Servidor por línea: mediana / p95 | "
           "Procesar / generar (tokens) | Sin esperar el motivo: mediana / máx. | Footprint pico | Residente pico | "
-          "Disponible mín. | Estado térmico (muestras) | App viva |")
-    print("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|")
+          "Disponible mín. | Virtual pico / espacio | Estado térmico (muestras) | App viva |")
+    print("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|")
     gib = lambda v: "—" if v is None else f"{v:.2f} GiB".replace(".", ",")
     for c, r in filas.items():
         m = r["memoria_gib"]
@@ -102,6 +110,7 @@ def main():
               f"{s(r['procesar_med'])} / {s(r['generar_med'])} s ({r['tokens_gen_med']:.0f}) | "
               f"{s(r['aviso_sin_esperar_med'])} / {s(r['aviso_sin_esperar_max'])} s | {gib(m.get('footprint_pico'))} | "
               f"{gib(m.get('residente_pico'))} | {gib(r.get('disponible_min_gib'))} | "
+              f"{gib(r['virtual_pico_gib'])} / {gib(r['espacio_virtual_gib'])} | "
               f"{', '.join(f'{k} {v}' for k, v in (r.get('termico_muestras') or {}).items()) or '—'} | "
               f"{r['app_viva_al_final']} |")
 
