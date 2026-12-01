@@ -106,7 +106,7 @@ Cada información tiene **una sola fuente de verdad**. Usar esta tabla para sabe
 
 - **Ramas:** desde el 2026-11-21, `main` es la única rama: ahí se integra todo, por PR con merge commit, y desde ahí se levanta la demo. Las ramas de trabajo se borran al integrarse. No se reescribe la historia: los Colab fijan commits por SHA o tag (`colab/…`) y tienen que seguir alcanzables. Lo que salió en las podas está en los tags `archivo/…`; el estado completo antes de la limpieza del informe, en `archivo/pre-informe`. La reserva de test está en `experiments/slm-directo/casos/` (partición `test_reservado`) y ya se usó en la evaluación final: correr sobre ella es exploración.
 
-- **Abrir o levantar la demo local:** leer primero [README.md §4](README.md#4-demo-local-de-llamadas-luciano), verificar la copia de trabajo del proceso que ocupa el puerto y contrastar el HTML servido con el de la copia indicada antes de entregar el enlace.
+- **Abrir o levantar la demo local:** leer primero [README.md §4](README.md#4-demo-local-de-llamadas), verificar la copia de trabajo del proceso que ocupa el puerto y contrastar el HTML servido con el de la copia indicada antes de entregar el enlace.
 
 - **Archivos:** los documentos de proceso en `MAYUSCULAS-CON-GUION.md`; ADRs `NNNN-titulo.md` con cuatro
   dígitos.
