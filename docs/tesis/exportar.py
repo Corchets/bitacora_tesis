@@ -32,6 +32,8 @@ ESTILO_PDF = """
 #show outline: set text(size: 10.5pt)
 #show outline: it => { pagebreak(weak: true); it }
 #show heading.where(level: 1): it => { pagebreak(weak: true); it }
+#show figure.where(kind: "figura"): it => align(left, it.body)
+#show figure.where(kind: "tabla"): it => align(left, it.body)
 """
 
 # Encabezado y pie de página del formato UNSTA, en todas las páginas menos la carátula. Encabezado: el nombre
@@ -174,10 +176,27 @@ def rotulos_pegados(texto: str) -> str:
         return re.sub(r"([#*_$@<>\\\[\]`])", r"\\\1", s)
 
     def reemplazo(m: re.Match) -> str:
-        return (f"```{{=typst}}\n#block(sticky: true, breakable: false)[*{escapar(m.group(1))}* \\\n"
-                f"#emph[{escapar(m.group(2))}]]\n```\n")
+        # El rótulo va dentro de una figura invisible, solo para que el índice de figuras o de tablas lo encuentre
+        # con su página, igual que el índice general encuentra los títulos.
+        numero, titulo = escapar(m.group(2)), escapar(" ".join(m.group(3).split()))
+        tipo = "figura" if m.group(1) == "Figura" else "tabla"
+        return (f"```{{=typst}}\n#figure(kind: \"{tipo}\", supplement: none, numbering: none, "
+                f"caption: [{m.group(1)} {numero}. {titulo}])[#block(sticky: true, breakable: false)"
+                f"[*{m.group(1)} {numero}* \\\n#emph[{titulo}]]]\n```\n")
 
-    return re.sub(r"^\*\*((?:Figura|Tabla) \d+\.\d+)\*\*\n\n\*(.+?)\*\n", reemplazo, texto, flags=re.M)
+    return re.sub(r"^\*\*(Figura|Tabla) (\d+\.\d+)\*\*\n\n\*([^*]+?)\*\n", reemplazo, texto, flags=re.M)
+
+
+def indices_pdf(texto: str) -> str:
+    """En el PDF, los índices de figuras y de tablas los arma typst, con puntos y página, igual que el índice general.
+    En INFORME.md y en el Word quedan como listas de enlaces."""
+    for titulo, tipo in (("Índice de figuras", "figura"), ("Índice de tablas", "tabla")):
+        texto, n = re.subn(rf"^## {titulo} \{{[^}}]*\}}\n\n(?:- .*\n)+",
+                           f"```{{=typst}}\n#outline(title: [{titulo}], target: figure.where(kind: \"{tipo}\"))\n```\n",
+                           texto, flags=re.M)
+        if n != 1:
+            sys.exit(f"No encuentro la lista «{titulo}» en el informe.")
+    return texto
 
 
 def main() -> None:
@@ -202,8 +221,9 @@ def main() -> None:
         fuente = Path(tmp) / "informe.md"
         if texto.count(MARCA_INDICES) != 1:
             sys.exit(f"No encuentro «{MARCA_INDICES}» en el informe: ahí va el índice general.")
-        fuente.write_text(caratula_pdf(rotulos_pegados(texto.replace(MARCA_INDICES, INDICE_PDF + MARCA_INDICES))),
-                          encoding="utf-8")
+        fuente.write_text(
+            caratula_pdf(indices_pdf(rotulos_pegados(texto.replace(MARCA_INDICES, INDICE_PDF + MARCA_INDICES)))),
+            encoding="utf-8")
         fuente_word = Path(tmp) / "informe-word.md"
         fuente_word.write_text(texto.replace(MARCA_INDICES, INDICE_WORD + MARCA_INDICES), encoding="utf-8")
         comun = [
