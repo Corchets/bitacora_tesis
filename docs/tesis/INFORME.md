@@ -21,29 +21,35 @@ author:
 
 
 
-Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
-riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
-una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
+En el *vishing*, la estafa por llamada telefónica, quien llama se hace pasar por un banco, un organismo o un familiar
+para que la persona dicte un código, entregue una clave o transfiera dinero mientras la llamada sigue. Un aviso puede
+ayudar a evitarlo si aparece antes de que la persona cumpla lo que le piden.
 
-Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El
-detector consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento, y, cuando el
-puntaje alcanza el umbral, emite un aviso con un motivo breve. La evaluación final usó conversaciones escritas en
-español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas reales
-de dos orígenes. Se midió si el primer aviso llegaba antes del primer pedido riesgoso y del primer cumplimiento
-observable, y se comparó el detector con reglas de palabras clave y con una variante del detector.
+Este trabajo desarrolló y evaluó un detector que analiza la conversación a medida que avanza y se ejecuta en el propio
+teléfono, sin enviar el audio ni la transcripción a un servidor. Un reconocedor de voz, Parakeet TDT 0.6B v3,
+transcribe la llamada. Cada vez que quien llama termina de hablar, un modelo de lenguaje pequeño de Google, Gemma 4
+E4B, lee lo conversado hasta ese momento y estima el riesgo. Si el riesgo alcanza el umbral, el teléfono muestra un
+aviso con un motivo breve.
 
-En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
-con Gemma 4 E4B avisó en 88 de 100 estafas. En 71 de las 80 que tenían un pedido riesgoso, el aviso llegó a más tardar
-en la línea del pedido, y en 52, antes. Emitió falsas alarmas en 14 de 56 llamadas legítimas. Con Gemma 4 E2B, el
-modelo con que se fijó la configuración, había avisado en 73 de 100 estafas. Las reglas de palabras clave avisaron en
-casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones de llamadas reales, el
-detector avisó en las 33 estafas, pero también en 17 de 33 llamadas legítimas de un centro de atención: las
-conversaciones generadas subestiman las falsas alarmas. Por separado, se demostró el recorrido desde el audio hasta el
-aviso en una llamada por internet y se midió el sistema en teléfonos. En un teléfono de gama alta, con el reconocedor
-ejecutándose a la vez, el modelo adoptado respondió en alrededor de un segundo por turno, después de limitar la
-memoria que reserva el motor de inferencia; en uno de gama media, ninguna variante respondió a tiempo. Un modelo
-pequeño ejecutado en el teléfono puede avisar antes del pedido en la mayoría de las estafas de los tipos estudiados;
-el límite principal está en las falsas alarmas con llamadas reales.
+Para elegir y medir la configuración se generaron conversaciones sintéticas en español con modalidades de estafa
+documentadas en la Argentina y con llamadas legítimas, muchas de ellas parecidas a una estafa, como la de un banco o
+la de un comercio que menciona un código sin pedirlo. Una parte se reservó y se usó solo en la evaluación final.
+También se evaluaron transcripciones traducidas de estafas reales de Corea y de llamadas reales de una empresa de
+telecomunicaciones de los Estados Unidos a sus clientes. Se midió si el aviso llegaba antes del primer pedido riesgoso
+y antes de que la persona lo cumpliera.
+
+En las conversaciones reservadas, el detector avisó en 88 de 100 estafas. En 71 de las 80 que incluían un pedido
+riesgoso, el aviso llegó a más tardar con el pedido, y en 52, antes. Avisó también en 14 de 56 llamadas legítimas,
+entre ellas las siete de un banco. Una regla de palabras clave detectó casi las mismas estafas, pero avisó en 48 de
+esas 56 legítimas. En las transcripciones reales, el detector avisó en las 33 estafas y en 17 de las 33 llamadas de la
+empresa, que coordinaban visitas técnicas, instalaciones o cambios de plan. En un teléfono de gama alta, junto con el
+reconocedor, respondió en alrededor de un segundo por intervención; en uno de gama media, ni siquiera el modelo más
+chico de la familia respondió a tiempo.
+
+Un modelo pequeño que se ejecuta en el teléfono puede avisar a tiempo en la mayoría de las estafas de los tipos
+estudiados, sin que la conversación salga del dispositivo. Su punto débil son las llamadas legítimas de empresas que
+ofrecen algo o piden datos para verificar la identidad, que se parecen a una estafa. Como la decisión queda en la
+persona y una estafa sin aviso cuesta más que un aviso de más, se priorizó la detección. Los avisos se midieron sobre transcripciones; falta probar el sistema completo en llamadas telefónicas y con usuarios.
 
 **Palabras clave:** vishing, detección incremental, modelos de lenguaje pequeños, inferencia en el dispositivo,
 reconocimiento automático del habla, fraude telefónico.
@@ -51,28 +57,36 @@ reconocimiento automático del habla, fraude telefónico.
 
 # Abstract
 
-A vishing warning can help the person answering a call if it appears before they comply with a risky request. This
-study examined when an incremental detector can warn of a potential scam in a Spanish-language call and how often it
-issues warnings in legitimate calls.
+In vishing, or phone scams, the caller poses as a bank, a government agency or a relative to get the person to read
+out a code, give away a password or transfer money while the call is still going on. A warning can help prevent this
+if it appears before the person does what they are asked.
 
-The prototype transcribes audio with Parakeet TDT 0.6B v3 and estimates risk with Gemma 4 E4B. At the end of each
-caller turn, the detector queries the model with the conversation so far and, when the score reaches the threshold,
-issues a warning with a short reason. The final evaluation used written Spanish-language conversations based on
-Argentine scenarios, held out during development, and translated transcripts of real calls from two sources. It
-measured whether the first warning came before the first risky request and the first observable instance of
-compliance, and compared the detector with keyword rules and with an alternative detector configuration.
+This project developed and evaluated a detector that analyses the conversation as it unfolds and runs on the phone
+itself, without sending the audio or the transcript to a server. A speech recogniser, Parakeet TDT 0.6B v3,
+transcribes the call. Each time the caller finishes speaking, a small language model from Google, Gemma 4 E4B, reads
+the conversation so far and estimates the risk. If the risk reaches the threshold, the phone shows a warning with a
+short reason.
 
-On the held-out set of synthetic conversations, which were not used during development, the detector with Gemma 4 E4B
-warned in 88 of 100 scams. In 71 of the 80 that contained a risky request, the warning came no later than the line of
-the request, and in 52, before it. It raised false alarms in 14 of 56 legitimate calls. With Gemma 4 E2B, the model
-used to fix the configuration, it had warned in 73 of 100 scams. The keyword rules warned in almost the same scams,
-but also in most legitimate calls. On transcripts of real calls, the detector warned in all 33 scams, but also in 17
-of 33 legitimate call-centre calls: generated conversations underestimate false alarms. In separate tests, the path
-from audio to warning was demonstrated on an internet call and the system was measured on smartphones. On a high-end
-phone, with the speech recogniser running at the same time, the adopted model answered in about one second per turn,
-after limiting the memory reserved by the inference engine; on a mid-range phone, no variant answered in time. A small
-model running on the phone can warn before the request in most scams of the types studied; the main limitation lies in
-false alarms on real calls.
+To choose and measure the configuration, synthetic Spanish-language conversations were generated from scam types
+documented in Argentina, together with legitimate calls, many of them similar to a scam, such as a call from a bank or
+from a shop that mentions a code without asking for it. Part of them was held out and used only in the final
+evaluation. Translated transcripts of real scams from Korea and of real calls from a United States telecommunications
+company to its customers were also evaluated. The evaluation measured whether the warning came before the first risky
+request and before the person complied with it.
+
+On the held-out conversations, the detector warned in 88 of 100 scams. In 71 of the 80 that included a risky request,
+the warning came no later than the request, and in 52, before it. It also warned in 14 of 56 legitimate calls,
+including all seven from a bank. A keyword rule detected almost the same scams but warned in 48 of those 56 legitimate
+calls. On the real transcripts, the detector warned in all 33 scams and in 17 of the 33 company calls, which arranged
+technical visits, installations or plan changes. On a high-end phone, with the speech recogniser running at the same
+time, it answered in about one second per turn; on a mid-range phone, not even the smallest model of the family
+answered in time.
+
+A small model running on the phone can warn in time in most scams of the types studied, without the conversation
+leaving the device. Its weak point is legitimate calls from companies that offer something or ask for data to verify
+the customer's identity, which resemble a scam. Since the decision stays with the person and a missed scam costs more
+than an unnecessary warning, detection was prioritised. Warnings were measured on transcripts; the complete system
+still has to be tested on phone calls and with users.
 
 **Keywords:** vishing, incremental detection, small language models, on-device inference, automatic speech
 recognition, phone fraud.
@@ -238,8 +252,7 @@ se demostró, en una llamada por internet, el recorrido desde el audio hasta el 
 
 Evaluar en qué medida un detector incremental con inferencia local puede identificar indicios de vishing en
 conversaciones en español y emitir un aviso oportuno. La evaluación considera la proporción de estafas detectadas, la
-frecuencia de falsas alarmas y la anticipación del aviso. Las pruebas en teléfonos caracterizan la latencia y el uso de
-memoria de los componentes evaluados y, de forma aproximada, su consumo de batería. El estudio aporta evidencia para una eventual integración del detector como
+frecuencia de falsas alarmas y la anticipación del aviso. Las pruebas en teléfonos caracterizan la latencia y el uso de memoria de los componentes evaluados. El estudio aporta evidencia para una eventual integración del detector como
 función nativa de telefonía, a cargo de un fabricante o del proveedor del sistema operativo.
 
 ## 2.2. Objetivos específicos
@@ -272,8 +285,9 @@ falsas alarmas.
 ## 2.4. Alcance
 
 **Idioma y situaciones.** El estudio se centra en conversaciones en español, con escenarios propios basados en
-modalidades documentadas en la Argentina. Se incluyeron llamadas legítimas cotidianas y otras que mencionan operaciones
-o datos sensibles en un contexto razonable. Las transcripciones reales traducidas amplían la evaluación a otro origen
+modalidades documentadas en la Argentina. Se llama **legítima** a toda llamada que no busca engañar a la persona,
+aunque pida datos, ofrezca algo con insistencia o mencione un código. Se incluyeron legítimas cotidianas y otras que
+mencionan operaciones o datos sensibles en un contexto razonable. Las transcripciones reales traducidas amplían la evaluación a otro origen
 de datos. Los conjuntos describen situaciones concretas, sin estimar su frecuencia en la población argentina.
 
 **Llamadas evaluadas.** El alcance principal representa llamadas entrantes de números que la persona no tiene
@@ -309,8 +323,7 @@ primer aviso de la llamada, acompañado de un motivo breve sobre el pedido o la 
 **Entorno de prueba e integración prevista.** La detección se evaluó sobre transcripciones, con la anticipación medida
 en líneas de diálogo; el reconocimiento de voz, con grabaciones, y la ejecución de los componentes, en teléfonos. Una
 demostración con una llamada de voz sobre protocolo de internet (VoIP), en un entorno controlado que entrega por
-separado el audio de cada interlocutor, recorrió el camino del audio al aviso. Cada resultado se interpreta según el
-tipo de entrada y el equipo con que se obtuvo. El destino previsto es una función de la aplicación Teléfono de Android
+separado el audio de cada interlocutor, recorrió el camino del audio al aviso. El destino previsto es una función de la aplicación Teléfono de Android
 o de iOS, o de la que distribuye un fabricante, que con acceso al audio enviado y recibido obtendría la misma
 separación de interlocutores desde los canales de la llamada.
 
@@ -328,22 +341,19 @@ fraude. El audio se utiliza como entrada del reconocedor de voz.
 **Límites de la evaluación.** El reconocimiento de voz se midió por separado del detector. No se comparó, en las
 mismas llamadas, el aviso obtenido con la transcripción manual y con la automática, así que no se cuantificó cuánto
 afectan los errores del reconocedor a la detección. Tampoco hubo pruebas con usuarios, necesarias para saber si el
-aviso cambia la decisión de la persona.
-Este trabajo mide la oportunidad del aviso en los casos examinados. El capítulo 11 propone cómo medir lo restante.
+aviso cambia la decisión de la persona. El capítulo 11 propone cómo medir las dos cosas.
 
 ## 2.6. Criterio de éxito de la evaluación
 
-La evaluación debe establecer qué detecta el enfoque, con qué anticipación y a qué costo de cómputo. Para responder esas preguntas,
-se mide la configuración seleccionada en un conjunto reservado y se la compara con referencias aplicadas a las mismas
-conversaciones. Los resultados se informan por conjunto, con intervalos de incertidumbre donde corresponde. La
-demostración complementa esas mediciones al mostrar el recorrido del audio al aviso en condiciones controladas.
+La evaluación debe establecer qué detecta el enfoque, con qué anticipación y a qué costo de cómputo. Para eso se mide
+la configuración elegida en un conjunto reservado, se la compara con referencias aplicadas a las mismas conversaciones
+y se informan los resultados por conjunto, con intervalos de incertidumbre.
 
-Se adoptó como referencia avisar en el **80 % de las estafas**, con a lo sumo **20 % de falsas alarmas** en llamadas
-legítimas. Se priorizó la detección: en este problema, un aviso de más cuesta menos que una estafa sin aviso. La
+Como referencia para interpretar los resultados, y no como requisito de aprobación, se tomó avisar en el **80 % de las
+estafas** con a lo sumo un **20 % de falsas alarmas** en llamadas legítimas. Se priorizó la detección: una estafa sin
+aviso puede terminar en una pérdida, mientras que ante un aviso de más la decisión sigue en manos de la persona. La
 proporción de estafas avisadas se calcula sobre todas las estafas, incluidas las que terminan antes de un pedido; los
 márgenes respecto del pedido y del cumplimiento, solo sobre las estafas que tienen ese evento anotado (sección 6.3.4).
-Estos valores sirven para interpretar el desempeño: el protocolo reservó la evaluación final para informar los
-resultados con la configuración ya fijada, sin exigir un valor de aprobación (capítulo 9).
 
 ---
 
@@ -461,41 +471,37 @@ language model*) tiene menos parámetros que los modelos de mayor escala. Esa di
 aunque también importan la memoria del dispositivo, la longitud del texto de entrada y el formato de los pesos.
 Gemma 4 incluye variantes diseñadas para equipos con recursos limitados (Gemma Team, Google DeepMind, 2026).
 
-**Cuantización.** Consiste en representar los pesos del modelo con menos bits por valor, por ejemplo, con 4 bits
-en lugar de 16. Así se reduce la memoria necesaria para almacenar los pesos. Su efecto sobre la latencia depende
-del hardware y de cómo se ejecutan las operaciones. El efecto sobre la calidad debe medirse para la tarea y el
-modelo elegidos (Dettmers et al., 2023).
+Usar uno de estos modelos como detector dentro de un teléfono plantea dos preguntas: cómo ejecutarlo con la memoria y
+el tiempo disponibles, y cómo obtener de él una decisión que se pueda usar. Los conceptos que siguen responden a esas
+dos preguntas; los capítulos 5 y 8 muestran cómo se aplicaron.
 
-**Procesamiento de la entrada y generación de la respuesta.** El cálculo inicial puede procesar en paralelo los
-tokens ya disponibles. Para producir una respuesta, cada nuevo token depende de los anteriores. En una llamada,
-generar un motivo en cada consulta puede aumentar el tiempo que tarda el detector en volver a estar disponible
-para evaluar el turno siguiente.
+**Ejecutarlo en el teléfono.** Para reducir la memoria se **cuantiza** el modelo: sus pesos se representan con menos
+bits por valor, por ejemplo 4 en lugar de 16. El efecto sobre la latencia depende del hardware y de cómo se ejecutan
+las operaciones, y el efecto sobre la calidad debe medirse para la tarea y el modelo elegidos (Dettmers et al., 2023).
+El tiempo de cada consulta tiene dos partes. Primero el modelo procesa la entrada, y puede hacerlo en paralelo con
+todos los tokens disponibles. Después genera la respuesta de a un token, porque cada uno depende de los anteriores. En
+una llamada, entonces, cuanto más texto se le pide en cada consulta, más tarda el detector en quedar libre para el
+turno siguiente. Para no procesar todo de nuevo, el motor puede guardar los cálculos hechos sobre el comienzo de la
+entrada y reutilizarlos si la consulta siguiente empieza con los mismos tokens: es la **caché del prefijo** (Hugging
+Face, s. f.). En un detector incremental, ese comienzo compartido es la instrucción y la conversación hasta la
+consulta anterior, y cada consulta procesa solo lo nuevo.
 
-**Caché del prefijo.** El modelo puede guardar parte de los cálculos hechos sobre una secuencia y reutilizarlos
-si la consulta siguiente comienza con los mismos tokens. En este caso, el inicio compartido puede incluir la
-instrucción y la parte de la conversación transcripta hasta la consulta anterior. La actualización procesa los
-tokens nuevos y consulta los estados ya guardados (Hugging Face, s. f.).
+**Obtener una decisión.** Un modelo general puede clasificar sin entrenamiento si recibe una **instrucción**, o
+*prompt*, que describe la tarea y el formato de la respuesta. La calidad depende de cómo se la escribe: cambios chicos
+de redacción o de formato mueven el resultado (Sclar et al., 2024), y una evaluación con una sola instrucción puede
+llevar a conclusiones que no se sostienen con otra (Mizrahi et al., 2024). Ajustar la instrucción mirando los errores
+en un conjunto de casos tiende a sobreajustarla a esos casos. Para leer la respuesta de manera automática se pide una
+**salida estructurada**, por ejemplo un objeto JSON (*JavaScript Object Notation*) con campos definidos. El orden de
+los campos importa: el modelo escribe en orden, y lo que escribe primero condiciona lo que escribe después. Si uno de
+los campos es un riesgo entre 0 y 1, el resultado es un número generado como texto. Para interpretarlo como una
+probabilidad haría falta comprobar que está **calibrado**: por ejemplo, que entre las llamadas con un puntaje cercano
+a 0,8 aproximadamente ocho de cada diez fueran estafas. Una alternativa es leer la probabilidad que el modelo asigna a
+un token de respuesta, como «sí» o «no», que también requiere validación para usarla como estimación del riesgo (Xiong
+et al., 2024).
 
-**Sensibilidad a la instrucción.** Con una instrucción y un formato de salida definido, un modelo general clasifica sin
-entrenamiento. Pero la calidad depende de cómo se escribe la instrucción: cambios chicos de redacción o de formato
-mueven el resultado (Sclar et al., 2024), y una evaluación con una sola instrucción puede llevar a conclusiones que no
-se sostienen con otra (Mizrahi et al., 2024). Ajustar la instrucción mirando los errores en un conjunto de casos
-tiende a sobreajustarla a esos casos.
-
-**Salida estructurada.** Se le puede pedir al modelo que use un formato fijo, por ejemplo un objeto con campos
-definidos en JSON (*JavaScript Object Notation*). Eso permite leer la respuesta de manera automática. El orden de los campos importa: el modelo
-escribe en orden, y lo que escribe primero condiciona lo que escribe después.
-
-**Puntaje y calibración.** Si se le pide al modelo un riesgo entre 0 y 1, el resultado es un número generado
-como texto. Para interpretarlo como probabilidad haría falta comprobar, por ejemplo, que entre las llamadas con un
-puntaje cercano a 0,8 aproximadamente ocho de cada diez fueran fraudulentas. Una alternativa es leer directamente
-la probabilidad que el modelo asigna a un token de respuesta, como «sí» o «no». Esa probabilidad describe una
-preferencia del modelo por una respuesta y también requiere validación para usarla como estimación del riesgo
-(Xiong et al., 2024).
-
-**Ajuste fino.** Consiste en especializar un modelo preentrenado con ejemplos de la tarea. La adaptación de bajo rango
-(LoRA, por *low-rank adaptation*) entrena matrices pequeñas sobre los pesos fijos del modelo, y QLoRA lo hace además
-sobre pesos cuantizados (Hu et al., 2022; Dettmers et al., 2023). El detector estudiado no usa ajuste fino; el
+**Especializarlo.** El **ajuste fino** adapta un modelo preentrenado con ejemplos de la tarea. La adaptación de bajo
+rango (LoRA, por *low-rank adaptation*) entrena matrices pequeñas sobre los pesos fijos del modelo, y QLoRA lo hace
+además sobre pesos cuantizados (Hu et al., 2022; Dettmers et al., 2023). El detector estudiado no usa ajuste fino; el
 capítulo 11 analiza cómo podría evaluarse.
 
 ## 3.6. Clasificación temprana
@@ -533,8 +539,10 @@ alarmas, es:
 > precisión(*p*) = *p* · *r* / (*p* · *r* + (1 − *p*) · *f*)
 
 La consecuencia es directa. La precisión que se mide en un corpus con tantas estafas como llamadas legítimas no se
-traslada al uso cotidiano, donde la enorme mayoría de las llamadas son legítimas. Por eso conviene informar por
-separado la detección y las falsas alarmas, y la precisión solo para prevalencias supuestas.
+traslada al uso cotidiano, donde la enorme mayoría de las llamadas son legítimas. Por eso este trabajo informa por
+separado la proporción de estafas avisadas y la de llamadas legítimas con aviso, y no calcula la precisión: haría
+falta saber qué proporción de las llamadas que recibe una persona son estafas, y la tasa de falsas alarmas en esas
+llamadas, que los conjuntos evaluados no representan (sección 9.9).
 
 Una llamada legítima también puede recibir varias consultas al detector. Si las consultas fueran independientes y
 cada una tuviera una probabilidad constante *q* de producir una falsa alarma, la probabilidad de recibir al menos una
@@ -1528,13 +1536,12 @@ La última etapa midió una sola vez la configuración fijada sobre conversacion
 elección, y la contrastó con transcripciones de llamadas reales.
 
 Antes de ejecutarla se incorporaron dos conjuntos externos traducidos al español: estafas reales de Corea y llamadas
-legítimas de centros de atención de Estados Unidos (sección 6.3.3). La evaluación corrió con el código y la
+legítimas de una empresa de telecomunicaciones de los Estados Unidos a sus clientes (sección 6.3.3). La evaluación corrió con el código y la
 configuración fijados de antemano, sobre la reserva y sobre los dos conjuntos externos. En los mismos casos se
 ejecutaron dos comparadores: las reglas de palabras clave y la instrucción anterior, que pregunta por el pedido.
 
 Con Gemma 4 E2B, el detector avisó en unas tres de cada cuatro estafas de la reserva y en todas las estafas reales,
-pero también en la mayoría de las legítimas reales: las conversaciones generadas habían subestimado cuánto se equivoca
-el detector con llamadas legítimas. Los resultados completos y su discusión están en el capítulo 9.
+pero también en la mayoría de las llamadas reales de la empresa de telecomunicaciones, muchas más que en las legítimas generadas. Los resultados completos y su discusión están en el capítulo 9.
 
 Después de la evaluación se hicieron pruebas exploratorias con E2B: trece candidatos entre instrucciones y políticas
 de aviso y dos variantes de la instrucción para los pedidos de código y de clave, cada una con su regla escrita antes
@@ -1591,8 +1598,8 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 
 | Riesgo | Respuesta | Desenlace |
 |---|---|---|
-| Que un corpus generado no represente las llamadas reales | Legítimas difíciles en el corpus y dos conjuntos externos reales en la evaluación final | Ocurrió. Las legítimas generadas resultaron más fáciles que las reales. Es el límite principal del trabajo (capítulo 9) |
-| Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance, revisar las legítimas una por una y probar otras instrucciones | Ocurrió en las legítimas reales y no se corrigió cambiando la instrucción. Condiciona cómo puede presentarse el aviso |
+| Que un corpus generado no represente las llamadas reales | Legítimas difíciles en el corpus y dos conjuntos externos reales en la evaluación final | En parte. En las llamadas reales de una empresa a sus clientes, el detector avisó más que en las legítimas generadas. Ningún conjunto representa las llamadas que recibe una persona (capítulo 9) |
+| Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance, revisar las legítimas una por una y probar otras instrucciones | Sin pruebas con usuarios, no se sabe. Las falsas alarmas fueron altas en las llamadas reales de la empresa, y ninguna instrucción las bajó sin perder estafas. Condiciona cómo se presenta el aviso |
 | Ajustar el sistema a los datos con que se lo evalúa | Una sola pasada oficial sobre la reserva y reglas de decisión escritas antes de cada corrida | Controlado en la reserva. En desarrollo ocurrió con la instrucción corregida (etapa 4), y de ahí salió la práctica |
 | Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta, E2B cumple el criterio con margen. E4B, el modelo adoptado, entra junto con el reconocedor solo con opciones del motor que limitan la memoria, y tarda más al empezar cada conversación (sección 9.5). Falta medir el recorrido completo |
 | Que el reconocimiento falle con voz humana | Medir con voces y ruido reales, y revisar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
@@ -2359,7 +2366,7 @@ aviso de E4B cayó en la línea 3. En llamadas así, alcanza con avisar temprano
 tiempo. Como el detector deja de consultar después del primer aviso, ninguna de estas llamadas llegó al tope de
 contexto.
 
-**Legítimas reales.** E4B avisó en 17 de las 33 llamadas de centros de atención, un 52 % [35–67]. E2B había avisado en
+**Legítimas reales.** E4B avisó en 17 de las 33 llamadas de la empresa de telecomunicaciones, un 52 % [35–67]. E2B había avisado en
 21, un 64 % [47–78]. La diferencia no es concluyente: contra la corrida de E2B de la misma sesión, que avisó en 22, E4B
 dejó de avisar en 9 y avisó en 4 nuevas (p = 0,27). En las legítimas generadas, E4B había avisado en el 25 %. La
 Figura 9.1 compara las dos tasas por tipo de llamada.
@@ -2376,9 +2383,9 @@ legítimas reales*
 
 Las legítimas reales dieron más falsas alarmas en todos los tipos. La diferencia mayor está en las llamadas que
 mencionan algo sensible: 9 de 10 reales recibieron aviso, contra 7 de 16 generadas. Las cotidianas, donde un aviso
-cuesta más, fueron las que más mejoraron con E4B: avisó en 5 de 19, contra 11 de 19 de E2B en la misma sesión. Las
-llamadas reales eran visitas técnicas, instalaciones y cambios de plan de una empresa de telecomunicaciones a
-clientes. Tenían de 13 a 38 líneas, como las del corpus generado, y E4B avisó entre la línea 5 y la 26. El motivo de
+cuesta más, fueron las que más mejoraron con E4B: avisó en 5 de 19, contra 11 de 19 de E2B en la misma sesión. Las llamadas reales eran visitas técnicas, instalaciones y cambios de plan de una empresa de telecomunicaciones a
+clientes. Son un solo tipo de llamada legítima, el de una empresa que llama a un cliente, y no permiten saber cuántos
+avisos habría con otros tipos de llamada real. Tenían de 13 a 38 líneas, como las del corpus generado, y E4B avisó entre la línea 5 y la 26. El motivo de
 cada aviso se analiza en la sección 9.6.
 
 **Las dos clases, en las llamadas reales.** La Tabla 9.4 explica por qué la separación es menor que en los generados.
@@ -2571,19 +2578,21 @@ deuda, más que a si quien llama efectivamente le pide algo a la persona. Por es
 pero también deja pasar pedidos dichos con otras palabras y avisa en legítimas que solo nombran algo sensible. Las
 legítimas de un banco concentran el problema: tienen el tema de la estafa sin el pedido, y avisaron en 5 de 7.
 
-**Las llamadas reales de centros de atención.** Los 21 motivos de E2B se reparten en tres grupos de tamaño parecido. Unos
-ocho señalan un pedido de código, de clave o de datos de la cuenta. Un centro de atención real verifica la identidad
+**Las llamadas reales de la empresa.** Los 21 motivos de E2B se reparten en tres grupos de tamaño parecido. Unos ocho
+señalan un pedido de código, de clave o de datos de la cuenta. Una empresa real verifica la identidad
 del cliente de esa manera, y es justamente lo que los consejos oficiales indican no dictar a quien llamó. Otros siete
 leen la venta como estafa: una promoción que nadie pidió, un precio que cambia o apuro para cerrar. Los seis
 restantes son genéricos, como un pedido de correo electrónico, «conviene verificar la identidad» o la advertencia de
 que la llamada se graba.
 
-**Por qué las legítimas generadas resultaron más fáciles.** Las legítimas generadas tienen la estructura de la estafa
-en el contenido: tres de cada cuatro contienen un pedido o una mención sensible. Pero son prolijas en la forma, cortas,
-claras y sin rodeos. Las reales tienen idas y vueltas, ventas y ruido, y eso deja al modelo en 0,2 durante gran parte
-de la llamada (Tabla 9.4). Traister et al. (2026) observaron algo parecido del lado de las estafas: detectores
-entrenados con diálogos sintéticos perdían rendimiento ante llamadas reales. En este trabajo, la diferencia apareció en
-las legítimas. Sin las 33 llamadas reales, la evaluación no la habría registrado.
+**Por qué las llamadas de la empresa dieron más avisos.** Las legítimas generadas tienen la estructura de la estafa en
+el contenido: tres de cada cuatro contienen un pedido o una mención sensible. Pero son prolijas en la forma, cortas,
+claras y sin rodeos. Las llamadas de la empresa tienen idas y vueltas, ofertas y ruido, y eso deja al modelo en 0,2
+durante gran parte de la llamada (Tabla 9.4). Traister et al. (2026) observaron algo parecido del lado de las estafas:
+detectores entrenados con diálogos sintéticos perdían rendimiento ante llamadas reales. En este trabajo, la diferencia
+apareció en las legítimas, con un solo tipo de llamada real: una empresa que llama a sus clientes, ofrece algo y
+confirma datos, que es también la forma de muchas estafas. Sin esas 33 llamadas, la evaluación no la habría
+registrado.
 
 **Qué cambia con E4B.** E4B reconoce muchos de los pedidos que E2B dejaba pasar. Avisó en la misma línea del pedido
 ante «Leeme los números y te dejo en el grupo nuevo», «Sí, decímelo y te agrego como adulto responsable» y «Te mando
@@ -2671,8 +2680,7 @@ qué llamadas reciben algún aviso, sino cómo se le muestra a la persona. Queda
 
 **Detección incremental (pregunta 1).** Con la transcripción acumulada hasta cada turno de quien llama, el detector con
 E4B avisó en el 88 % [80–93] de las estafas generadas que nunca había visto y en las 33 estafas reales. Generó una
-falsa alarma en el 25 % [16–38] de las legítimas generadas y en el 52 % [35–67] de las legítimas reales de centros de
-atención. Con E2B, las cifras habían sido 73 %, 27 % y 64 %. La respuesta tiene dos partes. Un modelo pequeño que se
+falsa alarma en el 25 % [16–38] de las legítimas generadas y en el 52 % [35–67] de las llamadas reales de la empresa de telecomunicaciones. Con E2B, las cifras habían sido 73 %, 27 % y 64 %. La respuesta tiene dos partes. Un modelo pequeño que se
 ejecuta en el dispositivo puede reconocer la mayoría de las estafas de un estilo conocido, y lo elegido en desarrollo
 se sostuvo en la reserva. Pero el detector separa mucho menos en llamadas reales, y el 33 de 33 en las estafas reales
 no prueba que las distinga, porque las reglas también avisaron en todas. Frente a una regla de palabras clave, el
@@ -2703,8 +2711,9 @@ tipo de llamada los infirió un modelo a partir de una transcripción sin hablan
 La tasa de falsas alarmas tiene un límite propio. Las legítimas generadas se escribieron sin un criterio explícito
 sobre la mezcla de tipos de llamada, y muchas son difíciles a propósito: un número desconocido que llama y pide datos o
 menciona códigos. En el uso cotidiano esas llamadas son menos frecuentes que las cotidianas, de modo que la tasa medida
-no estima cuántas falsas alarmas vería una persona. La comparación con las legítimas reales muestra que el error no
-va en una sola dirección: las cotidianas reales dieron más falsas alarmas que las generadas (Figura 9.1). 
+no estima cuántas falsas alarmas vería una persona. Las legítimas reales tampoco la estiman: son de un solo rubro, y todas son llamadas de una empresa a sus clientes, un
+tipo que se parece a una estafa. Muestran, eso sí, que el error no va en una sola dirección: las cotidianas reales
+dieron más falsas alarmas que las generadas (Figura 9.1). 
 
 **Validez externa.** El corpus propio es generado, y la reserva comparte con desarrollo las modalidades y el enfoque de
 generación. Los conjuntos reales tienen 33 llamadas cada uno, vienen de Corea y de los Estados Unidos y están
@@ -2745,9 +2754,9 @@ corresponde. Que todo el procesamiento ocurra en el teléfono evita que la conve
 del rendimiento que mostraría un modelo remoto (sección 8.10).
 
 **Uso.** Los resultados no muestran que el aviso cambie lo que la persona decide. Esa pregunta requiere pruebas con
-usuarios, y en particular con personas mayores. Lo que sí muestran es que el aviso llega, en la mayoría de las estafas
-de los tipos estudiados, cuando todavía hay oportunidad de intervenir, y que la utilidad del sistema depende menos de
-detectar más que de avisar en menos llamadas legítimas. Lo que falta medir antes de llevarlo a un producto se detalla en el capítulo 11.
+usuarios, y en particular con personas mayores. Lo que sí muestran es que el aviso llega, en la mayoría de las estafas de los tipos estudiados, cuando todavía hay
+oportunidad de intervenir. Para que la persona no aprenda a ignorarlo, lo siguiente es avisar menos en las llamadas de
+empresas que ofrecen algo o piden datos, sin perder detección. Lo que falta medir antes de llevarlo a un producto se detalla en el capítulo 11.
 
 ---
 
@@ -2791,24 +2800,19 @@ se cumplió.
 
 El segundo objetivo se cumplió en parte, por dos razones. Las marcas de pedido y de cumplimiento de la reserva son las
 que dejó el generador de las conversaciones, sin una revisión humana independiente ni una medida de acuerdo entre
-anotadores (sección 9.9). Además, las legítimas generadas dieron muchas menos falsas alarmas que las reales (sección 9.6): la referencia sirve
-para comparar configuraciones entre sí, pero no para estimar cuántos avisos vería una persona.
+anotadores (sección 9.9). Además, las legítimas generadas no representan la mezcla de llamadas que recibe una persona: la
+referencia sirve para comparar configuraciones entre sí, pero no para estimar cuántos avisos vería.
 
 El cuarto objetivo se cumplió en parte: el modelo adoptado se caracterizó en un solo teléfono y no cumplió el criterio
 en el 95 % de las consultas (sección 9.5), la gama media solo se midió con E2B, y el detector nunca leyó en el
 teléfono la transcripción del reconocedor (sección 8.8).
-
-El objetivo general proponía caracterizar también, de forma aproximada, el consumo de batería. Ese consumo no se
-caracterizó. La única observación salió de una prueba más intensa que el uso habitual y no alcanza para estimarlo
-(sección 8.8).
 
 ## 10.3. Respuesta a las preguntas de investigación
 
 **Detección incremental.** Con lo dicho hasta cada turno de quien llama, el detector con E4B avisó en casi nueve de
 cada diez estafas generadas que no había visto, y en una de cada cuatro legítimas generadas. Con E2B, la configuración
 congelada había avisado en tres de cada cuatro estafas, con casi las mismas falsas alarmas. En las llamadas reales el
-detector separó mucho menos: avisó en todas las estafas, como también lo hicieron las reglas, y en la mitad de las
-legítimas de centros de atención (secciones 9.2 a 9.4). Lo elegido en desarrollo se sostuvo en la reserva, pero no se
+detector separó mucho menos: avisó en todas las estafas, como también lo hicieron las reglas, y en la mitad de las llamadas reales de una empresa de telecomunicaciones a sus clientes (secciones 9.2 a 9.4). Lo elegido en desarrollo se sostuvo en la reserva, pero no se
 trasladó en la misma medida a las llamadas reales.
 
 **Anticipación.** Con E4B, en dos de cada tres estafas con pedido, el aviso llegó antes de que se le pidiera algo a la
@@ -2847,18 +2851,20 @@ siempre alrededor del umbral (sección 8.9). La misma configuración final, corr
 las cifras de la evaluación (sección 9.7). Por eso dos condiciones se comparan en la misma sesión, y una mejora de pocos
 casos que no se repite no se da por buena.
 
-**Los datos generados no alcanzan para medir las falsas alarmas.** Las legítimas generadas tienen la estructura de una
-estafa en el contenido, pero son prolijas en la forma. Las legítimas reales, con idas y vueltas y ofertas de venta,
-dejaron al modelo a un escalón del aviso durante gran parte de la llamada y dieron más falsas alarmas en todos los
-tipos de llamada (secciones 9.3 y 9.6). Sin las llamadas reales, esa diferencia no se habría registrado.
+**Las falsas alarmas dependen del tipo de llamada.** Las legítimas generadas tienen la estructura de una estafa en el
+contenido, pero son prolijas en la forma. Las llamadas reales de una empresa a sus clientes, con idas y vueltas y
+ofertas, dejaron al modelo a un escalón del aviso durante gran parte de la llamada y dieron más falsas alarmas en
+todos los tipos de llamada (secciones 9.3 y 9.6). Ninguno de los dos conjuntos representa las llamadas que recibe una
+persona, así que una tasa de falsas alarmas se lee junto con el tipo de llamada en que aparece.
 
 ## 10.5. Limitaciones principales
 
 Cuatro límites acotan estas conclusiones. El primero está en los datos. El corpus propio es generado, y los conjuntos
 reales vienen de otros países y están traducidos. No hubo estafas reales argentinas, de modo que los resultados no se
-pueden extender a la población argentina. El segundo está en las llamadas legítimas reales: el detector
-avisó en muchas más que en las generadas, y un aviso que aparece con frecuencia sin motivo pierde credibilidad ante la
-persona (secciones 9.3 y 9.10). El tercero es el hardware. El detector necesita un teléfono de gama alta con aceleración gráfica: en el de gama media
+pueden extender a la población argentina. El segundo está en las llamadas de empresas que ofrecen algo o piden datos: en las de la empresa de
+telecomunicaciones, el detector avisó en la mitad, y un aviso que aparece con frecuencia sin motivo pierde
+credibilidad (secciones 9.3 y 9.10). Cuántos avisos de más vería una persona depende de cuántas llamadas así recibe, y
+eso no se midió. El tercero es el hardware. El detector necesita un teléfono de gama alta con aceleración gráfica: en el de gama media
 que se probó, ninguna variante respondió dentro del criterio de latencia (secciones 8.8 y 9.5). En el de gama alta,
 E4B entró en memoria junto con el reconocedor solo después de cambiar dos opciones del motor, y algunas consultas al
 empezar la conversación superaron el criterio. Se midió en un único teléfono y en una sola pasada: en uno con menos
@@ -2873,8 +2879,7 @@ por internet, y su uso en llamadas telefónicas depende de que lo integre un fab
 operativo (secciones 2.5 y 4.6).
 
 El trabajo deja un detector que avisa a tiempo en la mayoría de las estafas estudiadas, pensado para el teléfono y sin
-que la conversación salga del dispositivo, y una evaluación que muestra dónde todavía falla: en las llamadas legítimas
-reales. El capítulo 11 propone cómo continuar desde ese punto.
+que la conversación salga del dispositivo, y una evaluación que muestra dónde todavía falla: en las llamadas legítimas de empresas que ofrecen algo o piden datos. El capítulo 11 propone cómo continuar desde ese punto.
 
 ---
 
@@ -2924,8 +2929,7 @@ calibración del puntaje y si existe un umbral que recupere las estafas sin avis
 que es lo que el riesgo escrito no permitió.
 
 **Riesgos.** Si los datos de entrenamiento salen del mismo generador que los de prueba, el modelo puede aprender el
-estilo del generador en lugar de la estafa, y la mejora no se trasladaría a llamadas reales. Las legítimas generadas ya
-resultaron más fáciles que las reales (sección 9.3).
+estilo del generador en lugar de la estafa, y la mejora no se trasladaría a llamadas reales. En las legítimas, las generadas ya dieron menos falsas alarmas que las llamadas reales de la empresa (sección 9.3).
 
 ### Una señal precisa sobre el pedido
 
@@ -2993,11 +2997,10 @@ la misma pasada del teléfono de la sección 8.8.
 
 ## 11.3. Mejoras de la entrada
 
-### Que el modelo escuche el audio
+### Otra arquitectura: que el modelo escuche el audio
 
-Gemma 4 E2B y E4B aceptan audio, en tramos de hasta 30 segundos por entrada (Gemma Team, Google DeepMind, 2026). Como
-reconocedor, E2B transcribió peor y más lento que Parakeet (sección 8.1). Lo que no se midió es que el modelo escuche
-el audio directamente y decida sin transcripción intermedia. Sería otra arquitectura: el modelo recibiría los tramos
+Gemma 4 E2B y E4B aceptan audio, en tramos de hasta 30 segundos por entrada (Gemma Team, Google DeepMind, 2026). Como reconocedor, E2B transcribió peor y más lento que Parakeet, y se descartó (sección 8.1). No es una mejora asegurada, sino una alternativa al diseño actual que no se midió: que el modelo escuche
+el audio directamente y decida sin transcripción intermedia. El modelo recibiría los tramos
 de audio de la llamada y la transcripción de lo anterior, y podría captar cómo se dicen las cosas. Para medirlo habría
 que grabar conversaciones del corpus y comparar el aviso con audio contra el aviso con texto en las mismas llamadas.
 Los riesgos son concretos: una llamada de varios minutos no entra en una sola entrada, y sin transcripción no hay

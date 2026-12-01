@@ -213,6 +213,8 @@ def main() -> None:
         texto = quitar_marcas(texto)
     # Los enlaces a otros archivos del repositorio no sirven fuera de él: queda solo el texto.
     texto = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)[^)]+\)", r"\1", texto)
+    # Cada capítulo ya empieza en página nueva: la línea horizontal que lo antecede en el .md quedaba sola en una página.
+    texto = re.sub(r"\n---\n+(?=# )", "\n\n", texto)
 
     SALIDA.mkdir(exist_ok=True)
     nombre = "INFORME-con-marcas" if args.con_marcas else "INFORME"
