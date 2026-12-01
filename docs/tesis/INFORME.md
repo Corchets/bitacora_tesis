@@ -701,10 +701,8 @@ criterios están en la sección 8.8.
 ## 4.2. Vista general
 
 El sistema es un pipeline: una secuencia de componentes que pasan la información en un solo sentido, desde el audio
-hasta el aviso.
-La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide si el detector se activa: lo hace solo
-en llamadas entrantes de números que la persona no tiene agendados (sección 2.4). Para esa decisión se usan la
-dirección de la llamada y la agenda. El modelo no recibe ninguno de esos datos, solo la transcripción.
+hasta el aviso. La Figura 4.1 muestra ese recorrido. Antes de que empiece, la aplicación decide si activa el detector
+según la dirección de la llamada y la agenda (sección 2.4); el modelo recibe solo la transcripción.
 
 **Figura 4.1**
 
@@ -772,16 +770,14 @@ por debajo de un umbral durante 0,8 s, y un detector de actividad de voz descart
 transcribirlos. El reconocedor es Parakeet TDT 0.6B v3, que transcribe cada frase al cerrarse. La sección 5.2 justifica esa
 combinación.
 
-**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E4B, usado sin ajuste fino y sin ningún componente previo que
-filtre las líneas. La configuración se fijó y se evaluó primero con Gemma 4 E2B, el modelo más chico de la misma
-familia, y después se cambió el modelo (sección 9.1). Cada consulta le envía una instrucción fija, el prompt de intención, junto con la transcripción
-acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
-pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
-consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
-está en el Anexo A. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
-después de ese campo. En el teléfono, el comienzo de la respuesta se escribe de antemano y el modelo genera solo el
-número del riesgo (sección 8.6). La temperatura es cero y la semilla, fija, para que la misma transcripción produzca la
-misma respuesta en el mismo entorno de ejecución.
+**Detector.** Es un modelo de lenguaje pequeño, Gemma 4 E4B, usado sin ajuste fino; la configuración se fijó con Gemma
+4 E2B, el modelo más chico de la misma familia (secciones 5.3 y 9.1). Cada consulta le envía una instrucción fija, el
+prompt de intención, junto con la transcripción acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la
+conversación quien llama y no solo si ya hubo un pedido, y le da como datos fijos el alcance (una llamada entrante de
+un número no agendado) y los consejos que difunden bancos y organismos; el texto completo está en el Anexo A. El
+modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene después de ese campo; en
+el teléfono, el modelo genera solo el número (sección 8.6). La temperatura es cero y la semilla, fija, para que la
+misma transcripción produzca la misma respuesta en el mismo entorno de ejecución.
 
 Si la transcripción acumulada no entra en la ventana de contexto del modelo, la consulta se registra como fallida en
 lugar de recortarse. Un recorte eliminaría el comienzo de la llamada, donde suele aparecer la identidad que dice tener
@@ -810,14 +806,10 @@ La Tabla 4.3 resume el tratamiento de cada dato en el producto previsto.
 | Dirección de la llamada y agenda | En el teléfono, antes de activar el detector | Solo deciden si el detector se activa. No se envían al modelo. |
 | Riesgo y motivo | En el teléfono | Se muestran a la persona. El producto conservaría, a lo sumo, un registro mínimo del aviso, como la fecha y el riesgo máximo, sin texto de la conversación. |
 
-Ningún dato sale del dispositivo. No hay un servidor que reciba el audio, la transcripción ni el resultado, y el
-detector funciona sin conexión a internet. La persona que usa el teléfono es quien activa la función, y el aviso se
-dirige solo a ella. El sistema no interviene en el audio de la llamada.
-
-El prototipo de laboratorio se aparta de este tratamiento en un punto. Para poder medir, guarda el audio y la
-transcripción de cada llamada de prueba en un almacenamiento separado del código, con el consentimiento de quienes
-participaron y con datos ficticios (sección 6.5). Esa conservación responde a la necesidad del experimento y no forma
-parte del diseño del producto.
+Ningún dato sale del dispositivo: no hay un servidor que reciba el audio, la transcripción ni el resultado, y el
+detector funciona sin conexión a internet. El aviso se dirige solo a la persona que activó la función. El prototipo de
+laboratorio se aparta de este tratamiento en un punto: para poder medir, conserva el audio y la transcripción de las
+llamadas de prueba, fuera del producto (sección 6.5).
 
 ## 4.6. Prototipo frente a producto
 
@@ -836,28 +828,20 @@ compara los tres.
 | Demostración | Mostrar el recorrido completo con dos personas hablando | Una videollamada: el micrófono de la persona protegida y el audio de la otra parte se capturan por separado | En computadoras del entorno de prueba, sin servicios externos | La ejecución en un teléfono y una llamada telefónica |
 | Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
 
-En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo es
-Gemma 4 E4B en la evaluación final y en el teléfono de gama alta, donde también se midió Gemma 4 E2B, el modelo con que
-se fijó la configuración (sección 4.4). En el teléfono de gama media solo se midió E2B. La demostración usa E4B por
-defecto y permite elegir E2B en computadoras con menos memoria (sección 4.8). El motor de inferencia también cambia:
-la evaluación y la demostración usan Ollama, y el teléfono, `llama.cpp` con opciones que limitan la memoria
-(sección 5.4). Las demás diferencias están en
-el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
-cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
-espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
-cambio, la consulta pendiente se descarta y la siguiente toma la transcripción más reciente, que ya incluye ese turno.
-Así la demora no crece a lo largo de la llamada. Para la integración prevista se propone el mismo criterio que en la
-demostración.
-Cada llamada de la demostración queda registrada y se puede volver a medir con la reproducción.
+En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. Cambian el
+origen del audio, el modelo y el motor de inferencia según el equipo (secciones 5.4 y 5.5), y lo que ocurre cuando el
+detector está ocupado. Puede cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la
+reproducción, esa consulta espera y se evalúa igual, y el atraso del aviso queda medido. En la demostración, la
+consulta pendiente se descarta y la siguiente toma la transcripción más reciente, que ya incluye ese turno, para que
+la demora no crezca a lo largo de la llamada. Para la integración prevista se propone el mismo criterio. Cada llamada
+de la demostración queda registrada y se puede volver a medir con la reproducción.
 
 La demostración tampoco tiene número de teléfono ni agenda, así que no puede aplicar el criterio de activación de la
 sección 4.2. Cada llamada de prueba se trata como entrante y de un número no agendado: el detector se activa siempre y
 el prompt incluye esa premisa, igual que en la reproducción. La decisión de activar o no el detector según la dirección
 de la llamada y la agenda no se probó en ningún entorno, como el resto de la integración.
 
-En los teléfonos de prueba se midieron el reconocedor y el detector por separado y, en uno de ellos, también a la vez.
-El recorrido completo en un teléfono, desde el audio de una llamada hasta el aviso, no se probó, porque una aplicación
-de terceros no tiene acceso al audio de las llamadas telefónicas (secciones 2.5 y 7.7).
+
 
 ## 4.7. Alternativas descartadas
 
@@ -960,12 +944,11 @@ se habla y queda fijo cuando la frase se cierra.
 
 # Capítulo 5. Tecnologías
 
-La elección de las tecnologías dependió de dos condiciones. Por un lado, el reconocedor debía entregar texto mientras
-la conversación seguía y conservar las palabras que pueden cambiar el sentido de un pedido, como «código» o una cifra
-dictada. Por otro, el detector debía consultar un modelo de lenguaje muchas veces por llamada sin salirse del
-presupuesto de memoria y tiempo de un teléfono. Este capítulo presenta, por categoría, qué tecnologías se usaron,
-para qué y por qué se eligieron o se descartaron. El orden en que se probaron está en el capítulo 7, y las mediciones
-que sostienen cada elección, en el capítulo 8.
+Este capítulo presenta, por categoría, qué tecnologías se usaron, para qué y por qué se eligieron o se descartaron, a
+la luz de los requisitos de la sección 4.1: transcribir mientras la conversación sigue sin perder las palabras que
+cambian el sentido de un pedido, y consultar un modelo de lenguaje muchas veces por llamada dentro de la memoria y el
+tiempo de un teléfono. El orden en que se probaron está en el capítulo 7, y las mediciones que sostienen cada
+elección, en el capítulo 8.
 
 ## 5.1. Reconocimiento automático del habla
 
@@ -987,26 +970,18 @@ reconocedores de voz sin conexión (K2-FSA, s. f.). Trabaja sobre fragmentos acu
 puede producir borradores con el audio disponible, que la demostración muestra en pantalla. El detector, en cambio,
 recibe solo el texto final de cada fragmento, que se genera cuando el fragmento se cierra.
 
-Parakeet TDT 0.6B v3 se eligió a partir de nueve llamadas guionadas con dos voces, que orientan la decisión sin
-estimar el error en llamadas reales. No permite fijar el idioma, de modo que en algunas frases escribe palabras en
-inglés o portugués. En el iPhone 15 Pro Max transcribió en tiempo real y, con el detector ejecutándose a la vez, con
-E2B o con E4B, la aplicación conservó casi 2 GiB de margen antes del límite de memoria del sistema (sección 8.8). En un teléfono de gama
-media no se midió.
+No permite fijar el idioma, de modo que en algunas frases escribe palabras en inglés o portugués (sección 8.1). Su
+ejecución en el teléfono, junto con el detector, se presenta en la sección 8.8; en un teléfono de gama media no se
+midió.
 
 ## 5.2. Corte por silencio
 
-Una pausa breve puede ser una vacilación dentro de una misma frase. Si el sistema cierra el fragmento demasiado pronto,
-el reconocedor recibe menos contexto y puede separar una expresión que se entiende completa. Si espera demasiado, el
-texto llega más tarde.
-
-La configuración elegida cierra el fragmento cuando el valor cuadrático medio de la señal (RMS, por *root mean square*)
-permanece por debajo de 0,008 durante 0,8 s. Un ruido sostenido también puede superar ese umbral de energía. Por eso,
-antes de transcribir, Silero estima con un umbral de 0,5 qué bloques del fragmento contienen habla, y se descartan los
-fragmentos con actividad de voz insuficiente. El corte por energía se prefirió al corte por Silero porque produjo menos
-fragmentos y un error global menor en los diálogos guionados (sección 8.1).
-
-Los 0,8 s corresponden al cierre de un fragmento acústico. El armado de turnos puede reunir varios fragmentos antes de
-cerrar un turno de quien llama y consultar al detector. La sección 4.3 describe ese segundo cierre.
+El fragmento se cierra cuando el valor cuadrático medio de la señal (RMS, por *root mean square*) permanece por debajo
+de 0,008 durante 0,8 s. Como un ruido sostenido también puede superar ese umbral, antes de transcribir Silero estima
+con un umbral de 0,5 qué bloques contienen habla, y se descartan los fragmentos con actividad de voz insuficiente.
+Este corte se prefirió al de Silero porque partió menos las frases y dio un error menor en los diálogos guionados
+(sección 8.1). Es el cierre de un fragmento acústico; el cierre de un turno, que dispara la consulta al detector, se
+describe en la sección 4.3.
 
 ## 5.3. Modelos de lenguaje
 
@@ -1027,23 +1002,16 @@ parte de ellos.
 | RoBERTuito (Pérez et al., 2022) | Codificador preentrenado con texto en español de redes sociales | Clasificador de texto y, después, base del filtro previo | Como clasificador no veía la dirección de la conversación. Como filtro dejaba puntos ciegos. **Descartado** |
 | bge-reranker-v2-m3 (BAAI, s. f.) | Modelo que puntúa la afinidad entre dos textos | Detector sin entrenamiento, comparando la conversación con descripciones de estafa | Midió el tema de la conversación y no la intención. **Descartado** |
 
-En Gemma 4, la «E» del nombre indica parámetros efectivos. E2B tiene 5100 millones de parámetros si se cuentan las
-tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones. E4B tiene 8000 millones y
-usa unos 4500 millones (Gemma Team, Google DeepMind, 2026). Los dos se usaron con pesos cuantizados en la variante
-Q4_K_M, de unos 4 bits por valor, y sin ajustar sus parámetros con el corpus. Así cuantizado, el archivo del modelo
-que carga el teléfono pesa 5,49 GB con E4B y 3,50 GB con E2B. Ollama informa 6,6 GB para E4B porque suma un proyector
-de imagen y un modelo borrador para generación especulativa, que el detector no usa. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
-superó ese tope. La demostración y las pruebas posteriores ampliaron el contexto a 16 384
-tokens. Con el ritmo de las conversaciones de la prueba en el iPhone, de 300 a 450 tokens por minuto, ese contexto
-alcanza para más de media hora de conversación. Con ese valor no
-falló ninguna consulta, ni siquiera en las llamadas reales más largas, que se leyeron completas. Una consulta que
-supera el tope se registra como fallida (sección 4.4).
+En Gemma 4, la «E» del nombre indica parámetros efectivos: E2B tiene 5100 millones de parámetros si se cuentan las
+tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones, y E4B tiene 8000 millones y
+usa unos 4500 millones (Gemma Team, Google DeepMind, 2026). Los dos se usaron sin ajuste fino y con pesos cuantizados
+en la variante Q4_K_M, de unos 4 bits por valor. La ficha admite contextos de hasta 128 000 tokens. La evaluación
+final usó 4096, que solo una llamada real superó; la demostración y las pruebas posteriores usaron 16 384, que al
+ritmo de las conversaciones de la prueba en el iPhone, de 300 a 450 tokens por minuto, alcanza para más de media hora
+de conversación.
 
-La instrucción pide al modelo estimar el riesgo con el contexto disponible y los roles de los interlocutores. El valor
-generado se usa como puntaje operativo y se compara con el umbral de aviso. Ese valor no está calibrado como una
-probabilidad (sección 3.5): lo que se evalúa es la decisión que produce. El motivo se pide en una segunda consulta, solo
-al emitir el aviso, de modo que la explicación tenga un costo por llamada y el puntaje se obtenga con una salida corta
-en cada consulta.
+El riesgo que escribe el modelo se usa como puntaje operativo y se compara con el umbral de aviso. No está calibrado
+como una probabilidad (sección 3.5): lo que se evalúa es la decisión que produce.
 
 ## 5.4. Motores de inferencia
 
@@ -1060,14 +1028,9 @@ puntaje. La Tabla 5.3 resume los que se usaron.
 | `llama.cpp` (ggml-org, s. f.) | Biblioteca en C y C++ que ejecuta modelos en formato GGUF | Teléfonos Android e iOS | Compila para ambos sistemas sin depender de un servidor y permite medir el costo en el propio equipo |
 | Metal (Apple, s. f.) | Interfaz de Apple para cálculo en la GPU | iPhone, a través de `llama.cpp` | Aceleró la consulta unas 2,5 veces respecto de la CPU del mismo equipo |
 
-En todas las corridas se registraron el motor, su versión y sus parámetros, porque cambiarlos podía modificar el riesgo
-de algunas consultas aunque el modelo y la instrucción fueran los mismos (sección 7.7). Las consultas usaron temperatura
-cero y una semilla fija, para que la misma transcripción produjera la misma respuesta en el mismo entorno.
 
-Para reducir la demora en el teléfono se probó escribir de antemano el comienzo fijo de la respuesta y dejar que el
-modelo generara solo el número del riesgo. La comparación midió la latencia y verificó la posición del primer aviso
-sobre los mismos diálogos. La evaluación final, en cambio, mantuvo la salida cortada después del campo de riesgo. El
-cambio en el teléfono se estudió como una optimización del costo de ejecución.
+
+
 
 En el teléfono, el servidor de `llama.cpp` corre además con dos opciones distintas de las que trae por defecto: sin la
 caché de prompts en memoria, que al empezar una conversación guarda la anterior por si vuelve, y con un máximo de ocho
@@ -1092,11 +1055,7 @@ La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propó
 | Samsung Galaxy A56, gama media | Gemma 4 E2B con `llama.cpp` en la CPU | Medir el tiempo por consulta y explorar ajustes del motor |
 | iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; Parakeet junto con E2B y, en otro ensayo, junto con Gemma 4 E4B | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
 
-Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. Los primeros miden qué
-detecta el sistema y cuándo. Los segundos miden cuánto tarda y cuánta memoria ocupa. En la prueba combinada del iPhone,
-el reconocedor leyó audio preparado y el detector recibió las líneas de referencia al ritmo de ese audio. Esa
-disposición permitió medir la convivencia de los dos componentes con una carga comparable entre ensayos, aunque no
-reemplaza al recorrido completo, en el que el detector recibiría la transcripción del reconocedor.
+
 
 ## 5.6. Herramientas de desarrollo y datos
 
@@ -1106,9 +1065,7 @@ GitHub se usaron para versionar el código, los datos de evaluación y la docume
 mediante tickets y solicitudes de integración (sección 6.1). La evaluación final se ejecutó en Google Colab, con un
 cuaderno que fija la versión del código y comprueba la identidad de los conjuntos antes de correr.
 
-Como recursos de evaluación sobre texto se incorporaron dos conjuntos externos: KorCCVi, con transcripciones de estafas
-reales en coreano, y CallCenterEN, con llamadas legítimas de centros de atención en inglés. Su selección, traducción y
-uso se describen en la sección 6.3.3.
+
 
 ---
 
@@ -1122,16 +1079,12 @@ desarrollo guiaran el diseño mientras el conjunto reservado se mantenía fuera 
 
 ### 6.1.1. Trabajo iterativo y seguimiento por tickets
 
-Se adoptó una forma de trabajo ágil, con ciclos semanales. Los hitos agruparon resultados más amplios, como la primera
-integración o la evaluación final. Dentro de cada hito, el equipo dividió el trabajo en tickets de GitHub. Cada
-ticket describía un resultado observable y sus dependencias. Los integrantes tomaban tareas, trabajaban en ramas
-separadas y presentaban los cambios en solicitudes de integración para su revisión.
-
-Los resultados de una tarea podían cambiar el orden de las siguientes. Por ejemplo, la comparación con voces humanas
-motivó ensayos específicos de segmentación antes de cerrar la elección del reconocedor. Para que una decisión
-pudiera revisarse, se registraban las alternativas consideradas, la evidencia disponible y los límites de esa
-evidencia. Los experimentos conservaban sus entradas, parámetros y salidas de análisis en registros separados del
-seguimiento de tareas.
+Se adoptó una forma de trabajo ágil, con ciclos semanales e hitos que agruparon resultados más amplios, como la
+primera integración o la evaluación final. El trabajo se dividió en tickets de GitHub, cada uno con un resultado
+observable y sus dependencias; los cambios se hacían en ramas separadas y se integraban por solicitudes de revisión.
+Los resultados de una tarea podían cambiar el orden de las siguientes: por ejemplo, la comparación con voces humanas
+motivó ensayos de segmentación antes de cerrar la elección del reconocedor. Cada decisión registró las alternativas
+consideradas, la evidencia y sus límites, y cada experimento conservó sus entradas, parámetros y salidas.
 
 ### 6.1.2. Uso de asistentes de inteligencia artificial
 
@@ -1202,12 +1155,11 @@ para avisar que el código de retiro de un pedido se usa únicamente en el mostr
 aparece en la conversación, pero compartirlo por teléfono nunca forma parte del pedido. Estos casos se incluyeron
 para examinar si el detector distinguía el tema de la llamada de la acción que se le pedía a la persona.
 
-Al revisar la dirección de las llamadas, se observó que muchas legítimas del conjunto inicial eran iniciadas por
-la persona protegida, mientras que todas las estafas de ese conjunto eran entrantes. El origen de la llamada podía
-anticipar la clase. Para la vista principal se prepararon legítimas entrantes de números no agendados, con
-conversaciones de extensión similar y una tanda separada para la reserva. Las legítimas anteriores se conservaron
-para un análisis aparte. Este cambio redujo el desequilibrio en quién llamaba. La generación en tandas distintas y
-el estilo compartido por los casos sintéticos siguieron siendo fuentes posibles de sesgo.
+Las estafas del corpus son todas entrantes. Para que el origen de la llamada no anticipara la clase, las legítimas de
+la vista principal son entrantes de números no agendados, de extensión similar a las estafas, con una tanda separada
+para la reserva. Las legítimas anteriores, muchas iniciadas por la persona protegida, se conservaron para un análisis
+aparte. La generación en tandas distintas y el estilo compartido por los casos sintéticos siguen siendo fuentes
+posibles de sesgo.
 
 Los casos y sus variantes se organizaron por situación de origen y la evaluación comprobó la identidad de los
 archivos mediante huellas digitales. Las particiones comparten familias de escenarios y un enfoque de generación.
@@ -1237,10 +1189,8 @@ independientes por tanda y una tercera intervención en los desacuerdos pertinen
 fueron automatizadas. Las ventas de seguros y equipamiento médico que quedaron en la zona gris se informaron por
 separado.
 
-KorCCVi permitió observar la detección sobre estafas reales traducidas y CallCenterEN aportó una medida de falsas
-alarmas para un tipo de llamada comercial legítima. Se informaron con denominadores propios. Las traducciones y la
-asignación de hablantes introducen incertidumbre, especialmente porque el detector se consulta al intervenir quien
-llama. Ambos conjuntos conservan el contexto de sus países de origen.
+La traducción y la asignación de hablantes introducen incertidumbre, sobre todo porque el detector se consulta cuando
+interviene quien llama.
 
 ### 6.3.4. Anotación y medidas de detección
 
@@ -1320,23 +1270,18 @@ comprobó la identidad de los archivos de la reserva mediante huellas SHA-256. L
 conversación y por consulta. Esto permitió recalcular las métricas y distinguir una salida inválida de una consulta
 válida con riesgo bajo. Una consulta inválida se registró como fallo técnico y no produjo aviso.
 
-Un modelo de lenguaje no siempre da exactamente la misma respuesta ante la misma entrada. Con temperatura cero y
-semilla fija, la generación debería ser determinista, pero el resultado depende también de cómo se ejecutan los
-cálculos. Cambiar la cantidad de hilos, el tamaño de lote, el uso de la GPU o el orden en que se envían las consultas
-puede mover el riesgo, casi siempre en una décima. La explicación habitual es que cambia el orden de las operaciones
-en punto flotante, aunque no se aisló. Como el modelo escribe con frecuencia valores cercanos al umbral de 0,3, esa
-décima alcanza para que una llamada gane o pierda el aviso, o para que el aviso caiga en otra línea. En las pruebas,
-repetir la misma configuración del mismo modo y en el mismo entorno dio resultados parecidos, pero no idénticos: el
-riesgo cambió en unas pocas líneas y, con eso, el aviso de una o dos conversaciones. Al cambiar el motor, sus
-parámetros o la forma de correr, el riesgo cambió en más consultas.
+Con temperatura cero y semilla fija, la generación debería ser determinista, pero el riesgo también depende de cómo se
+ejecutan los cálculos: la cantidad de hilos, el tamaño de lote, el uso de la GPU o el orden en que se envían las
+consultas pueden moverlo, casi siempre en una décima. Como el modelo escribe con frecuencia valores cercanos al umbral
+de 0,3, esa décima alcanza para que una llamada gane o pierda el aviso, o para que el aviso caiga en otra línea
+(sección 8.9).
 
 Por eso se tomaron tres recaudos. El motor, su versión y sus parámetros se registraron como parte de la
 configuración. Las candidatas que podían definir una decisión se corrieron más de una vez. Y una diferencia de uno o
 dos casos entre configuraciones corridas en la misma sesión se trató como ruido y no como mejora. La sección 8.9 cuantifica cuánto variaron las
 cifras entre corridas.
 
-En las pruebas de voz se conservaron las salidas de
-la comparación con diálogos guionados. Los capítulos 8 y 9 muestran los resultados en las condiciones en que se obtuvieron.
+
 
 ## 6.4. Pruebas y verificación del software
 
@@ -1348,9 +1293,7 @@ respuestas simuladas del servidor para poder provocar errores de formato y verif
 
 Se hicieron pruebas de humo con pocas entradas para confirmar que los componentes ejecutaban el recorrido previsto
 y entregaban resultados analizables. Antes de la evaluación final se ensayó el flujo completo de armado de conjuntos,
-ejecución y análisis con una reserva ficticia y un servidor simulado. Las pruebas de software verificaron el
-comportamiento del procedimiento. Las mediciones sobre datos y equipos reales se hicieron en los ensayos descritos
-en los capítulos 8 y 9.
+ejecución y análisis con una reserva ficticia y un servidor simulado. 
 
 ## 6.5. Grabaciones y tratamiento de datos
 
