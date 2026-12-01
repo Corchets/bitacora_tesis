@@ -81,6 +81,11 @@ under the test conditions.
 
 - [Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso](#42-vista-general).
 - [Figura 4.2. Una llamada en el tiempo](#43-recorrido-de-una-llamada-en-el-tiempo).
+- [Figura 4.3. Pestaña Llamada en vivo, antes de iniciar una llamada](#48-interfaz-del-prototipo).
+- [Figura 4.4. Pestaña Llamada en vivo, después de un aviso](#48-interfaz-del-prototipo).
+- [Figura 4.5. Vista de presentación de la misma llamada](#48-interfaz-del-prototipo).
+- [Figura 4.6. Pestaña Historial, con llamadas de prueba guardadas](#48-interfaz-del-prototipo).
+- [Figura 4.7. Pestaña Probar el ASR](#48-interfaz-del-prototipo).
 - [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
 - [Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo](#83-tamaño-y-elección-del-modelo).
 - [Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso](#87-cuándo-consultar-y-con-qué-umbral).
@@ -924,8 +929,9 @@ compara los tres.
 | Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
 
 En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo no
-siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que la demostración y las mediciones en
-teléfonos usan Gemma 4 E2B, el modelo con que se fijó la configuración (sección 4.4). Las demás diferencias están en
+siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que las mediciones en teléfonos usan Gemma
+4 E2B, el modelo con que se fijó la configuración (sección 4.4). La demostración usa E4B por defecto y permite elegir
+E2B en computadoras con menos memoria (sección 4.8). Las demás diferencias están en
 el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
 cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
 espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
@@ -965,6 +971,80 @@ se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y
 | Usar el mismo modelo de lenguaje como reconocedor de voz | Transcribió peor, perdió cifras dictadas y fue más lento que Parakeet TDT 0.6B v3. | Sección 8.1 |
 | Que el modelo escuche el audio directamente | Una llamada de varios minutos no entra en su contexto, y sin transcripción no hay motivo ni registro para medir. No se midió. | Capítulo 11 |
 | Un modelo de mayor escala consultado por API | La transcripción saldría del teléfono, el detector dependería de la red y cada consulta tendría un costo. Contradice el requisito de procesamiento local. | Sección 8.10 |
+
+## 4.8. Interfaz del prototipo
+
+La demostración tiene una interfaz web que se abre en el navegador de la computadora donde corre el servidor. Sirve
+para operar la llamada de prueba, seguir qué decide el detector en cada turno y mostrar el aviso como lo vería la
+persona protegida. Tiene tres pestañas, Llamada en vivo, Probar el ASR e Historial, y una vista de presentación. Las
+capturas de esta sección se tomaron con Gemma 4 E4B, el detector que la interfaz usa por defecto. También se puede
+elegir Gemma 4 E2B, más liviano, para computadoras con menos memoria, o las reglas de palabras clave como respaldo sin
+modelo.
+
+**Configuración de la llamada.** La Figura 4.3 muestra la pestaña Llamada en vivo antes de empezar. Arriba se elige de
+dónde sale el audio de cada interlocutor: una llamada de ejemplo grabada, la pestaña de Chrome con una videollamada de
+Meet o WhatsApp Web, una aplicación de escritorio o el micrófono de la computadora. También se eligen el reconocedor,
+el detector y el corte de silencio. A la derecha, el panel indica qué detector está en uso, el riesgo de la última
+consulta con su evolución en el tiempo y las demoras de cada etapa.
+
+**Figura 4.3**
+
+*Pestaña Llamada en vivo, antes de iniciar una llamada*
+
+![](captura-4-3-panel.png){width=100%}
+
+**Durante la llamada.** La Figura 4.4 muestra la misma pestaña después de un aviso, en la llamada de ejemplo de robo
+de la cuenta de WhatsApp. La franja roja es el aviso: dice que puede tratarse de una estafa y muestra el motivo que
+generó el modelo, la frase de quien llama que lo respalda y el momento de la llamada en que apareció. Debajo, la
+transcripción presenta cada frase con su canal. En las frases de quien llama se ve el riesgo de cada consulta y si se
+emitió el aviso. Después del primer aviso el detector no se vuelve a consultar, y las frases siguientes quedan marcadas
+como posteriores al aviso.
+
+**Figura 4.4**
+
+*Pestaña Llamada en vivo, después de un aviso*
+
+![](captura-4-4-llamada.png){width=100%}
+
+*Nota.* La captura se tomó en una computadora con 8 GB de memoria, donde Gemma 4 E4B y el reconocedor no entran juntos
+y cada consulta tardó más de dos minutos. Por eso el aviso figura a los 81,6 s de una llamada de 22 s. Las demoras de
+la imagen describen ese equipo y no la latencia del sistema, que se presenta en las secciones 8.8 y 9.5.
+
+**Vista de presentación.** La Figura 4.5 muestra la misma llamada como la vería alguien desde afuera: el teléfono de
+quien llama a la izquierda, el de la persona protegida a la derecha y el diálogo en el centro. El aviso aparece en el
+teléfono de la persona protegida, con el motivo, la cita y los botones para silenciarlo o cerrarlo. Es una
+aproximación a lo que mostraría la integración en el teléfono (sección 4.6), no la interfaz de un producto.
+
+**Figura 4.5**
+
+*Vista de presentación de la misma llamada*
+
+![](captura-4-5-presentacion.png){width=100%}
+
+**Historial.** La Figura 4.6 muestra la pestaña Historial. Cada llamada de prueba queda guardada con su duración, el
+detector y el modelo usados, el corte de silencio, el riesgo máximo y el momento del aviso. Desde ahí se pueden
+comparar dos llamadas o borrar pruebas, y cada llamada guardada se puede volver a medir con la reproducción
+(sección 4.6).
+
+**Figura 4.6**
+
+*Pestaña Historial, con llamadas de prueba guardadas*
+
+![](captura-4-6-historial.png){width=100%}
+
+*Nota.* Las dos llamadas de arriba se corrieron con Gemma 4 E4B y las dos de abajo con Gemma 4 E2B, en la misma
+computadora de 8 GB de la Figura 4.4.
+
+**Probar el reconocedor.** La Figura 4.7 muestra la pestaña Probar el ASR, que transcribe solo el micrófono, sin
+detector. Sirve para ajustar el corte de silencio y el umbral de volumen antes de una llamada. El medidor muestra el
+volumen de la voz frente al umbral y cuánto silencio falta para cerrar la frase, y el texto aparece en gris mientras
+se habla y queda fijo cuando la frase se cierra.
+
+**Figura 4.7**
+
+*Pestaña Probar el ASR*
+
+![](captura-4-7-probar-asr.png){width=100%}
 
 ---
 
