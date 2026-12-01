@@ -19,7 +19,7 @@ author:
 
 # Resumen
 
-> **Estado: propuesta sin discutir.** El resumen se revisará con los capítulos de resultados y conclusiones.
+
 
 Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
@@ -32,18 +32,18 @@ español con escenarios argentinos, reservadas durante el desarrollo, y transcri
 de dos orígenes. Se midió si el primer aviso llegaba antes del primer pedido riesgoso y del primer cumplimiento
 observable, y se comparó el detector con reglas de palabras clave y con una variante del detector.
 
-> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
-
 En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
-avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
-configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
-la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó. Las reglas de palabras clave avisaron en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
-de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
-se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
-memoria de los componentes en teléfonos. En un teléfono de gama alta, con el reconocedor ejecutándose a la vez, el
-modelo adoptado respondió en alrededor de un segundo por turno, más lento que el modelo más chico, y solo después de
-limitar la memoria que reserva el motor de inferencia. Los resultados caracterizan el compromiso entre anticipación y
-falsas alarmas en las condiciones de ensayo.
+con Gemma 4 E4B avisó en 88 de 100 estafas. En 71 de las 80 que tenían un pedido riesgoso, el aviso llegó a más tardar
+en la línea del pedido, y en 52, antes. Emitió falsas alarmas en 14 de 56 llamadas legítimas. Con Gemma 4 E2B, el
+modelo con que se fijó la configuración, había avisado en 73 de 100 estafas. Las reglas de palabras clave avisaron en
+casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones de llamadas reales, el
+detector avisó en las 33 estafas, pero también en 17 de 33 llamadas legítimas de un centro de atención: las
+conversaciones generadas subestiman las falsas alarmas. Por separado, se demostró el recorrido desde el audio hasta el
+aviso en una llamada por internet y se midió el sistema en teléfonos. En un teléfono de gama alta, con el reconocedor
+ejecutándose a la vez, el modelo adoptado respondió en alrededor de un segundo por turno, después de limitar la
+memoria que reserva el motor de inferencia; en uno de gama media, ninguna variante respondió a tiempo. Un modelo
+pequeño ejecutado en el teléfono puede avisar antes del pedido en la mayoría de las estafas de los tipos estudiados;
+el límite principal está en las falsas alarmas con llamadas reales.
 
 
 # Abstract
@@ -59,15 +59,17 @@ Argentine scenarios, held out during development, and translated transcripts of 
 measured whether the first warning came before the first risky request and the first observable instance of
 compliance, and compared the detector with keyword rules and with an alternative detector configuration.
 
-On the held-out set of synthetic conversations, which were not used during development, the detector warned in almost
-nine out of ten scams and raised false alarms in one out of four legitimate calls. The configuration was first
-evaluated with Gemma 4 E2B, which warned in about three out of four scams. The next model in the same family, with the
-rest of the configuration unchanged, warned in more scams and was adopted. The keyword rules warned in almost the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
-false alarms than on synthetic ones. In separate tests, the path from audio to warning was demonstrated on an internet
-call, and the latency and memory use of the components were measured on smartphones. On a high-end phone, with the
-speech recogniser running at the same time, the adopted model answered in about one second per turn, slower than
-the smaller model, and only after limiting the memory reserved by the inference engine. The results characterise the
-trade-off between early warnings and false alarms under the test conditions.
+On the held-out set of synthetic conversations, which were not used during development, the detector with Gemma 4 E4B
+warned in 88 of 100 scams. In 71 of the 80 that contained a risky request, the warning came no later than the line of
+the request, and in 52, before it. It raised false alarms in 14 of 56 legitimate calls. With Gemma 4 E2B, the model
+used to fix the configuration, it had warned in 73 of 100 scams. The keyword rules warned in almost the same scams,
+but also in most legitimate calls. On transcripts of real calls, the detector warned in all 33 scams, but also in 17
+of 33 legitimate call-centre calls: generated conversations underestimate false alarms. In separate tests, the path
+from audio to warning was demonstrated on an internet call and the system was measured on smartphones. On a high-end
+phone, with the speech recogniser running at the same time, the adopted model answered in about one second per turn,
+after limiting the memory reserved by the inference engine; on a mid-range phone, no variant answered in time. A small
+model running on the phone can warn before the request in most scams of the types studied; the main limitation lies in
+false alarms on real calls.
 
 ## Índice de figuras {.unlisted .unnumbered}
 
