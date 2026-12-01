@@ -25,6 +25,9 @@ if [ ! -d "$ORT" ]; then
         curl -sSLO https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.28.2/onnxruntime-ios-static-xcframework-1.28.2.xcframework.zip &&
         unzip -q onnxruntime-ios-static-xcframework-1.28.2.xcframework.zip && rm onnxruntime-ios-static-xcframework-1.28.2.xcframework.zip)
 fi
+# Como build-ios-no-tts.sh: sin estas dos variables, el cmake de sherpa intenta bajar onnxruntime y para iOS no sabe
+# (2026-11-30: «Only support Linux, macOS, Windows, and Android at present»).
+SHERPA_ONNXRUNTIME_LIB_DIR="$ORT/ios-arm64" SHERPA_ONNXRUNTIME_INCLUDE_DIR="$ORT/ios-arm64/onnxruntime.framework/Headers" \
 cmake -S "$SH" -B "$SH/build-ios/build/os64" -DCMAKE_TOOLCHAIN_FILE="$SH/toolchains/ios.toolchain.cmake" \
     -DPLATFORM=OS64 -DENABLE_BITCODE=0 -DENABLE_ARC=1 -DENABLE_VISIBILITY=0 -DDEPLOYMENT_TARGET=16.4 \
     -DCMAKE_INSTALL_PREFIX="$SH/build-ios/install" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \

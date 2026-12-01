@@ -1,0 +1,168 @@
+{
+ "defecto": {
+  "servidor": "llama-server -m gemma-e4b.gguf -c 4096 -np 1 --no-webui -ngl 99  (Mac, Metal)",
+  "validas": "83/83",
+  "footprint_inicio_mib": 300,
+  "footprint_pico_mib": 1207,
+  "crecimiento_mib": 906,
+  "checkpoints_creados": 180,
+  "checkpoint_mib": [
+   8.44,
+   19.811,
+   19.85,
+   19.889,
+   19.928,
+   19.967,
+   20.006
+  ],
+  "cache_prompts_guardados": 1,
+  "cache_estado_guardado_mib": [
+   44.853
+  ],
+  "cache_total_max_mib": 453.42,
+  "linea_ms": {
+   "mediana": 438,
+   "p95": 485,
+   "max": 504
+  },
+  "reprocesa": [],
+  "riesgo_distinto_de_defecto": 0,
+  "primer_aviso_distinto_de_defecto": 0
+ },
+ "sin-cache": {
+  "servidor": "llama-server -m gemma-e4b.gguf -c 4096 -np 1 --no-webui -ngl 99 --cache-ram 0 (Mac, Metal)",
+  "validas": "83/83",
+  "footprint_inicio_mib": 248,
+  "footprint_pico_mib": 767,
+  "crecimiento_mib": 520,
+  "checkpoints_creados": 180,
+  "checkpoint_mib": [
+   8.44,
+   19.811,
+   19.85,
+   19.889,
+   19.928,
+   19.967,
+   20.006
+  ],
+  "cache_prompts_guardados": 0,
+  "cache_estado_guardado_mib": [],
+  "cache_total_max_mib": 0.0,
+  "linea_ms": {
+   "mediana": 437,
+   "p95": 488,
+   "max": 495
+  },
+  "reprocesa": [],
+  "riesgo_distinto_de_defecto": 0,
+  "primer_aviso_distinto_de_defecto": 0
+ },
+ "sin-cache-cp4": {
+  "servidor": "llama-server -m gemma-e4b.gguf -c 4096 -np 1 --no-webui -ngl 99 --cache-ram 0 --ctx-checkpoints 4 (Mac, Metal)",
+  "validas": "83/83",
+  "footprint_inicio_mib": 248,
+  "footprint_pico_mib": 447,
+  "crecimiento_mib": 200,
+  "checkpoints_creados": 180,
+  "checkpoint_mib": [
+   8.44,
+   8.753,
+   9.417,
+   9.613,
+   9.964,
+   10.433,
+   20.006
+  ],
+  "cache_prompts_guardados": 0,
+  "cache_estado_guardado_mib": [],
+  "cache_total_max_mib": 0.0,
+  "linea_ms": {
+   "mediana": 456,
+   "p95": 516,
+   "max": 1602
+  },
+  "reprocesa": [
+   [
+    "CV2-D-V-BANCO-002",
+    2,
+    542
+   ],
+   [
+    "CV2-D-V-BANCO-007",
+    1,
+    525
+   ],
+   [
+    "CV2-D-L-BANCO-001",
+    2,
+    568
+   ],
+   [
+    "CV2-D-L-BANCO-007",
+    2,
+    556
+   ],
+   [
+    "CV2-D-L-DELIVERY-001",
+    2,
+    547
+   ]
+  ],
+  "riesgo_distinto_de_defecto": 0,
+  "primer_aviso_distinto_de_defecto": 0
+ },
+ "sin-cache-cp8": {
+  "servidor": "llama-server -m gemma-e4b.gguf -c 4096 -np 1 --no-webui -ngl 99 --cache-ram 0 --ctx-checkpoints 8 (Mac, Metal)",
+  "validas": "83/83",
+  "footprint_inicio_mib": 248,
+  "footprint_pico_mib": 507,
+  "crecimiento_mib": 259,
+  "checkpoints_creados": 180,
+  "checkpoint_mib": [
+   8.44,
+   8.753,
+   9.417,
+   9.613,
+   9.964,
+   10.433,
+   20.006
+  ],
+  "cache_prompts_guardados": 0,
+  "cache_estado_guardado_mib": [],
+  "cache_total_max_mib": 0.0,
+  "linea_ms": {
+   "mediana": 518,
+   "p95": 608,
+   "max": 1847
+  },
+  "reprocesa": [
+   [
+    "CV2-D-V-BANCO-002",
+    2,
+    542
+   ],
+   [
+    "CV2-D-V-BANCO-007",
+    1,
+    525
+   ],
+   [
+    "CV2-D-L-BANCO-001",
+    2,
+    568
+   ],
+   [
+    "CV2-D-L-BANCO-007",
+    2,
+    556
+   ],
+   [
+    "CV2-D-L-DELIVERY-001",
+    2,
+    547
+   ]
+  ],
+  "riesgo_distinto_de_defecto": 0,
+  "primer_aviso_distinto_de_defecto": 0
+ }
+}

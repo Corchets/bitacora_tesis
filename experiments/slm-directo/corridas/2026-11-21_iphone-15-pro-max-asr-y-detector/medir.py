@@ -10,6 +10,12 @@ lanza la app y copia los archivos por la red. Con cable (sin `--ip`): 127.0.0.1 
     python3 -I medir.py asr-y-detector --asr --ip IP --dispositivo UDID --bundle ID.DE.LA.APP -- -ngl 99
     python3 -I medir.py solo-detector --ip IP --dispositivo UDID --bundle ID.DE.LA.APP -- -ngl 99
 
+Sin `--modelo-archivo`, `--modelo`, `--consulta` ni `--carpeta`, la pasada es la de esta carpeta (E2B en `gemma.gguf`,
+14 tokens). Para la medición de E4B del 2026-11-30, con solo el número (ADR 0009):
+
+    python3 -I medir.py asr-e4b --asr --consulta numero --modelo-archivo gemma-e4b.gguf --modelo gemma4:e4b-it-q4_K_M \
+        --carpeta ../2026-11-30_gemma4-e4b-iphone --ip IP --dispositivo UDID --bundle ID.DE.LA.APP -- -ngl 99
+
 Con `--local ASR_MAC` no toca el teléfono: prueba en seco con un `llama-server` ya levantado en la Mac en el puerto
 18080 y el binario `asr-mac` (app/asr_mac.cpp) corriendo el ASR en la Mac.
 """
@@ -48,15 +54,19 @@ def main():
     p.add_argument("--local", metavar="ASR_MAC", help="prueba en seco en la Mac con este binario de asr-mac")
     p.add_argument("--audio", help="con --local: el WAV")
     p.add_argument("--modelos", help="con --local: la carpeta de modelos del ASR")
+    p.add_argument("--modelo-archivo", default="gemma.gguf", help="el GGUF en Documents/ del teléfono")
+    p.add_argument("--modelo", help="nombre del modelo, para el manifiesto (por defecto, el de ejecutar_agenda.py)")
+    p.add_argument("--consulta", choices=("chat", "numero"), default="chat")
+    p.add_argument("--carpeta", type=Path, default=AQUI, help="dónde queda <etiqueta>/")
     argv = sys.argv[1:]
     corte = argv.index("--") if "--" in argv else len(argv)
     a = p.parse_args(argv[:corte])
     extra = argv[corte + 1:]
-    destino = AQUI / a.etiqueta
+    destino = a.carpeta.resolve() / a.etiqueta
     if destino.exists():
         raise SystemExit(f"{destino} ya existe")
     host = "0.0.0.0" if a.ip else "127.0.0.1"
-    servidor = ["-m", "gemma.gguf", "--host", host, "--port", str(PUERTO), "-c", "4096", "-np", "1", "--no-webui",
+    servidor = ["-m", a.modelo_archivo, "--host", host, "--port", str(PUERTO), "-c", "4096", "-np", "1", "--no-webui",
                 *extra]
     base = f"http://{a.ip or '127.0.0.1'}:{PUERTO}"
     inicio = round(time.time() + a.margen, 3)
@@ -66,7 +76,7 @@ def main():
     procesos = []
     if a.local:
         if a.asr:
-            procesos.append(subprocess.Popen([a.local, a.audio, a.modelos, str(inicio), str(AQUI / f".{a.etiqueta}-asr.jsonl")]))
+            procesos.append(subprocess.Popen([a.local, a.audio, a.modelos, str(inicio), str(destino.parent / f".{a.etiqueta}-asr.jsonl")]))
     else:
         entorno = {"ASR_WAV": "audio.wav", "ASR_MODELOS": "asr", "ASR_INICIO": str(inicio)} if a.asr else {}
         lanzada = devicectl("device", "process", "launch", "--device", a.dispositivo, "--terminate-existing",
@@ -96,10 +106,12 @@ def main():
             time.sleep(0.2)
         medir["health_ida_y_vuelta_ms"] = {"mediana": round(statistics.median(ida_y_vuelta), 1),
                                            "max": round(max(ida_y_vuelta), 1)}
-        log = AQUI / f".{a.etiqueta}-ejecucion.log"
+        log = destino.parent / f".{a.etiqueta}-ejecucion.log"
         with log.open("w", encoding="utf-8") as f:
             r = subprocess.run([sys.executable, "-I", str(AQUI / "ejecutar_agenda.py"), "--inicio", str(inicio),
-                                "--salida", str(destino), "--base", base, "--servidor", medir["servidor"]],
+                                "--salida", str(destino), "--base", base, "--servidor", medir["servidor"],
+                                *(["--consulta", a.consulta] if a.consulta != "chat" else []),
+                                *(["--modelo", a.modelo] if a.modelo else [])],
                                stdout=f, stderr=subprocess.STDOUT)
         medir["salida_ejecutor"] = r.returncode
         destino.mkdir(exist_ok=True)
@@ -113,7 +125,7 @@ def main():
             else:
                 proceso.wait()
     if a.local and a.asr:
-        (AQUI / f".{a.etiqueta}-asr.jsonl").rename(destino / "asr.jsonl")
+        (destino.parent / f".{a.etiqueta}-asr.jsonl").rename(destino / "asr.jsonl")
     if not a.local:
         for nombre in ("recursos.log", "runtime.log", *(["asr.jsonl"] if a.asr else [])):
             devicectl("device", "copy", "from", "--device", a.dispositivo, "--domain-type", "appDataContainer",

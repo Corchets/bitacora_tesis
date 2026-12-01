@@ -5,6 +5,12 @@ Como `medir.py` del 2026-11-20, pero sin cable (`--host 0.0.0.0` y la IP del tel
 
     python3 medir_iphone.py iphone-hoy-1 --consulta chat --ip IP --dispositivo UDID --bundle ID.DE.LA.APP
     python3 medir_iphone.py iphone-numero --consulta numero --ip IP --dispositivo UDID --bundle ID.DE.LA.APP
+
+Sin `--modelo-archivo`, `--modelo` ni `--carpeta`, la corrida es la de esta carpeta (E2B en `gemma.gguf`). Para otro
+GGUF copiado al teléfono (2026-11-30, E4B):
+
+    python3 medir_iphone.py e4b-1 --consulta numero --modelo-archivo gemma-e4b.gguf --modelo gemma4:e4b-it-q4_K_M \
+        --carpeta ../2026-11-30_gemma4-e4b-iphone --ip IP --dispositivo UDID --bundle ID.DE.LA.APP
 """
 import argparse
 import importlib.util
@@ -23,9 +29,10 @@ _spec = importlib.util.spec_from_file_location(
 anterior = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(anterior)
 devicectl, PUERTO, CONVERSACIONES = anterior.devicectl, anterior.PUERTO, anterior.CONVERSACIONES
-# El ejecutor tiene la dirección fija en `BASE`: se la cambia este arranque, sin tocar el archivo.
+MODELO = "gemma4:e2b-it-q4_K_M"  # el `MODELO` de correr_android_latencia.py: lo que se anota en el manifiesto
+# El ejecutor tiene la dirección y el modelo fijos en `BASE` y `MODELO`: los cambia este arranque, sin tocar el archivo.
 ARRANQUE = "import sys; sys.path.insert(0, sys.argv[1]); import correr_android_latencia as c; c.BASE = sys.argv[2]; " \
-           "sys.argv = sys.argv[2:]; c.main()"
+           "c.MODELO = sys.argv[3]; sys.argv = sys.argv[3:]; c.main()"
 
 
 def main():
@@ -35,11 +42,14 @@ def main():
     p.add_argument("--ip", required=True)
     p.add_argument("--dispositivo", required=True)
     p.add_argument("--bundle", required=True)
+    p.add_argument("--modelo-archivo", default="gemma.gguf", help="el GGUF en Documents/ del teléfono")
+    p.add_argument("--modelo", default=MODELO, help="nombre del modelo, para el manifiesto")
+    p.add_argument("--carpeta", type=Path, default=AQUI, help="dónde queda <etiqueta>/")
     a = p.parse_args()
-    destino = AQUI / a.etiqueta
+    destino = a.carpeta.resolve() / a.etiqueta
     if destino.exists():
         raise SystemExit(f"{destino} ya existe")
-    servidor = ["-m", "gemma.gguf", "--host", "0.0.0.0", "--port", str(PUERTO), "-c", "4096", "-np", "1", "--no-webui",
+    servidor = ["-m", a.modelo_archivo, "--host", "0.0.0.0", "--port", str(PUERTO), "-c", "4096", "-np", "1", "--no-webui",
                 "-ngl", "99"]
     base = f"http://{a.ip}:{PUERTO}"
     medir = {"servidor": " ".join(["llama-server", *servidor]), "consulta": a.consulta, "conexion": "wifi"}
@@ -70,9 +80,9 @@ def main():
         time.sleep(0.2)
     medir["health_ida_y_vuelta_ms"] = {"mediana": round(statistics.median(ida_y_vuelta), 1),
                                        "max": round(max(ida_y_vuelta), 1)}
-    log = AQUI / f".{a.etiqueta}-ejecucion.log"
+    log = destino.parent / f".{a.etiqueta}-ejecucion.log"
     with log.open("w", encoding="utf-8") as f:
-        r = subprocess.run([sys.executable, "-c", ARRANQUE, str(SLM), base, "--conversaciones", str(CONVERSACIONES),
+        r = subprocess.run([sys.executable, "-c", ARRANQUE, str(SLM), base, a.modelo, "--conversaciones", str(CONVERSACIONES),
                             "--salida", str(destino), "--prompt", "c-consejos-corte-riesgo", "--consulta", a.consulta,
                             "--prefijo", "salto", "--servidor", medir["servidor"] + " (iPhone 15 Pro Max, Wi-Fi)"],
                            cwd=SLM, stdout=f, stderr=subprocess.STDOUT)
