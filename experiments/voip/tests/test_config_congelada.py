@@ -64,7 +64,7 @@ class TestFlags(unittest.TestCase):
     def test_por_defecto_es_la_configuracion_congelada(self):
         a = args_servidor()
         self.assertEqual((a.detector, a.modelo, a.prompt, a.hablantes, a.disparo, a.solo_otra),
-                         ("slm", "gemma4:e2b-it-q4_K_M", PROMPT, "rol", "turno", True))
+                         ("slm", "gemma4:e4b-it-q4_K_M", PROMPT, "rol", "turno", True))
 
     def test_la_variante_de_la_prueba_de_sensibilidad_es_un_flag(self):
         for variante in ("c-ancla-corte-riesgo", "c-premisa-corte-riesgo", "c-sin-freno-corte-riesgo"):

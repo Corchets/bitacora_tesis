@@ -21,6 +21,62 @@ author:
 > sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
 > El resumen se revisará con los capítulos de resultados y conclusiones.
 
+# Resumen
+
+Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
+riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
+una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
+
+Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
+consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
+alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
+seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
+en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
+reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
+observable, cuando correspondía.
+
+> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
+
+En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
+avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
+configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
+la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó, aunque se eligió
+después de consultar la reserva. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
+asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
+de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
+se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
+memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
+resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
+
+
+# Abstract
+
+A vishing warning can help the person answering a call if it appears before they comply with a risky request. This
+study examined when an incremental detector can warn of a potential scam in a Spanish-language call and how often it
+issues warnings in legitimate calls.
+
+The prototype transcribes audio with Parakeet TDT 0.6B v3 and estimates risk with Gemma 4 E4B. At the end of each
+caller turn, the detector queries the model with the conversation so far. When the score reaches the threshold, it
+issues a warning and generates a reason. The final evaluation compared the selected configuration with keyword rules
+and with an alternative detector configuration. It used written Spanish-language conversations based on Argentine
+scenarios, held out during development, and translated transcripts of real calls from two sources. Where applicable,
+the first warning was located relative to the first risky request and the first observable instance of compliance.
+
+On the held-out set of synthetic conversations, which were not used during development, the detector warned in almost
+nine out of ten scams and raised false alarms in one out of four legitimate calls. The configuration was first
+evaluated with Gemma 4 E2B, which warned in about three out of four scams. The next model in the same family, with the
+rest of the configuration unchanged, warned in more scams and was adopted, although it was chosen after the held-out
+set had been used. As a baseline, a rule-based detector that warns when scam-related keywords appear warned in almost
+the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
+false alarms than on synthetic ones. In separate tests, the path from audio to warning was demonstrated on an internet
+call, and the latency and memory use of the components were measured on smartphones with Gemma 4 E2B; the adopted
+model was not measured on a phone. The results characterise the trade-off between early warnings and false alarms
+under the test conditions.
+
+# Agradecimientos
+
+> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
+
 ## Índice de figuras {.unlisted .unnumbered}
 
 - [Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso](#42-vista-general).
@@ -67,38 +123,6 @@ author:
 - [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B](#97-pruebas-posteriores-a-la-evaluación).
 - [Tabla 10.1. Objetivos específicos, qué se hizo y en qué medida se cumplieron](#102-cumplimiento-de-los-objetivos).
 - [Tabla 11.1. Hoja de ruta de las mejoras, por horizonte y por dependencia](#117-hoja-de-ruta).
-
-# Resumen
-
-Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
-riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
-una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
-
-Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
-consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
-alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
-seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
-en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
-reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
-observable, cuando correspondía.
-
-> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
-
-En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
-avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
-configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
-la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó, aunque se eligió
-después de consultar la reserva. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
-asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
-de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
-se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
-memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
-resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
-
-
-# Agradecimientos
-
-> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
 
 # Lista de siglas y símbolos
 

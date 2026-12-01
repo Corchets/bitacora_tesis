@@ -34,6 +34,43 @@ ESTILO_PDF = """
 #show heading.where(level: 1): it => { pagebreak(weak: true); it }
 """
 
+# Encabezado y pie de página del formato UNSTA, en todas las páginas menos la carátula. Encabezado: el nombre
+# abreviado del proyecto a la izquierda y el logo de la UNSTA a la derecha. Pie: «Proyecto Final Integrador», el año y
+# el número de página.
+NOMBRE_ABREVIADO = "Detección incremental de vishing"
+ENCABEZADO_PDF = """
+#set page(
+  header: context {
+    if counter(page).get().first() > 1 {
+      set text(size: 9pt, fill: luma(90))
+      grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
+        [NOMBRE], image("LOGO", height: 0.9cm))
+      v(-0.2cm)
+      line(length: 100%, stroke: 0.4pt + luma(170))
+    }
+  },
+  footer: context {
+    if counter(page).get().first() > 1 {
+      set text(size: 9pt, fill: luma(90))
+      line(length: 100%, stroke: 0.4pt + luma(170))
+      v(-0.1cm)
+      grid(columns: (1fr, 1fr, 1fr), align: (left, center, right),
+        [Proyecto Final Integrador], [2026], counter(page).display())
+    }
+  },
+)
+"""
+
+# El índice general va después del resumen y del abstract, junto con los de figuras y tablas.
+INDICE_PDF = "```{=typst}\n#outline(title: [Índice general], depth: 2)\n```\n\n"
+INDICE_WORD = """```{=openxml}
+<w:p><w:pPr><w:pStyle w:val="TOCHeading"/></w:pPr><w:r><w:t>Índice general</w:t></w:r></w:p>
+<w:p><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve">TOC \\o "1-2" \\h \\z \\u</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Actualizá el índice (clic derecho, Actualizar campo).</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>
+```
+
+"""
+MARCA_INDICES = "## Índice de figuras"
+
 SALTO_PAGINA_WORD = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
 
 MARCAS = ("> **Estado: propuesta sin discutir.**", "> **Corregir:**", "> **Falta fuente:**", "> **Nota de edición.**")
@@ -108,19 +145,22 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         texto = dibujar_mermaid(texto, Path(tmp))
         fuente = Path(tmp) / "informe.md"
-        fuente.write_text(rotulos_pegados(texto), encoding="utf-8")
+        if texto.count(MARCA_INDICES) != 1:
+            sys.exit(f"No encuentro «{MARCA_INDICES}» en el informe: ahí va el índice general.")
+        fuente.write_text(rotulos_pegados(texto.replace(MARCA_INDICES, INDICE_PDF + MARCA_INDICES)), encoding="utf-8")
         fuente_word = Path(tmp) / "informe-word.md"
-        fuente_word.write_text(texto, encoding="utf-8")
+        fuente_word.write_text(texto.replace(MARCA_INDICES, INDICE_WORD + MARCA_INDICES), encoding="utf-8")
         comun = [
-            "pandoc", str(fuente), "--from", "markdown+gfm_auto_identifiers", "--toc", "--toc-depth=2",
-            "--resource-path", str(AQUI), "--metadata", "lang=es-AR", "--metadata", "toc-title=Índice general",
+            "pandoc", str(fuente), "--from", "markdown+gfm_auto_identifiers",
+            "--resource-path", str(AQUI), "--metadata", "lang=es-AR",
         ]
         pdf, docx = SALIDA / f"{nombre}.pdf", SALIDA / f"{nombre}.docx"
         estilo = Path(tmp) / "estilo.typ"
-        estilo.write_text(ESTILO_PDF, encoding="utf-8")
+        encabezado = ENCABEZADO_PDF.replace("NOMBRE", NOMBRE_ABREVIADO).replace("LOGO", str(AQUI / "logo-unsta.png"))
+        estilo.write_text(ESTILO_PDF + encabezado, encoding="utf-8")
         subprocess.run(
-            comun + ["--pdf-engine=typst", "-V", "papersize=a4", "-V", "fontsize=11pt", "-V", "margin.x=2.5cm",
-                     "-V", "margin.y=2.5cm", "-H", str(estilo), "-o", str(pdf)],
+            comun + ["--pdf-engine=typst", "--pdf-engine-opt=--root=/", "-V", "papersize=a4", "-V", "fontsize=11pt",
+                     "-V", "margin.x=2.5cm", "-V", "margin.y=2.5cm", "-H", str(estilo), "-o", str(pdf)],
             check=True,
         )
         salto = Path(tmp) / "salto.xml"
