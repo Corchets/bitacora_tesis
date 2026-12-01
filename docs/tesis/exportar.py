@@ -37,7 +37,7 @@ ESTILO_PDF = """
 # Encabezado y pie de página del formato UNSTA, en todas las páginas menos la carátula. Encabezado: el nombre
 # abreviado del proyecto a la izquierda y el logo de la UNSTA a la derecha. Pie: «Proyecto Final Integrador», el año y
 # el número de página.
-NOMBRE_ABREVIADO = "Detección incremental de vishing"
+NOMBRE_ABREVIADO = "Detección local e incremental de vishing"
 ENCABEZADO_PDF = """
 #set page(
   header: context {

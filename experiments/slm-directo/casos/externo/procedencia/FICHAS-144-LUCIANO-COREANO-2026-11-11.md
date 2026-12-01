@@ -8,6 +8,9 @@ publican:** la fuente pide no redistribuir derivados de las grabaciones del FSS 
 [relevamiento](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md)). La primera tanda (KO-01 y KO-02) está en
 [FICHAS-144-LUCIANO-COREANO-2026-11-10.md](FICHAS-144-LUCIANO-COREANO-2026-11-10.md).
 
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. Las 33 traducciones están en
+> [`casos/externo/coreano/`](../coreano/texto/).
+
 La traducción la hizo Claude (Opus 5.5) el 2026-11-10, con los mismos criterios que la primera
 tanda y sin revisión bilingüe humana. KO-03 a KO-07 son del grupo A del
 [filtro](FILTRO-KORCCVI.csv) (con comienzo y con pedido); KO-08 y KO-09, del grupo B (la

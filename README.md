@@ -1,4 +1,4 @@
-# Detección incremental y explicable de vishing en español
+# Detección local e incremental de vishing para llamadas en español
 
 **Universidad del Norte Santo Tomás de Aquino (UNSTA)**  
 **Facultad de Ingeniería — Ingeniería en Informática (Plan 2008)**  

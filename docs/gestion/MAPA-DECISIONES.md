@@ -466,6 +466,9 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 ### D13 — Título definitivo
 
 - **Pregunta:** ¿cuál es el título final de la tesis?
+- **Estado:** resuelta (Mateo, 2026-11-30). Título: «Detección local e incremental de vishing para llamadas en
+  español»; en inglés, «Local, incremental vishing detection for Spanish-language calls». Está en la carátula de
+  [`INFORME.md`](../tesis/INFORME.md).
 - **Bloqueada por:** D03 y la composición geográfica real del corpus.
 - **Salida:** título consistente con lo que el corpus efectivamente cubre.
 - **Regla:** no cerrarlo antes de tener el corpus. Un título que promete "español argentino" obliga

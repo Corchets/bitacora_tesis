@@ -40,6 +40,9 @@ coreanas de Luciano.
 > y límites: [FUENTES-LEGITIMAS-REALES.md §8](../../../../docs/investigacion/FUENTES-LEGITIMAS-REALES.md#8-set-armado-el-2026-11-18).
 > Se arman con `python conjuntos.py preparar --destino DIR --legitimas-reales casos/externo/legitimas-reales`.
 
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. Las dos publicaciones de arriba quedan confirmadas; las fichas de
+> las fuentes se conservan como procedencia.
+
 ## Cómo correrlos
 
 `correr.py` todavía no los acepta: lee solo `casos/texto/`, y sus referencias no tienen los campos

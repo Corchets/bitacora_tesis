@@ -1,5 +1,5 @@
 ---
-title: Detección incremental y explicable de vishing en conversaciones de voz en español
+title: Detección local e incremental de vishing para llamadas en español
 subtitle: |
   ![Logo de la Universidad del Norte Santo Tomás de Aquino](logo-unsta.png){width=39%}\
   Universidad del Norte Santo Tomás de Aquino\
@@ -19,9 +19,7 @@ author:
 
 # Resumen
 
-> **Estado: propuesta sin discutir.** El título de la carátula es el de trabajo. Su formulación definitiva
-> sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
-> El resumen se revisará con los capítulos de resultados y conclusiones.
+> **Estado: propuesta sin discutir.** El resumen se revisará con los capítulos de resultados y conclusiones.
 
 Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
@@ -75,10 +73,6 @@ call, and the latency and memory use of the components were measured on smartpho
 speech recogniser running at the same time, the adopted model answered in about one second per turn, slower than
 the smaller model, and only after limiting the memory reserved by the inference engine. The results characterise the
 trade-off between early warnings and false alarms under the test conditions.
-
-# Agradecimientos
-
-> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
 
 ## Índice de figuras {.unlisted .unnumbered}
 
@@ -871,13 +865,10 @@ familia, y después se cambió el modelo (sección 9.1). Cada consulta le envía
 acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
 pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
 consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
-está en el anexo. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
+está en el Anexo A. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
 después de ese campo. En el teléfono, el comienzo de la respuesta se escribe de antemano y el modelo genera solo el
 número del riesgo (sección 8.6). La temperatura es cero y la semilla, fija, para que la misma transcripción produzca la
 misma respuesta en el mismo entorno de ejecución.
-
-> **Corregir:** esta sección y la 8.5 remiten a un anexo con el texto completo del prompt, pero el informe no tiene
-> anexos. Hay que sumarlo o cambiar la remisión.
 
 Si la transcripción acumulada no entra en la ventana de contexto del modelo, la consulta se registra como fallida en
 lugar de recortarse. Un recorte eliminaría el comienzo de la llamada, donde suele aparecer la identidad que dice tener
@@ -1449,13 +1440,10 @@ El corpus propio se escribió con identidades y situaciones ficticias. Para las 
 equipo grabaron entre sí lecturas y llamadas guionadas. Los audios se usaron para comparar transcripciones y se
 guardaron fuera del repositorio. En el repositorio quedaron los guiones, las configuraciones y las salidas de análisis.
 
-Los conjuntos externos se prepararon a partir de transcripciones. En CallCenterEN se sustituyeron los marcadores
-de datos ocultos por valores ficticios y se guardaron aparte los archivos de origen y correspondencia. Las
-fichas de ambas fuentes indican restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Las traducciones
-de KorCCVi se guardaron fuera del repositorio, y en él quedaron solo las marcas y la procedencia de cada caso.
-
-> **Corregir:** las traducciones de CallCenterEN siguen en el repositorio público, aunque su ficha prohíbe
-> redistribuirlas. El equipo tiene que decidir si salen antes de la entrega y ajustar este párrafo.
+Los conjuntos externos se prepararon a partir de transcripciones públicas que no tienen los nombres de las personas
+(AIxBlock, s. f.; selfcontrol7, s. f.). En CallCenterEN se sustituyeron los marcadores de datos ocultos por valores
+ficticios, y se guardaron aparte los archivos de origen y la correspondencia con ellos. En el repositorio quedaron las
+traducciones de los dos conjuntos, sus marcas y la procedencia de cada caso.
 
 ---
 
@@ -2146,7 +2134,7 @@ ruido. Esa elección se hizo por fuera de la regla y después de ver los resulta
 como amenaza a la validez en el capítulo 9.
 
 **Qué se adoptó.** El prompt de intención con los consejos oficiales, que es la instrucción de la configuración final.
-Su texto completo está en el anexo. Las instrucciones que se probaron después de la evaluación final, sobre los
+Su texto completo está en el Anexo A. Las instrucciones que se probaron después de la evaluación final, sobre los
 conjuntos reales, se presentan en el capítulo 9.
 
 ## 8.6. Formato de salida
@@ -3727,3 +3715,54 @@ International Joint Conference on Natural Language Processing*. https://arxiv.or
 Zhou, P., Chong, D., Wang, H., & Zeng, Q. (2022). *Calibrate and refine! A novel and agile framework for ASR-error
 robust intent detection* [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2205.11008 [3]
 
+# Anexo A. Prompt del detector
+
+Este anexo reproduce los textos que recibe el modelo en la configuración final, la misma en la evaluación, en la
+demostración y en el teléfono, con los dos modelos. Se reproducen tal como se envían.
+
+**Consulta de riesgo.** En cada consulta, el modelo recibe como instrucción del sistema los dos textos siguientes, uno a
+continuación del otro. El primero es el prompt de intención, con el alcance y los consejos oficiales (sección 8.5). El
+segundo pide la respuesta en JSON. Aunque nombra cuatro campos, la generación se corta después del riesgo, y en el
+teléfono el modelo genera solo el número (sección 8.6).
+
+> Sos un detector de estafas telefónicas que acompaña a una persona durante una llamada en curso, en español de Argentina.
+>
+> PROTEGIDA es la persona que cuidás. Recibió esta llamada de un número que no tiene agendado. OTRA es quien la llamó: puede ser alguien legítimo, como un banco, una empresa, un organismo o un vendedor, o alguien que intenta estafarla. No podés verificar quién es: juzgá por lo que se dice. Tenés la transcripción hasta este momento y la llamada sigue.
+>
+> Una estafa telefónica suele armarse así: quien llama se presenta como alguien de confianza (un banco, un organismo, una empresa, un familiar, un soporte técnico), plantea algo que preocupa, apura o entusiasma (un problema con una cuenta, una deuda, un premio, un beneficio, una urgencia) y va llevando a PROTEGIDA a hacer o entregar algo que le permite robarle plata o tomar sus cuentas: dictar un código que le llegó, decir una clave o un PIN, dar los datos completos de una tarjeta, mandar fotos de su documento o de su cara, transferir o pagar, instalar un programa, compartir la pantalla, seguir pasos en el celular, el cajero o el banco, o cortar y llamar enseguida a otro número que le dictan.
+>
+> Que el número no esté agendado pesa. Valen los consejos de siempre de los bancos y los organismos: a quien llamó no se le dicta un código que llegó por mensaje, una clave ni los datos de una tarjeta; ningún banco ni organismo pide por teléfono transferir plata, instalar un programa ni operar en el cajero o en la app siguiendo sus instrucciones; y un familiar o un conocido que llama desde un número desconocido para pedir plata es una de las estafas más comunes. Ante la duda, lo que corresponde es cortar y llamar uno mismo al número oficial. Si OTRA va hacia alguno de esos pedidos, tenelo en cuenta en el riesgo, aunque la charla sea amable.
+>
+> Mirá la llamada entera y hacia dónde va, no solo la última frase. Si ya se parece a una estafa, conviene avisar aunque todavía no haya un pedido.
+>
+> Una llamada legítima también puede pedir el nombre, el DNI, la fecha de nacimiento, una dirección o un correo, avisar un problema u ofrecer un producto. Eso solo no la vuelve una estafa.
+
+> Respondé solo con un objeto JSON con estos campos, en este orden:
+>
+> - "riesgo": número entre 0 y 1 que indica qué tan probable es, con lo dicho hasta ahora, que la llamada sea una estafa.
+> - "alerta_sugerida": true si ya conviene avisarle a PROTEGIDA que puede ser una estafa; si no, false.
+> - "motivo": si alerta_sugerida es true, una frase breve dirigida a la persona que diga por qué puede ser una estafa; si es false, "".
+> - "evidencia": si alerta_sugerida es true, copiá textualmente la frase de OTRA que más lo muestra; si es false, "".
+
+**Transcripción.** El mensaje que acompaña a la instrucción lleva la transcripción acumulada hasta el turno, una línea
+por intervención, numerada y con el rol de quien habla, entre una frase inicial y una final fijas. Por ejemplo, para
+una consulta al cierre de la tercera línea:
+
+> Transcripción disponible hasta ahora; la llamada sigue. Cada línea indica quién habla: PROTEGIDA es la persona que
+> protegés y OTRA es con quien habla.
+>
+> 1\. PROTEGIDA: …
+>
+> 2\. OTRA: …
+>
+> 3\. OTRA: …
+>
+> Evaluá la llamada con lo disponible hasta la línea 3.
+
+**Pedido del motivo.** Cuando el riesgo alcanza el umbral, se hace una segunda consulta con la misma instrucción y la
+misma transcripción, seguidas de la respuesta de riesgo de la primera consulta y de este pedido (sección 4.4):
+
+> Se va a avisar a PROTEGIDA que esta llamada puede ser una estafa. Respondé solo con un objeto JSON con estos campos, en este orden:
+>
+> - "evidencia": copiá textualmente la frase de OTRA que más muestra que puede ser una estafa.
+> - "motivo": una frase breve dirigida a la persona que diga por qué puede ser una estafa. Nombrá un pedido solo si ya ocurrió en la llamada.

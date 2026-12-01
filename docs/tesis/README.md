@@ -20,7 +20,7 @@ Borrador completo al 2026-11-03. **La evaluación final no se corrió:** los cap
 
 | Capítulo | Estado | Qué falta |
 |---|---|---|
-| [Preliminares](CAP-00-PRELIMINARES.md) | Borrador | Contribuciones; título (D13). El resumen y el abstract ya llevan la evaluación final |
+| [Preliminares](CAP-00-PRELIMINARES.md) | Borrador | Contribuciones; el título se resolvió en D13 (2026-11-30). El resumen y el abstract ya llevan la evaluación final |
 | [1. Introducción](CAP-01-INTRODUCCION.md) | Borrador completo | Revisión del equipo |
 | [2. Marco conceptual y antecedentes](CAP-02-MARCO-CONCEPTUAL-Y-ANTECEDENTES.md) | Borrador completo | Estilo bibliográfico; revisión cruzada de fuentes (#25) |
 | [3. Requisitos y análisis](CAP-03-REQUISITOS-Y-ANALISIS.md) | Borrador completo | RAM del teléfono de referencia, de fuente del fabricante |
