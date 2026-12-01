@@ -1,5 +1,5 @@
 ---
-title: Detección incremental y explicable de vishing en conversaciones de voz en español
+title: Detección local e incremental de vishing para llamadas en español
 subtitle: |
   ![Logo de la Universidad del Norte Santo Tomás de Aquino](logo-unsta.png){width=39%}\
   Universidad del Norte Santo Tomás de Aquino\
@@ -19,9 +19,7 @@ author:
 
 # Resumen
 
-> **Estado: propuesta sin discutir.** El título de la carátula es el de trabajo. Su formulación definitiva
-> sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
-> El resumen se revisará con los capítulos de resultados y conclusiones.
+> **Estado: propuesta sin discutir.** El resumen se revisará con los capítulos de resultados y conclusiones.
 
 Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
@@ -45,8 +43,10 @@ después de consultar la reserva. Como línea base se usó un detector de reglas
 asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
 de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
 se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
-memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
-resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
+memoria de los componentes en teléfonos. En un teléfono de gama alta, con el reconocedor ejecutándose a la vez, el
+modelo adoptado respondió en alrededor de un segundo por turno, más lento que el modelo más chico, y solo después de
+limitar la memoria que reserva el motor de inferencia. Los resultados caracterizan el compromiso entre anticipación y
+falsas alarmas en las condiciones de ensayo.
 
 
 # Abstract
@@ -69,13 +69,10 @@ rest of the configuration unchanged, warned in more scams and was adopted, altho
 set had been used. As a baseline, a rule-based detector that warns when scam-related keywords appear warned in almost
 the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
 false alarms than on synthetic ones. In separate tests, the path from audio to warning was demonstrated on an internet
-call, and the latency and memory use of the components were measured on smartphones with Gemma 4 E2B; the adopted
-model was not measured on a phone. The results characterise the trade-off between early warnings and false alarms
-under the test conditions.
-
-# Agradecimientos
-
-> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
+call, and the latency and memory use of the components were measured on smartphones. On a high-end phone, with the
+speech recogniser running at the same time, the adopted model answered in about one second per turn, slower than
+the smaller model, and only after limiting the memory reserved by the inference engine. The results characterise the
+trade-off between early warnings and false alarms under the test conditions.
 
 ## Índice de figuras {.unlisted .unnumbered}
 
@@ -125,7 +122,8 @@ under the test conditions.
 - [Tabla 9.3. La configuración final en la reserva y en desarrollo, con Gemma 4 E4B y con Gemma 4 E2B](#92-resultados-en-la-reserva).
 - [Tabla 9.4. Consultas a Gemma 4 E2B y riesgo escrito, por grupo de conversaciones](#93-resultados-en-los-conjuntos-reales).
 - [Tabla 9.5. La configuración final y las dos referencias, sobre los mismos casos](#94-comparación-con-las-referencias-simples).
-- [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B](#97-pruebas-posteriores-a-la-evaluación).
+- [Tabla 9.6. Gemma 4 E2B y Gemma 4 E4B: detección, demora, memoria y requisitos](#95-latencia-y-memoria-en-el-teléfono).
+- [Tabla 9.7. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B](#97-pruebas-posteriores-a-la-evaluación).
 - [Tabla 10.1. Objetivos específicos, qué se hizo y en qué medida se cumplieron](#102-cumplimiento-de-los-objetivos).
 - [Tabla 11.1. Hoja de ruta de las mejoras, por horizonte y por dependencia](#117-hoja-de-ruta).
 
@@ -867,13 +865,10 @@ familia, y después se cambió el modelo (sección 9.1). Cada consulta le envía
 acumulada. El prompt le pide al modelo que evalúe hacia dónde lleva la conversación quien llama y no solo si ya hubo un
 pedido. Incluye además el alcance como un dato fijo, porque la llamada es entrante y de un número no agendado, y los
 consejos que difunden bancos y organismos, como no dictar códigos ni claves a quien llamó. El texto completo del prompt
-está en el anexo. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
+está en el Anexo A. El modelo responde con un objeto JSON cuyo primer campo es el riesgo, y la generación se detiene
 después de ese campo. En el teléfono, el comienzo de la respuesta se escribe de antemano y el modelo genera solo el
 número del riesgo (sección 8.6). La temperatura es cero y la semilla, fija, para que la misma transcripción produzca la
 misma respuesta en el mismo entorno de ejecución.
-
-> **Corregir:** esta sección y la 8.5 remiten a un anexo con el texto completo del prompt, pero el informe no tiene
-> anexos. Hay que sumarlo o cambiar la remisión.
 
 Si la transcripción acumulada no entra en la ventana de contexto del modelo, la consulta se registra como fallida en
 lugar de recortarse. Un recorte eliminaría el comienzo de la llamada, donde suele aparecer la identidad que dice tener
@@ -928,10 +923,12 @@ compara los tres.
 | Demostración | Mostrar el recorrido completo con dos personas hablando | Una videollamada: el micrófono de la persona protegida y el audio de la otra parte se capturan por separado | En computadoras del entorno de prueba, sin servicios externos | La ejecución en un teléfono y una llamada telefónica |
 | Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
 
-En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo no
-siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que las mediciones en teléfonos usan Gemma
-4 E2B, el modelo con que se fijó la configuración (sección 4.4). La demostración usa E4B por defecto y permite elegir
-E2B en computadoras con menos memoria (sección 4.8). Las demás diferencias están en
+En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo es
+Gemma 4 E4B en la evaluación final y en el teléfono de gama alta, donde también se midió Gemma 4 E2B, el modelo con que
+se fijó la configuración (sección 4.4). En el teléfono de gama media solo se midió E2B. La demostración usa E4B por
+defecto y permite elegir E2B en computadoras con menos memoria (sección 4.8). El motor de inferencia también cambia:
+la evaluación y la demostración usan Ollama, y el teléfono, `llama.cpp` con opciones que limitan la memoria
+(sección 5.4). Las demás diferencias están en
 el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
 cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
 espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
@@ -1079,8 +1076,8 @@ recibe solo el texto final de cada fragmento, que se genera cuando el fragmento 
 
 Parakeet TDT 0.6B v3 se eligió a partir de nueve llamadas guionadas con dos voces, que orientan la decisión sin
 estimar el error en llamadas reales. No permite fijar el idioma, de modo que en algunas frases escribe palabras en
-inglés o portugués. En el iPhone 15 Pro Max transcribió en tiempo real y, con el detector ejecutándose a la vez, la
-aplicación conservó casi 2 GiB de margen antes del límite de memoria del sistema (sección 7.7). En un teléfono de gama
+inglés o portugués. En el iPhone 15 Pro Max transcribió en tiempo real y, con el detector ejecutándose a la vez, con
+E2B o con E4B, la aplicación conservó casi 2 GiB de margen antes del límite de memoria del sistema (sección 8.8). En un teléfono de gama
 media no se midió.
 
 ## 5.2. Corte por silencio
@@ -1109,8 +1106,8 @@ parte de ellos.
 
 | Modelo | Qué es | Para qué se usó | Por qué se eligió o se descartó |
 |---|---|---|---|
-| Gemma 4 E4B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto de la misma familia, con 4500 millones de parámetros efectivos y licencia Apache 2.0 | Detector del sistema | Con la configuración de la evaluación final, detectó más estafas que E2B y avisó en menos legítimas, aunque esta última diferencia no es concluyente (sección 9.2). No se midió en un teléfono. **Elegido** |
-| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector durante el desarrollo, en la evaluación con la configuración congelada y en las mediciones en teléfonos | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. Entra en la memoria de un teléfono de gama alta. **Reemplazado por E4B** |
+| Gemma 4 E4B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto de la misma familia, con 4500 millones de parámetros efectivos y licencia Apache 2.0 | Detector del sistema | Con la configuración de la evaluación final, detectó más estafas que E2B y avisó en menos legítimas, aunque esta última diferencia no es concluyente (sección 9.2). En un teléfono de gama alta, junto con el reconocedor, respondió en alrededor de un segundo por línea, más lento que E2B y con opciones del motor que limitan la memoria (sección 9.5). **Elegido** |
+| Gemma 4 E2B (Gemma Team, Google DeepMind, 2026) | Modelo generativo abierto, con 2300 millones de parámetros efectivos y licencia Apache 2.0 | Detector durante el desarrollo, en la evaluación con la configuración congelada y en las mediciones en los dos teléfonos | Fue el mejor de diez modelos en la comparación inicial y se sostuvo en desarrollo. En el teléfono de gama alta es más rápido que E4B y anduvo con las opciones por defecto del motor. **Reemplazado por E4B** |
 | Qwen 3.5 (Qwen Team, 2026), en tamaños de 0,8, 2, 4 y 9 mil millones de parámetros | Familia de modelos generativos abiertos | Estudiar cómo cambia la detección con el tamaño del modelo | El más grande no fue el mejor, y sin aceleración gráfica ninguno respondía a tiempo. **Descartado** |
 | Otros modelos de la comparación inicial | Variantes de las familias Gemma, Gemma 3 y Gemma 3n, desde 270 millones de parámetros, y dos tamaños de Qwen 3.5 | Elegir el modelo con las mismas veinte conversaciones | Ninguno superó a Gemma 4 E2B con el filtro previo. **Descartados** |
 | Llama 3.2 de mil millones de parámetros (Meta, 2024) | Modelo generativo pequeño | Resolver los casos dudosos en una cascada con un codificador | La cascada detectó menos que el codificador solo. **Descartado** |
@@ -1120,8 +1117,9 @@ parte de ellos.
 En Gemma 4, la «E» del nombre indica parámetros efectivos. E2B tiene 5100 millones de parámetros si se cuentan las
 tablas de representación de cada capa, pero durante la inferencia usa unos 2300 millones. E4B tiene 8000 millones y
 usa unos 4500 millones (Gemma Team, Google DeepMind, 2026). Los dos se usaron con pesos cuantizados en la variante
-Q4_K_M, de unos 4 bits por valor, y sin ajustar sus parámetros con el corpus. Así cuantizado, E4B ocupa 6,6 GB en
-Ollama. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
+Q4_K_M, de unos 4 bits por valor, y sin ajustar sus parámetros con el corpus. Así cuantizado, el archivo del modelo
+que carga el teléfono pesa 5,49 GB con E4B y 3,50 GB con E2B. Ollama informa 6,6 GB para E4B porque suma un proyector
+de imagen y un modelo borrador para generación especulativa, que el detector no usa. La ficha admite contextos de hasta 128 000 tokens. La evaluación final usó 4096: en esa corrida, solo una llamada real
 superó ese tope. La demostración y las pruebas posteriores ampliaron el contexto a 16 384
 tokens. Con el ritmo de las conversaciones de la prueba en el iPhone, de 300 a 450 tokens por minuto, ese contexto
 alcanza para más de media hora de conversación. Con ese valor no
@@ -1158,6 +1156,13 @@ modelo generara solo el número del riesgo. La comparación midió la latencia y
 sobre los mismos diálogos. La evaluación final, en cambio, mantuvo la salida cortada después del campo de riesgo. El
 cambio en el teléfono se estudió como una optimización del costo de ejecución.
 
+En el teléfono, el servidor de `llama.cpp` corre además con dos opciones distintas de las que trae por defecto: sin la
+caché de prompts en memoria, que al empezar una conversación guarda la anterior por si vuelve, y con un máximo de ocho
+copias del estado del contexto, que el motor guarda para poder retroceder (opciones `--cache-ram 0` y
+`--ctx-checkpoints 8`). Un detector que lee una sola llamada a la vez, y siempre la extiende, no necesita la primera y
+le alcanzan pocas copias. Con las opciones por defecto, Gemma 4 E4B hizo caer la aplicación en el teléfono; con estas, el riesgo no
+cambió en ninguna línea (secciones 7.7 y 8.8).
+
 ## 5.5. Equipos de prueba
 
 La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propósito.
@@ -1170,9 +1175,9 @@ La Tabla 5.4 indica en qué equipo se hizo cada tipo de ensayo y con qué propó
 |---|---|---|
 | Computadoras de desarrollo: Mac con procesador M1 y computadoras con GPU | Reconocedores y modelos de lenguaje, según el ensayo | Comparar alternativas de transcripción y detección, y medir su costo |
 | Google Colab con GPU Tesla T4 | Ollama con Gemma 4 E2B, Gemma 4 E4B y los comparadores sobre texto | Ejecutar la evaluación final con los mismos casos para cada método |
-| Mac de la demostración | Parakeet TDT 0.6B v3 con filtro Silero y Gemma 4 E2B en Ollama | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
+| Mac de la demostración, con 8 GB de memoria | Parakeet TDT 0.6B v3 con filtro Silero y Gemma 4 E2B en Ollama; Gemma 4 E4B no entra en memoria junto con el reconocedor (sección 4.8) | Mostrar el recorrido desde el audio de una llamada por internet hasta el aviso |
 | Samsung Galaxy A56, gama media | Gemma 4 E2B con `llama.cpp` en la CPU | Medir el tiempo por consulta y explorar ajustes del motor |
-| iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; en otro ensayo, también Parakeet | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
+| iPhone 15 Pro Max, gama alta, con 7,48 GiB de memoria | Gemma 4 E2B con `llama.cpp`, en CPU y con Metal; Parakeet junto con E2B y, en otro ensayo, junto con Gemma 4 E4B | Medir la latencia y el costo de ejecutar ambos componentes a la vez |
 
 Los ensayos de detección sobre texto y los ensayos en teléfonos responden preguntas distintas. Los primeros miden qué
 detecta el sistema y cuándo. Los segundos miden cuánto tarda y cuánta memoria ocupa. En la prueba combinada del iPhone,
@@ -1385,7 +1390,9 @@ en ese material. La evaluación final del detector se realizó sobre texto.
 En los teléfonos se usaron consultas de texto para medir latencia con entradas comparables. En el iPhone se
 contrastaron ejecuciones con CPU y con Metal. Otro ensayo comparó el detector solo con el detector y el
 reconocedor activos al mismo ritmo, con entradas separadas, para observar latencia y memoria durante la
-ejecución conjunta. La demostración VoIP ejercitó el recorrido desde el audio hasta el aviso por separado.
+ejecución conjunta. Ese ensayo conjunto se repitió con el modelo adoptado. Para entender por qué falló con las
+opciones por defecto del motor, se registró en una computadora, cada segundo, la memoria del motor con distintas
+opciones, sobre las mismas conversaciones y consultas. La demostración VoIP ejercitó el recorrido desde el audio hasta el aviso por separado.
 
 ### 6.3.6. Reproducibilidad y variabilidad
 
@@ -1433,13 +1440,10 @@ El corpus propio se escribió con identidades y situaciones ficticias. Para las 
 equipo grabaron entre sí lecturas y llamadas guionadas. Los audios se usaron para comparar transcripciones y se
 guardaron fuera del repositorio. En el repositorio quedaron los guiones, las configuraciones y las salidas de análisis.
 
-Los conjuntos externos se prepararon a partir de transcripciones. En CallCenterEN se sustituyeron los marcadores
-de datos ocultos por valores ficticios y se guardaron aparte los archivos de origen y correspondencia. Las
-fichas de ambas fuentes indican restricciones de redistribución (AIxBlock, s. f.; selfcontrol7, s. f.). Las traducciones
-de KorCCVi se guardaron fuera del repositorio, y en él quedaron solo las marcas y la procedencia de cada caso.
-
-> **Corregir:** las traducciones de CallCenterEN siguen en el repositorio público, aunque su ficha prohíbe
-> redistribuirlas. El equipo tiene que decidir si salen antes de la entrega y ajustar este párrafo.
+Los conjuntos externos se prepararon a partir de transcripciones públicas que no tienen los nombres de las personas
+(AIxBlock, s. f.; selfcontrol7, s. f.). En CallCenterEN se sustituyeron los marcadores de datos ocultos por valores
+ficticios, y se guardaron aparte los archivos de origen y la correspondencia con ellos. En el repositorio quedaron las
+traducciones de los dos conjuntos, sus marcas y la procedencia de cada caso.
 
 ---
 
@@ -1682,8 +1686,20 @@ probó escribir de antemano el comienzo de la respuesta para que el modelo gener
 por línea bajó a 0,54 s en el iPhone, contra 0,93–0,98 s con la respuesta cortada en el mismo estado térmico, y en las 150 conversaciones de desarrollo, ejecutadas en una computadora, los
 avisos aparecieron en las mismas líneas (sección 8.6).
 
+Cuando el modelo pasó a ser Gemma 4 E4B (etapa 8), se repitió en el iPhone la pasada con el reconocedor, generando solo
+el número. Con las opciones por defecto del motor, la aplicación se cerró a los tres minutos de audio, después de 20 de
+las 83 consultas: el motor no pudo reservar memoria, aunque el sistema todavía le dejaba margen. En una computadora,
+con el mismo motor y el mismo modelo, la aplicación no se cayó, pero se vio el mecanismo. Al empezar cada
+conversación, el motor guardaba en memoria la anterior entera, y además acumulaba copias del estado del contexto para
+poder retroceder. Este uso no necesita ninguna de las dos cosas en esa cantidad. Sin esa caché y con un máximo de ocho
+copias, el riesgo no cambió en ninguna línea, la memoria del proceso creció menos de un tercio de lo que crecía con las opciones por defecto, y en el teléfono E4B
+completó la pasada con el reconocedor a tiempo real. El costo quedó al empezar cada conversación, donde el modelo
+vuelve a procesar la instrucción completa (secciones 8.8 y 9.5).
+
 La etapa dejó a la gama alta como hardware de referencia y descartó los ajustes del motor que cambiaban el riesgo. El
-modelo y la instrucción no cambiaron: lo que se aceleró fue la forma de consultarlos. Quedó sin medir el recorrido
+modelo y la instrucción no cambiaron por estas mediciones: lo que se aceleró fue la forma de consultarlos. También
+mostró que una prueba en la computadora no alcanza para saber si un modelo entra en el teléfono, y que las opciones del
+motor que reservan memoria son parte de la configuración. Quedó sin medir el recorrido
 completo en un teléfono, con la transcripción del reconocedor como entrada del detector y el audio de una llamada. En
 el iPhone, ambos componentes se ejecutaron a la vez, pero el detector leyó la transcripción de referencia.
 
@@ -1726,10 +1742,12 @@ tiempo en los pedidos de código y de clave, sin perder tres o más estafas avis
 ni sumar más de dos falsas alarmas en ningún grupo de legítimas. E4B la cumplió: en la reserva
 avisó en 88 de 100 estafas y llegó a tiempo en 71 de 80, con 14 falsas alarmas en 56 legítimas, y en las legítimas
 reales avisó en 17 de 33. El equipo lo adoptó como modelo del sistema, sabiendo que se eligió después de mirar la
-reserva y que no se midió en un teléfono (sección 9.1).
+reserva y con la medición en el teléfono todavía pendiente (sección 9.1). Esa medición se hizo después y se cuenta en
+la etapa 7.
 
-La configuración del sistema final es la evaluada, con dos cambios posteriores: el modelo pasó a ser E4B y, en el
-teléfono, el modelo genera solo el número del riesgo (etapa 7).
+La configuración del sistema final es la evaluada, con tres cambios posteriores: el modelo pasó a ser E4B y, en el
+teléfono, el modelo genera solo el número del riesgo y el motor corre sin la caché de prompts y con menos copias del
+contexto (etapa 7).
 
 ## 7.9. Cómo evolucionó la configuración
 
@@ -1770,7 +1788,7 @@ La Tabla 7.2 reúne los riesgos que más incidieron en el trabajo, la respuesta 
 | Que un corpus generado no represente las llamadas reales | Legítimas difíciles en el corpus y dos conjuntos externos reales en la evaluación final | Ocurrió. Las legítimas generadas resultaron más fáciles que las reales. Es el límite principal del trabajo (capítulo 9) |
 | Que las falsas alarmas vuelvan inútil el aviso | Acotar el alcance, revisar las legítimas una por una y probar otras instrucciones | Ocurrió en las legítimas reales y no se corrigió cambiando la instrucción. Condiciona cómo puede presentarse el aviso |
 | Ajustar el sistema a los datos con que se lo evalúa | Una sola pasada oficial sobre la reserva y reglas de decisión escritas antes de cada corrida | Controlado en la reserva para la configuración congelada. El modelo adoptado, E4B, se eligió con la reserva ya consultada (sección 9.9). En desarrollo ocurrió con la instrucción corregida (etapa 4), y de ahí salió la práctica |
-| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta, con E2B, la demora cumple el criterio. E4B, el modelo adoptado, no se midió en un teléfono, y falta medir el recorrido completo |
+| Que el modelo sea demasiado pesado para un teléfono | Cortar la salida, consultar por turno, generar solo el número y medir en dos teléfonos | Ocurrió en la gama media. En la gama alta, E2B cumple el criterio con margen. E4B, el modelo adoptado, entra junto con el reconocedor solo con opciones del motor que limitan la memoria, y tarda más al empezar cada conversación (sección 9.5). Falta medir el recorrido completo |
 | Que el reconocimiento falle con voz humana | Medir con voces y ruido reales, y revisar los términos críticos además del error global | Ocurrió con el primer reconocedor, que se reemplazó. El efecto del reconocedor sobre la detección no se midió |
 | Que las marcas de referencia tengan errores | Marcas de pedido y cumplimiento escritas con cada conversación, y una comparación con fichas de lectura humanas en desarrollo | Las marcas del test son las del generador, sin revisión humana independiente. Se trata como amenaza a la validez en el capítulo 9 |
 | Que una mejora aparente sea ruido | Repetir cada candidata y tratar como ruido una diferencia de dos casos en la misma sesión | Controlado desde la etapa 6. Varias comparaciones anteriores estaban dentro de ese margen. Entre sesiones distintas, la misma configuración movió hasta seis casos (sección 9.7) |
@@ -1984,7 +2002,9 @@ legítimas. Con veinte casos, el intervalo de Wilson (1927) al 95 % para las fal
 **Qué se adoptó.** Gemma 4 E2B. La ventaja que mostró en veinte conversaciones no se sostuvo con la misma magnitud en
 las 150 de desarrollo (sección 8.4), pero ningún otro modelo había quedado cerca, salvo E4B, que no detectó más y era
 mucho más lento. Después de
-la evaluación final, el modelo se cambió a Gemma 4 E4B (sección 9.1).
+la evaluación final, el modelo se cambió a Gemma 4 E4B (sección 9.1). En el teléfono, E4B tarda más que E2B y necesita
+opciones del motor que limitan la memoria para ejecutarse junto con el reconocedor (sección 8.8). La sección 9.5
+compara los dos modelos en detección, demora, memoria y requisitos.
 
 ## 8.4. Filtro previo
 
@@ -2114,7 +2134,7 @@ ruido. Esa elección se hizo por fuera de la regla y después de ver los resulta
 como amenaza a la validez en el capítulo 9.
 
 **Qué se adoptó.** El prompt de intención con los consejos oficiales, que es la instrucción de la configuración final.
-Su texto completo está en el anexo. Las instrucciones que se probaron después de la evaluación final, sobre los
+Su texto completo está en el Anexo A. Las instrucciones que se probaron después de la evaluación final, sobre los
 conjuntos reales, se presentan en el capítulo 9.
 
 ## 8.6. Formato de salida
@@ -2211,8 +2231,8 @@ combinación distinta y se presenta en el capítulo 9.
 
 ## 8.8. Hardware y latencia
 
-**Pregunta.** ¿Cuánto tarda cada consulta en los equipos disponibles? ¿Entra la configuración en un teléfono y
-responde antes del turno siguiente de quien llama?
+**Pregunta.** ¿Cuánto tarda cada consulta en los equipos disponibles? ¿Entra la configuración en un teléfono, junto con
+el reconocedor, y responde antes del turno siguiente de quien llama?
 
 **Cómo se comparó.** El criterio de prefactibilidad pide que el 95 % de las consultas responda en 1,5 s o menos
 (sección 4.1). A lo largo del trabajo se midió en computadoras de desarrollo, en la computadora de la demostración y en
@@ -2262,26 +2282,57 @@ las condiciones con GPU lo cumplieron, y la más rápida fue la del prompt final
 
 **Reconocedor y detector a la vez.** En el iPhone se ejecutaron también los dos componentes al mismo tiempo: Parakeet
 transcribiendo audio sintético de las mismas seis conversaciones, al ritmo de una conversación (12 min 18 s), y el
-detector consultado con las líneas de referencia al mismo ritmo. La Tabla 8.10 compara esa pasada con otra en la que
-solo corrió el detector.
+detector consultado con las líneas de referencia al mismo ritmo. Con E2B, esa pasada se comparó con otra en la que
+solo corrió el detector. Después de adoptar E4B se repitió la pasada conjunta con ese modelo, generando solo el número.
+La Tabla 8.10 reúne las cuatro pasadas.
 
 **Tabla 8.10**
 
 *El detector solo y junto con el reconocedor en el iPhone 15 Pro Max*
 
-| Pasada | Detector por línea: mediana / p95 | Memoria que el sistema le cuenta a la aplicación, pico | Memoria libre antes del límite, mínimo | Estado térmico |
-|---|---:|---:|---:|---|
-| Reconocedor y detector | 0,66 / 0,70 s | 1,39 GiB | 1,92 GiB | *nominal* y *fair* |
-| Solo el detector | 0,69 / 0,72 s | 0,58 GiB | 2,73 GiB | *nominal* |
+| Pasada | Modelo y tokens generados | Detector por línea: mediana / p95 | Memoria que el sistema le cuenta a la aplicación, pico | Memoria libre antes del límite, mínimo | Estado térmico |
+|---|---|---:|---:|---:|---|
+| Reconocedor y detector | E2B, respuesta cortada (14) | 0,66 / 0,70 s | 1,39 GiB | 1,92 GiB | *nominal* y *fair* |
+| Solo el detector | E2B, respuesta cortada (14) | 0,69 / 0,72 s | 0,58 GiB | 2,73 GiB | *nominal* |
+| Reconocedor y detector, primera pasada | E4B, solo el número (6) | 0,90 / 0,99 s, en 18 líneas | 1,56 GiB | 1,75 GiB | *nominal* |
+| Reconocedor y detector, segunda pasada | E4B, solo el número (6) | 0,89 / 1,09 s | 1,38 GiB | 1,93 GiB | *nominal*, *fair* y *serious* |
 
-El reconocedor no demoró al detector y procesó el audio a tiempo real, con un atraso de 0,17 s en el percentil 95. El
-sistema operativo no cerró la aplicación. La memoria que el sistema le cuenta a la aplicación no incluye el archivo del
-modelo, que se lee desde el almacenamiento; contando todo, la memoria residente máxima de los dos fue de 2,62 GiB. Es menos que los cerca de 3 GiB de las
-pasadas de la Figura 8.3 con el detector solo; son pasadas distintas, y esa diferencia no se analizó.
+*Nota.* «Detector por línea» es el tiempo de procesar y generar en el teléfono, sin la red, en las líneas de quien llama
+que no llevan aviso. La primera pasada con E4B usó las opciones por defecto del motor y se cortó a los tres minutos de
+audio, cuando la aplicación se cerró. La segunda corrió sin la caché de prompts y con un máximo de ocho copias del
+contexto (sección 5.4).
 
-**Límites.** Cada condición se midió en una sola pasada y sobre seis conversaciones. En la pasada conjunta, el
-detector leyó el texto de referencia y no la transcripción del reconocedor, y generó la respuesta cortada completa, no
-solo el número. En las mediciones de la Figura 8.3, el iPhone estuvo conectado a la corriente y llegó al estado térmico
+Con E2B, el reconocedor no demoró al detector y procesó el audio a tiempo real, con un atraso de 0,17 s en el
+percentil 95. El sistema operativo no cerró la aplicación. La memoria que el sistema le cuenta a la aplicación no
+incluye el archivo del modelo, que se lee desde el almacenamiento; contando todo, la memoria residente máxima de los
+dos fue de 2,62 GiB. Es menos que los cerca de 3 GiB de las pasadas de la Figura 8.3 con el detector solo; son pasadas
+distintas, y esa diferencia no se analizó.
+
+**E4B con las opciones por defecto.** La primera pasada con E4B no terminó. Respondió las 20 primeras consultas, la
+primera conversación entera y el comienzo de la segunda, y en la consulta siguiente el motor no pudo reservar memoria
+y la aplicación se cerró con el reconocedor. No la cerró el sistema operativo por exceder su límite: en la última
+muestra le quedaban 1,79 GiB. La memoria que el sistema le cuenta a la aplicación, por lo tanto, no anticipó el fallo.
+En una computadora, con el mismo motor y el mismo modelo, la memoria del proceso creció de 300 a 1207 MiB a lo largo de
+las seis conversaciones, por dos mecanismos que este uso no necesita. Al cambiar de conversación, la caché de prompts
+guardó la anterior entera, 453 MiB. Y en cada consulta el motor guardó copias del estado del contexto, de unos 20 MiB
+cada una con E4B, hasta un máximo de 32. En el teléfono, la caída fue justo después de ese cambio de conversación. El
+registro del teléfono no tenía el detalle necesario para confirmar el mecanismo, que se vio en la computadora.
+
+**E4B sin caché de prompts y con ocho copias del contexto.** En la computadora, con esas dos opciones, la memoria del
+proceso creció 259 MiB en lugar de 906, y el riesgo fue el mismo que con las opciones por defecto en las 83 líneas. En
+el teléfono, la pasada terminó: las 83 consultas fueron válidas, la aplicación siguió abierta y el reconocedor
+procesó todo el audio a tiempo real, con un atraso máximo de 0,77 s. El riesgo fue el mismo que en la computadora con
+las mismas opciones en las 83 líneas. El costo de no tener la caché está al empezar cada conversación: en la primera o
+segunda consulta de cinco de las seis conversaciones, el modelo volvió a procesar la instrucción completa, unos 550
+tokens, y esa consulta tardó de 2,6 a 5,1 s. La sección 9.5 presenta la latencia que eso significa para el primer
+aviso.
+
+**Límites.** Cada condición se midió en una sola pasada y sobre seis conversaciones. En las pasadas conjuntas, el
+detector leyó el texto de referencia y no la transcripción del reconocedor. Con E2B generó la respuesta cortada
+completa, y con E4B, solo el número, de modo que la diferencia de demora entre las dos filas mezcla el modelo con la
+salida. E2B no se midió con las opciones de memoria que usa E4B, y E4B no se midió sin el reconocedor. La segunda
+pasada con E4B partió de un teléfono que se venía usando y llegó al estado térmico *serious*; la primera estuvo toda
+en *nominal*, y las medianas por línea fueron casi iguales. En las mediciones de la Figura 8.3, el iPhone estuvo conectado a la corriente y llegó al estado térmico
 *serious*, el segundo más alto de los cuatro que informa iOS.
 En esas mediciones no se midió la batería. En la pasada conjunta,
 sin cable, bajó del 75 % al 70 % en unos 15 min. La prueba encadenó llamadas sin pausa, con los dos componentes
@@ -2291,7 +2342,9 @@ iPhone permite medir el hardware y no un producto (sección 4.6). El recorrido c
 tampoco se midió.
 
 **Qué se adoptó.** Un teléfono de gama alta con aceleración gráfica como hardware de referencia. En la gama media, con
-el mismo modelo, la demora quedó fuera del criterio. La latencia de la evaluación final se informa en el capítulo 9.
+E2B, la demora quedó fuera del criterio. Con E4B, el motor del teléfono corre sin la caché de prompts y con un máximo
+de ocho copias del contexto. La latencia de la evaluación final y la comparación de los dos modelos en el teléfono se
+informan en la sección 9.5.
 
 ## 8.9. Variabilidad de las mediciones
 
@@ -2419,8 +2472,9 @@ modelo adoptado, que se eligió con la reserva ya consultada. Esa diferencia se 
 
 La evaluación se hizo sobre texto. El reconocedor de voz se comparó por separado (sección 8.1), y el efecto de sus
 errores sobre el aviso no forma parte de esta evaluación. En el teléfono, el modelo genera solo el número del riesgo
-(sección 8.6). Ese cambio se adoptó después de la evaluación con E2B y se trata entre las amenazas a la validez. El
-umbral de 0,3 se eligió con E2B y no se volvió a ajustar para E4B.
+(sección 8.6), y el motor corre con opciones que limitan la memoria (sección 5.4). Los dos cambios se adoptaron
+después de la evaluación con E2B y se tratan entre las amenazas a la validez. El umbral de 0,3 se eligió con E2B y no
+se volvió a ajustar para E4B.
 
 Se evaluaron cuatro conjuntos, descritos en las secciones 6.3.2 y 6.3.3. La Tabla 9.2 indica qué aporta cada uno y qué
 limita su lectura. La clase de cada conversación y sus marcas de pedido y de cumplimiento se usaron solo en el
@@ -2617,25 +2671,89 @@ E2B.
 
 ## 9.5. Latencia y memoria en el teléfono
 
-La latencia en el teléfono se midió con E2B. El modelo adoptado, E4B, no se midió en ningún teléfono.
+La latencia en el teléfono se midió con los dos modelos en un iPhone 15 Pro Max con GPU, sobre las seis conversaciones
+de desarrollo de la sección 8.8. En el Samsung Galaxy A56 solo se midió E2B, y ninguna variante cumplió el criterio.
+En el teléfono, la configuración final genera solo el número del riesgo (sección 8.6).
 
-En la GPU de la evaluación, cada consulta de E2B tardó 210 ms de mediana y 266 ms en el percentil 95. Esa cifra
-describe el entorno de la evaluación y no el teléfono.
+En la GPU de la evaluación, cada consulta tardó 210 ms de mediana con E2B, con 266 ms en el percentil 95, y 302 ms con
+E4B, 1,4 veces más. Esas cifras describen el entorno de la evaluación y no el teléfono.
 
-En el teléfono de referencia, la configuración final genera solo el número del riesgo (sección 8.6). En un iPhone 15
-Pro Max con GPU, sobre las seis conversaciones de desarrollo de la sección 8.8, cada línea de quien llama tardó 0,54 s
-de mediana con E2B y 0,64 s en el percentil 95, con un máximo de 0,72 s. El primer aviso apareció 0,51 s después de la
-línea que lo provocó, y el motivo completo, 3,57 s después. La memoria que el sistema le contó a la aplicación tuvo un
-pico de 0,58 GiB, y la memoria residente, de 3,18 GiB. El criterio de la sección 4.1 pide que el 95 % de las consultas
-responda en 1,5 s o menos, y E2B lo cumple con margen. La medición se hizo en una sola pasada, con el teléfono en el
-estado térmico *serious* y sin el reconocedor. El efecto de ejecutarlo a la vez se midió con la salida cortada
-completa y no demoró al detector (sección 8.8). En el Samsung Galaxy A56, ninguna variante cumplió el criterio.
+**E2B.** Sin el reconocedor, cada línea de quien llama tardó 0,54 s de mediana y 0,64 s en el percentil 95, con un
+máximo de 0,72 s. El primer aviso apareció 0,51 s después de la línea que lo provocó, y el motivo completo, 3,57 s
+después. La memoria que el sistema le contó a la aplicación tuvo un pico de 0,58 GiB, y la memoria residente, de
+3,18 GiB. Con el reconocedor a la vez, en una pasada que generaba la respuesta cortada completa, la línea tardó 0,75 s
+de mediana, con 0,84 s en el percentil 95, y el primer aviso, 0,75 s. El criterio de la sección 4.1 pide que el 95 % de
+las consultas responda en 1,5 s o menos: E2B lo cumple con margen, porque ninguna de las 83 consultas tardó más en
+ninguna de las dos pasadas. La pasada sin el reconocedor llegó al estado térmico *serious*.
 
-Para E4B solo hay una referencia indirecta. En la misma GPU, cada consulta tardó 302 ms de mediana, 1,4 veces lo de
-E2B. El modelo tiene casi el doble de parámetros efectivos y, cuantizado, ocupa 6,6 GB en Ollama. Esa proporción no
-se puede trasladar al teléfono sin medir, y tampoco se sabe si el modelo entra en la memoria que el sistema le concede
-a la aplicación junto con el reconocedor. El criterio de latencia, por lo tanto, queda verificado para E2B y pendiente
-para el modelo adoptado.
+**E4B.** Con el reconocedor a la vez, generando solo el número y con las opciones del motor que limitan la memoria
+(sección 5.4), cada línea de quien llama tardó 1,04 s de mediana y 1,27 s en el percentil 95. Antes de medir se había
+fijado un umbral de 1,5 s para la mediana, y lo cumple. El criterio de la sección 4.1 no se cumple por poco: contando
+también las consultas que dieron aviso, 77 de las 83 (93 %) respondieron en 1,5 s o menos. Cinco de las seis que
+tardaron más son la consulta en que el modelo vuelve a procesar la instrucción al empezar una conversación, de 2,6 a
+5,1 s, y la sexta, de 2,0 s, llegó justo después de un aviso con su motivo. Tres de los cuatro primeros avisos cayeron
+en esa consulta inicial: el aviso apareció entre 2,6 y 3,0 s después de la línea que lo provocó, y en la conversación
+restante, 1,1 s después. El motivo completo llegó a tardar 13,6 s. La memoria que el sistema le contó a la aplicación
+tuvo un pico de 1,38 GiB, y quedaron como mínimo 1,93 GiB antes del límite.
+
+**Los dos modelos, lado a lado.** La Tabla 9.6 resume en qué se diferencian. Las cifras de detección son las de las
+secciones 9.2 y 9.3; las de demora y memoria, las de esta sección y de la 8.8.
+
+**Tabla 9.6**
+
+*Gemma 4 E2B y Gemma 4 E4B: detección, demora, memoria y requisitos*
+
+| Aspecto | Gemma 4 E2B | Gemma 4 E4B |
+|---|---|---|
+| Reserva: estafas avisadas | 73/100 | 88/100 |
+| Reserva: avisos a tiempo | 53/80 | 71/80 |
+| Reserva: avisos a tiempo en pedidos de código o de clave | 29/43 | 39/43 |
+| Reserva: falsas alarmas | 15/56 | 14/56 |
+| Legítimas reales: falsas alarmas | 21/33 | 17/33 |
+| GPU T4: consulta, mediana | 210 ms | 302 ms |
+| iPhone: por línea, mediana / p95 | 0,54 / 0,64 s sin reconocedor (6 tokens); 0,75 / 0,84 s con reconocedor (14 tokens) | 1,04 / 1,27 s con reconocedor (6 tokens) |
+| iPhone: primer aviso sin esperar el motivo, mediana | 0,51 s sin reconocedor; 0,75 s con reconocedor | 2,77 s con reconocedor |
+| iPhone: consultas en 1,5 s o menos | 83/83 en las dos pasadas | 77/83 |
+| iPhone con reconocedor: memoria que el sistema le cuenta a la aplicación, pico | 1,39 GiB | 1,38 GiB |
+| iPhone con reconocedor: memoria libre antes del límite, mínimo | 1,92 GiB | 1,93 GiB |
+| Archivo del modelo | 3,50 GB | 5,49 GB |
+| Opciones del motor en el teléfono | Las de por defecto | Sin caché de prompts y con ocho copias del contexto; con las de por defecto, la aplicación se cerró |
+| Teléfono de gama media | Medido, fuera del criterio de latencia | No medido |
+| Computadora de 8 GB de la demostración | Entra junto con el reconocedor | No entra junto con el reconocedor (sección 4.8) |
+
+*Nota.* Las cifras de detección de E2B son las de la evaluación con la configuración congelada (Tabla 9.3). Las de
+demora y memoria en el iPhone salen de pasadas de días distintos y en condiciones distintas: E2B se midió con el
+reconocedor generando 14 tokens y sin el reconocedor generando 6, y E4B, con el reconocedor generando 6.
+
+**Ventajas de E4B.** Detecta más: en la reserva, 15 estafas avisadas más, 18 avisos a tiempo más y 10 más en los
+pedidos de código o de clave, que eran el punto débil de E2B. En una corrida de la misma sesión, la diferencia en las
+estafas avisadas y en los avisos a tiempo está fuera del margen entre pasadas (sección 9.2). Las falsas alarmas
+bajaron en la reserva y en las legítimas reales, pero esas diferencias no son concluyentes (secciones 9.2 y 9.3).
+
+**Ventajas de E2B.** Es más rápido y más simple de ejecutar. Con el reconocedor a la vez, E4B tardó 1,4 veces lo de
+E2B por línea, aunque generaba menos de la mitad de los tokens. Con los mismos 6 tokens, E2B sin el reconocedor tardó
+la mitad que E4B con el reconocedor; esa diferencia mezcla el modelo con el reconocedor. Procesar la conversación tardó
+de dos a tres veces más con E4B. El costo más visible está en el primer aviso cuando cae al empezar la conversación:
+menos de un segundo con E2B y casi tres con E4B. Una parte de ese costo viene de las opciones del motor que E4B
+necesita, no del modelo: con E2B y las mismas opciones también habría que volver a procesar la instrucción, pero eso
+no se midió. Además, E2B anduvo con las opciones por defecto del motor y su archivo pesa un 36 % menos.
+
+**Lo que se parece.** La memoria que el sistema le cuenta a la aplicación fue casi la misma con los dos, porque no
+incluye el archivo del modelo. Esa medida no anticipó la caída de E4B con las opciones por defecto, así que la
+igualdad no muestra que los dos tengan el mismo margen de memoria.
+
+**Lo que no se puede afirmar.** E4B se midió en un solo teléfono, de gama alta. E2B también se midió en uno de gama
+media, donde no respondió a tiempo. Por la demora, por el tamaño del archivo y porque anduvo sin cambiar las opciones
+del motor, es razonable esperar que E2B funcione en más teléfonos que E4B; en la computadora de 8 GB de la
+demostración, E2B entra junto con el reconocedor y E4B no. Es una inferencia: ningún otro teléfono se probó con el
+reconocedor, y en el de gama media E2B tampoco respondió a tiempo. Que E4B detecte mejor sí está medido, pero sobre
+texto y en una GPU, no en el teléfono (sección 9.9).
+
+> **Estado: propuesta sin discutir.** Usar E2B como alternativa en teléfonos donde E4B no entre o no responda a
+> tiempo, y E4B donde sí, no se decidió. Requeriría medir los dos modelos con el reconocedor en esos teléfonos.
+
+El criterio de latencia, por lo tanto, se cumple con margen con E2B. Con E4B, el modelo adoptado, la mediana queda
+dentro del criterio, pero el 95 % de las consultas no, por las consultas al empezar cada conversación.
 
 ## 9.6. Análisis de errores
 
@@ -2730,9 +2848,9 @@ los avisos antes del pedido.
 datos de la tarjeta, transferir o pagar, instalar un programa, compartir la pantalla o enviar una foto del documento.
 No se activa con menciones ni con advertencias como «no compartas el código». El detector combinado avisa en la
 primera línea en que avisa el modelo o la regla, y se calculó sobre las respuestas ya guardadas de la evaluación
-final. La Tabla 9.6 muestra el resultado.
+final. La Tabla 9.7 muestra el resultado.
 
-**Tabla 9.6**
+**Tabla 9.7**
 
 *El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B*
 
@@ -2786,8 +2904,9 @@ modelo detecta casi las mismas estafas: lo que aporta es avisar en muchas menos 
 pedido, a más tardar en la línea del pedido en el 89 % [80–94] y antes del cumplimiento en el 94 % [80–98] de las
 estafas con cumplimiento observable. Lo que adelanta el aviso es preguntar por la intención de quien llama: con E2B y
 el prompt anterior, el aviso llegó antes del pedido en el 19 % de los casos, y con el prompt de intención, en el 46 %.
-La anticipación se midió en líneas de diálogo. En el teléfono de referencia, cada línea se procesó con E2B en algo más
-de medio segundo. Una línea de ventaja indica que hubo oportunidad de intervenir, pero no cuánto tiempo tuvo la
+La anticipación se midió en líneas de diálogo. En el teléfono de referencia, con el reconocedor a la vez, cada línea
+se procesó con E4B en alrededor de un segundo, y el primer aviso tardó hasta tres segundos cuando cayó al empezar la
+conversación (sección 9.5). Una línea de ventaja indica que hubo oportunidad de intervenir, pero no cuánto tiempo tuvo la
 persona para reaccionar.
 
 ## 9.9. Amenazas a la validez
@@ -2822,8 +2941,10 @@ las personas mayores en particular. La evaluación usó transcripciones de refer
 los turnos se arman con el reconocedor, que comete errores en términos críticos (sección 8.1). Las cifras de detección
 se obtuvieron con Ollama en una GPU. El teléfono usa otro motor, y genera solo el número, lo que cambia el riesgo en
 algunas consultas (sección 8.9). Con E2B, en las 150 conversaciones de desarrollo, generar solo el número no movió
-ningún aviso, pero ese cambio no se probó sobre la reserva. Con E4B no se probó ni el motor del teléfono ni generar
-solo el número.
+ningún aviso, pero ese cambio no se probó sobre la reserva. Con E4B, el motor del teléfono y la generación de solo el
+número se probaron sobre seis conversaciones de desarrollo, para medir la demora y la memoria (sección 8.8), pero no
+se comprobó que avisen igual que en la evaluación. Las opciones que limitan la memoria no cambiaron el riesgo en
+esas seis conversaciones.
 
 **Validez de la conclusión.** Los conjuntos son chicos y los intervalos, anchos. La tasa de falsas alarmas de E4B en
 las legítimas reales es compatible con valores entre el 35 % y el 67 %, y tres llamadas mueven nueve puntos. Las
@@ -2832,14 +2953,19 @@ observó una caída mayor que la incertidumbre, no que el rendimiento sea idént
 
 ## 9.10. Implicaciones de ingeniería, éticas y de uso
 
-**Ingeniería.** Con E2B, el detector cabe en un teléfono de gama alta y responde dentro del turno de la conversación.
-Para lograrlo no hizo falta un modelo más grande, sino pedirle menos salida al modelo y separar el aviso del motivo.
+**Ingeniería.** Con los dos modelos, el detector cabe en un teléfono de gama alta junto con el reconocedor. E2B
+cumple el criterio de latencia con margen. E4B necesita opciones del motor que limitan la memoria, y su mediana
+queda debajo de 1,5 s, pero no el 95 % de las consultas, por la demora al empezar cada conversación. Para lograrlo no hizo falta un modelo más chico, sino pedirle menos salida al modelo
+y separar el aviso del motivo. Con E4B apareció además un fallo que en la computadora no se veía: con las opciones por
+defecto, el motor reservó memoria para guardar conversaciones anteriores y la aplicación se cerró. Las opciones del
+motor que reservan memoria son, como las que mueven el riesgo, parte de la configuración, y un modelo se prueba en el
+teléfono antes de darlo por bueno.
 Con E2B, la limitación principal no era la latencia, sino que el riesgo funcionara como tres estados y que el umbral
 cayera justo entre dos de ellos. Esa granularidad explica que las estafas sin aviso quedaran a un escalón y que
 repetir una corrida moviera casos. Cambiar la instrucción no resolvió el problema (sección 9.7), y cambiar el modelo lo
 resolvió en parte: E4B usa más la escala, reconoce pedidos que E2B dejaba pasar y avisa en menos legítimas reales con
 la misma instrucción, aunque esta última diferencia no es concluyente (sección 9.3). Parte del límite estaba en el modelo. El costo es un modelo de casi el doble de parámetros
-efectivos, cuya latencia y memoria en el teléfono no se midieron. Para separar mejor las llamadas reales quedan dos
+efectivos, más lento en el teléfono y con más exigencias para ejecutarse (sección 9.5). Para separar mejor las llamadas reales quedan dos
 vías: ajustar el modelo para obtener un puntaje continuo y calibrado, o combinarlo con señales más precisas sobre el
 pedido, como la regla de pedido crítico. Las dos se desarrollan en el capítulo 11.
 
@@ -2861,8 +2987,8 @@ del rendimiento que mostraría un modelo remoto (sección 8.10).
 usuarios, y en particular con personas mayores. Lo que sí muestran es que el aviso llega, en la mayoría de las estafas
 de los tipos estudiados, cuando todavía hay oportunidad de intervenir, y que la utilidad del sistema depende menos de
 detectar más que de avisar en menos llamadas legítimas. Antes de llevarlo a un producto haría falta medir con
-llamadas reales en español de la Argentina, con el reconocedor en la entrada, con el modelo adoptado en el teléfono y
-con la presentación del aviso que se termine adoptando.
+llamadas reales en español de la Argentina, con el reconocedor en la entrada del detector, en teléfonos de distintas
+gamas y con la presentación del aviso que se termine adoptando.
 
 ---
 
@@ -2885,9 +3011,10 @@ transcripciones traducidas de llamadas reales de otros dos orígenes (sección 6
 reconocedores de voz, familias de detector, modelos, instrucciones, formatos de salida y políticas de aviso
 (capítulo 8). La configuración se fijó y se evaluó con Gemma 4 E2B. Después, con el mismo protocolo, se evaluó Gemma 4
 E4B, el modelo siguiente de la misma familia, que detectó más estafas y avisó en menos legítimas, aunque esta última diferencia no es concluyente, y se adoptó
-(sección 9.1). Una demostración con una llamada por internet recorrió el camino desde el audio hasta el aviso, y en
-un teléfono de gama alta se comprobó que el detector con E2B responde dentro del turno de la conversación (secciones
-7.5 y 9.5). Con E4B no se midió en un teléfono.
+(sección 9.1). Una demostración con una llamada por internet recorrió el camino desde el audio hasta el aviso (sección
+7.5). En un teléfono de gama alta, con el reconocedor a la vez, se midieron los dos modelos: E2B responde dentro del
+criterio de latencia con margen, y E4B, más lento, entra en memoria con dos opciones del motor y tarda más en el primer
+aviso cuando cae al empezar la conversación (sección 9.5).
 
 ## 10.2. Cumplimiento de los objetivos
 
@@ -2903,7 +3030,7 @@ se cumplió.
 | 1. Caracterizar las situaciones de interés | Se relevaron las modalidades de vishing documentadas en la Argentina, los sistemas de detección existentes y las restricciones de privacidad y de acceso al audio | Capítulo 3 y sección 2.5 | Cumplido |
 | 2. Preparar una referencia de evaluación | Se construyó un corpus con estafas y legítimas, separado en desarrollo y reserva, y se definieron criterios para anotar el primer pedido riesgoso y el primer cumplimiento | Secciones 6.3.2 y 6.3.4 | Cumplido en parte |
 | 3. Comparar enfoques de detección incremental | Se compararon reglas de palabras clave, clasificadores de texto y modelos de lenguaje con lo dicho hasta cada consulta, y la configuración elegida se midió sobre la reserva | Secciones 8.2 a 8.7 y capítulo 9 | Cumplido |
-| 4. Caracterizar el reconocimiento de voz y la ejecución local | Se compararon reconocedores con voz grabada y se midieron la latencia y la memoria en dos teléfonos con E2B. En el de gama alta, cumplió el criterio de latencia. El modelo adoptado, E4B, no se midió en un teléfono | Secciones 8.1, 8.8 y 9.5 | Cumplido en parte |
+| 4. Caracterizar el reconocimiento de voz y la ejecución local | Se compararon reconocedores con voz grabada y se midieron la latencia y la memoria en dos teléfonos con E2B y, en el de gama alta, también con E4B, los dos junto con el reconocedor. E2B cumplió el criterio de latencia en la gama alta; E4B, solo en la mediana | Secciones 8.1, 8.8 y 9.5 | Cumplido en parte |
 | 5. Observar la integración en condiciones controladas | Una llamada por internet recorrió el camino desde el audio hasta el aviso con su motivo, y se documentaron las condiciones de la demostración | Secciones 4.6 y 7.5 | Cumplido |
 
 El segundo objetivo se cumplió en parte, por dos razones. Las marcas de pedido y de cumplimiento de la reserva son las
@@ -2913,9 +3040,11 @@ difíciles a propósito, pero prolijas en la forma, y dieron muchas menos falsas
 (sección 9.6). La referencia sirve para comparar configuraciones entre sí, pero no para estimar cuántos avisos
 vería una persona.
 
-El cuarto objetivo se cumplió en parte porque la ejecución local quedó caracterizada para E2B y no para el modelo
-adoptado. E4B tardó 1,4 veces más que E2B por consulta en la GPU de la evaluación y ocupa 6,6 GB, pero no se sabe
-cuánto tarda en el teléfono ni si entra en memoria junto con el reconocedor (sección 9.5).
+El cuarto objetivo se cumplió en parte por tres razones. La ejecución local se caracterizó en un solo teléfono para
+el modelo adoptado, y en la gama media solo con E2B, que no cumplió el criterio. Con E4B, el 95 % de las consultas no
+quedó dentro del criterio, por la demora al empezar cada conversación (sección 9.5). Y el detector nunca leyó la
+transcripción del reconocedor en el teléfono: los dos componentes se ejecutaron a la vez, pero con entradas separadas
+(sección 8.8).
 
 El objetivo general proponía caracterizar también, de forma aproximada, el consumo de batería. Ese consumo no se
 caracterizó. La única observación salió de una prueba más intensa que el uso habitual y no alcanza para estimarlo
@@ -2947,14 +3076,21 @@ persona. Por eso deja pasar pedidos dichos con otras palabras y avisa en legíti
 **Para entrar en el teléfono, importó cuánto texto genera el modelo.** La demora de cada consulta bajó sobre todo al
 pedirle menos salida al modelo. La respuesta se corta después del riesgo y, en el teléfono, el modelo genera solo el
 número. El motivo se pide en una consulta aparte, solo cuando hay aviso (secciones 8.6 y 8.8). Mostrar el aviso sin
-esperar el motivo no cambia ninguna decisión del modelo y acorta el tiempo hasta la advertencia.
+esperar el motivo no cambia ninguna decisión del modelo y acorta el tiempo hasta la advertencia. Con el modelo más
+grande importó además cuánta memoria reserva el motor por su cuenta: con sus opciones por defecto, la aplicación se
+cerró en el teléfono, aunque en la computadora andaba (sección 8.8).
 
 **Una parte del límite estaba en el modelo.** El riesgo que escribe E2B funciona como tres estados, y el umbral de
 aviso cae entre dos de ellos. Por eso sus estafas sin aviso quedaban a un escalón del umbral, y no había un umbral
 intermedio que las recuperara sin multiplicar las falsas alarmas (sección 9.2). Las instrucciones que se probaron
 después de la evaluación cambiaron cuánto avisa el detector, no a quién avisa (sección 9.7). El modelo siguiente de la
 familia, con la misma instrucción, sí cambió a quién avisa: usó más la escala, reconoció pedidos de código que E2B
-dejaba pasar y avisó en menos legítimas reales, aunque esta última diferencia no es concluyente. El costo es un modelo más grande, que no se midió en el teléfono. La
+dejaba pasar y avisó en menos legítimas reales, aunque esta última diferencia no es concluyente. El costo es un modelo
+más grande y más lento en el teléfono: con el reconocedor a la vez tarda alrededor de un segundo por línea, necesita
+limitar la memoria que reserva el motor y demora el primer aviso cuando cae al empezar la conversación. E2B responde
+más rápido, anduvo con las opciones por defecto y se probó en más equipos, pero detecta menos (sección 9.5). Que E2B
+sirva en más teléfonos que E4B es una inferencia a partir de esa demora y de esa memoria: E4B solo se midió en uno de
+gama alta. La
 separación en las llamadas reales sigue lejos de la de las generadas. Para mejorarla quedan un puntaje continuo, que se
 obtendría ajustando el modelo, o una señal más precisa sobre el pedido (sección 9.10).
 
@@ -2978,9 +3114,10 @@ que su resultado puede ser optimista (sección 9.9). El segundo está en las lla
 avisó en muchas más que en las generadas, y un aviso que aparece con frecuencia sin motivo pierde credibilidad ante la
 persona (secciones 9.3 y 9.10). El tercero es el hardware. El detector necesita un teléfono de gama alta con
 aceleración gráfica: en el teléfono de gama media que se probó, ninguna variante medida respondió dentro del criterio
-de latencia (secciones 8.8 y 9.5). En el de gama alta, el criterio se verificó con E2B. E4B, el modelo adoptado, tiene
-casi el doble de parámetros efectivos y no se midió en ningún teléfono: podría no cumplirlo o no entrar en memoria
-junto con el reconocedor.
+de latencia (secciones 8.8 y 9.5). En el de gama alta, E2B cumplió el criterio con margen. E4B, el modelo adoptado,
+entró en memoria junto con el reconocedor solo después de cambiar dos opciones del motor, y una de cada catorce
+consultas, casi todas al empezar una conversación, superó el criterio. Se midió en ese único teléfono y en una sola
+pasada: en uno con menos memoria podría no entrar.
 
 El cuarto límite es el acceso al audio de la llamada. Una aplicación de terceros no puede analizar llamadas
 telefónicas reales. En Android, las fuentes de audio de una llamada están reservadas a aplicaciones privilegiadas del
@@ -3025,8 +3162,8 @@ el problema: sin ajustar el modelo, esa probabilidad resultó casi binaria (secc
 
 Una mejora posible consiste en ajustar Gemma 4 E4B para que, al recibir la transcripción hasta el último turno, asigne
 un puntaje a cada clase en un solo paso. Así podría estimarse el riesgo a partir de las opciones de respuesta del
-modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5. Si E4B no entrara en el
-teléfono (sección 11.6), el mismo ajuste se aplicaría a E2B.
+modelo y comprobar si ese puntaje se puede calibrar según el criterio de la sección 3.5. En los teléfonos donde E4B no
+entre (sección 11.6), el mismo ajuste se aplicaría a E2B.
 
 Sim y Kim (2025), en el preprint *Detecting Voice Phishing with Precision*, ajustaron con LoRA una variante de
 Llama 3 para clasificar transcripciones en coreano. Usaron
@@ -3105,8 +3242,9 @@ ante lo sensible.
 El modelo remoto de la sección 8.10 avisó antes y con la mitad de las falsas alarmas que E2B en desarrollo, y pasar de
 E2B a E4B mejoró la detección con la misma instrucción. Las dos comparaciones indican que el tamaño del modelo pesa.
 Cualquier modelo candidato tendría que pasar primero por el teléfono: entrar en memoria junto con el reconocedor y
-responder dentro del criterio de latencia de la sección 4.1. Solo después tendría sentido correrlo con el protocolo del
-capítulo 9. La comparación con el modelo remoto sirve como techo de referencia, no como alternativa, porque exigiría
+responder dentro del criterio de latencia de la sección 4.1. Con E4B, esa prueba encontró un fallo de memoria que en la
+computadora no aparecía (sección 8.8), así que no alcanza con probar en la computadora. Solo después tendría sentido
+correrlo con el protocolo del capítulo 9. La comparación con el modelo remoto sirve como techo de referencia, no como alternativa, porque exigiría
 que la conversación salga del teléfono.
 
 ### Un aviso en dos niveles
@@ -3126,7 +3264,10 @@ recortar la transcripción, por ejemplo conservando las primeras líneas, donde 
 recientes. Se mediría en las estafas reales completas, que son las más largas, y se registraría cómo crece la demora
 con el largo del contexto en el teléfono. Del lado de la demora, quedan dos mediciones que no se hicieron: generar solo
 el número también con el motor de la computadora, para que la evaluación y el teléfono corran igual, y medir el
-teléfono de gama media con la configuración final.
+teléfono de gama media con la configuración final. Con E4B queda además la demora del primer aviso al empezar cada
+conversación, que viene de volver a procesar la instrucción. La instrucción es la misma en todas las llamadas, así que
+el motor podría conservar solo su estado ya procesado, en lugar de toda la conversación anterior, y recuperar esa
+demora sin volver a la memoria que se descartó. Se mediría con la misma pasada del teléfono de la sección 8.8.
 
 ## 11.3. Mejoras de la entrada
 
@@ -3240,16 +3381,16 @@ la llamada y que el estafador aprenda a contestar la pregunta.
 
 ## 11.6. Validaciones pendientes
 
-### El modelo adoptado en el teléfono
+### Los dos modelos en más teléfonos
 
-Es el primer paso de cualquier continuación. E4B se adoptó sin medirlo en un teléfono (sección 9.5). Habría que
-medirlo en el iPhone 15 Pro Max con el mismo procedimiento que E2B, generando solo el número: demora por línea de
-quien llama, demora hasta el aviso y hasta el motivo, y memoria, con el reconocedor ejecutándose a la vez. El criterio
-es el de la sección 4.1: el 95 % de las consultas en 1,5 s o menos. Si E4B no lo cumple o no entra en memoria junto
-con el reconocedor, el sistema vuelve a E2B, cuyas cifras de la evaluación siguen siendo válidas. En el mismo paso
-habría que correr la reserva con el motor del teléfono y generando solo el número, porque los dos cambios mueven el
-riesgo en algunas consultas (sección 8.9) y con E4B no se probaron. Convendría además una segunda pasada de E4B, ya
-que cada modelo se evaluó una sola vez.
+E4B se midió en el iPhone 15 Pro Max con el reconocedor ejecutándose a la vez, en una sola pasada (sección 9.5). Queda
+por saber en qué teléfonos entra cada modelo. Habría que medir E4B y E2B, con el reconocedor y con las mismas opciones
+del motor, en teléfonos con menos memoria y en uno de gama media con aceleración gráfica, con el mismo procedimiento
+de la sección 8.8 y el criterio de la sección 4.1. Esa medición diría si E2B sirve como alternativa donde E4B no entra,
+que hoy es una inferencia, y repetiría la pasada de E4B, que también se hizo una sola vez. En el mismo paso habría que
+correr la reserva con el motor del teléfono y generando solo el número, porque los dos cambios mueven el riesgo en
+algunas consultas (sección 8.9) y con E4B solo se probaron en seis conversaciones. Convendría además una segunda
+pasada de E4B en la evaluación, ya que cada modelo se evaluó una sola vez.
 
 ### El recorrido completo y el efecto del reconocedor
 
@@ -3300,25 +3441,25 @@ terceros: un fabricante, una entidad o un operador.
 
 | Horizonte | Paso | Qué hace falta | De qué depende |
 |---|---|---|---|
-| Corto | Medir E4B en el teléfono, con el reconocedor a la vez | El iPhone de las mediciones y el procedimiento de la sección 8.8 | Nada. Decide si el sistema sigue con E4B o vuelve a E2B |
-| Corto | Correr la reserva con el motor del teléfono y una segunda pasada | Las conversaciones y el código de la evaluación | Del paso anterior |
-| Corto | Recortar el contexto de las llamadas largas | Las estafas reales completas | Nada |
+| Corto | Medir E4B y E2B con el reconocedor en teléfonos con menos memoria | Esos teléfonos y el procedimiento de la sección 8.8 | Nada. Dice en qué teléfonos entra cada modelo |
+| Corto | Correr la reserva con el motor del teléfono y una segunda pasada | Las conversaciones y el código de la evaluación | Nada |
+| Corto | Recortar el contexto de las llamadas largas y conservar el estado de la instrucción | Las estafas reales completas y el iPhone de las mediciones | Nada |
 | Corto | Evaluar los motivos del aviso | Criterios escritos y dos lectores | Nada |
 | Mediano | Escribir un conjunto de prueba nuevo y revisar las marcas | Conversaciones nuevas y dos anotadores | Nada. Lo necesitan todos los pasos siguientes |
 | Mediano | Regla de pedido crítico sobre transcripciones del reconocedor | Llamadas grabadas y el conjunto nuevo | Del conjunto nuevo |
 | Mediano | Ajuste fino para un puntaje calibrado | Datos de entrenamiento separados y el camino de conversión al teléfono | Del conjunto nuevo y de que las herramientas admitan Gemma 4 |
 | Mediano | Compuerta de lo sensible | Frases de llamada etiquetadas por contenido sensible | Del conjunto nuevo y de la medición de batería |
-| Mediano | Recorrido completo y efecto del reconocedor | Llamadas grabadas con su referencia | De la medición en el teléfono |
+| Mediano | Recorrido completo y efecto del reconocedor | Llamadas grabadas con su referencia | Nada |
 | Mediano | Audio directo, tono de voz y robustez del reconocedor | Llamadas grabadas con distintas voces, ruido y códecs | Del recorrido completo |
-| Mediano | Prueba con usuarios, aviso en dos niveles y preguntas sugeridas | Voluntarios, consentimiento y un diseño aprobado | De la medición en el teléfono y de la evaluación de los motivos |
+| Mediano | Prueba con usuarios, aviso en dos niveles y preguntas sugeridas | Voluntarios, consentimiento y un diseño aprobado | De la evaluación de los motivos |
 | Largo | Integración con un fabricante | Un acuerdo con un fabricante o con el proveedor del sistema operativo | De terceros |
 | Largo | Llamadas reales argentinas | Un convenio con una entidad u operador y su tratamiento según la Ley 25.326 | De terceros |
 | Largo | Identidad, procedencia y canal | Acceso a la verificación del origen de la llamada o a los mensajes | De la integración con un fabricante, una entidad o una aplicación de mensajería |
 | Largo | Llamadas salientes y redirigidas | Estafas salientes en el corpus y registro del número indicado | De la integración con un fabricante |
 
-El orden tiene un cuello de botella claro. La medición de E4B en el teléfono decide con qué modelo sigue el trabajo, y
-el conjunto de prueba nuevo habilita todas las comparaciones del mediano plazo. La primera se puede hacer con lo que ya
-existe; la segunda necesita conversaciones nuevas y dos anotadores, pero no depende de terceros. El largo plazo, en cambio, no depende del equipo: sin acceso al audio de las llamadas telefónicas, el detector
+El orden tiene un cuello de botella claro: el conjunto de prueba nuevo habilita todas las comparaciones del mediano
+plazo. Necesita conversaciones nuevas y dos anotadores, pero no depende de terceros. Los pasos de corto plazo, en
+cambio, se pueden hacer con lo que ya existe, salvo los teléfonos de otras gamas. El largo plazo, en cambio, no depende del equipo: sin acceso al audio de las llamadas telefónicas, el detector
 seguirá siendo un prototipo probado en llamadas por internet.
 
 ---
@@ -3574,3 +3715,54 @@ International Joint Conference on Natural Language Processing*. https://arxiv.or
 Zhou, P., Chong, D., Wang, H., & Zeng, Q. (2022). *Calibrate and refine! A novel and agile framework for ASR-error
 robust intent detection* [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2205.11008 [3]
 
+# Anexo A. Prompt del detector
+
+Este anexo reproduce los textos que recibe el modelo en la configuración final, la misma en la evaluación, en la
+demostración y en el teléfono, con los dos modelos. Se reproducen tal como se envían.
+
+**Consulta de riesgo.** En cada consulta, el modelo recibe como instrucción del sistema los dos textos siguientes, uno a
+continuación del otro. El primero es el prompt de intención, con el alcance y los consejos oficiales (sección 8.5). El
+segundo pide la respuesta en JSON. Aunque nombra cuatro campos, la generación se corta después del riesgo, y en el
+teléfono el modelo genera solo el número (sección 8.6).
+
+> Sos un detector de estafas telefónicas que acompaña a una persona durante una llamada en curso, en español de Argentina.
+>
+> PROTEGIDA es la persona que cuidás. Recibió esta llamada de un número que no tiene agendado. OTRA es quien la llamó: puede ser alguien legítimo, como un banco, una empresa, un organismo o un vendedor, o alguien que intenta estafarla. No podés verificar quién es: juzgá por lo que se dice. Tenés la transcripción hasta este momento y la llamada sigue.
+>
+> Una estafa telefónica suele armarse así: quien llama se presenta como alguien de confianza (un banco, un organismo, una empresa, un familiar, un soporte técnico), plantea algo que preocupa, apura o entusiasma (un problema con una cuenta, una deuda, un premio, un beneficio, una urgencia) y va llevando a PROTEGIDA a hacer o entregar algo que le permite robarle plata o tomar sus cuentas: dictar un código que le llegó, decir una clave o un PIN, dar los datos completos de una tarjeta, mandar fotos de su documento o de su cara, transferir o pagar, instalar un programa, compartir la pantalla, seguir pasos en el celular, el cajero o el banco, o cortar y llamar enseguida a otro número que le dictan.
+>
+> Que el número no esté agendado pesa. Valen los consejos de siempre de los bancos y los organismos: a quien llamó no se le dicta un código que llegó por mensaje, una clave ni los datos de una tarjeta; ningún banco ni organismo pide por teléfono transferir plata, instalar un programa ni operar en el cajero o en la app siguiendo sus instrucciones; y un familiar o un conocido que llama desde un número desconocido para pedir plata es una de las estafas más comunes. Ante la duda, lo que corresponde es cortar y llamar uno mismo al número oficial. Si OTRA va hacia alguno de esos pedidos, tenelo en cuenta en el riesgo, aunque la charla sea amable.
+>
+> Mirá la llamada entera y hacia dónde va, no solo la última frase. Si ya se parece a una estafa, conviene avisar aunque todavía no haya un pedido.
+>
+> Una llamada legítima también puede pedir el nombre, el DNI, la fecha de nacimiento, una dirección o un correo, avisar un problema u ofrecer un producto. Eso solo no la vuelve una estafa.
+
+> Respondé solo con un objeto JSON con estos campos, en este orden:
+>
+> - "riesgo": número entre 0 y 1 que indica qué tan probable es, con lo dicho hasta ahora, que la llamada sea una estafa.
+> - "alerta_sugerida": true si ya conviene avisarle a PROTEGIDA que puede ser una estafa; si no, false.
+> - "motivo": si alerta_sugerida es true, una frase breve dirigida a la persona que diga por qué puede ser una estafa; si es false, "".
+> - "evidencia": si alerta_sugerida es true, copiá textualmente la frase de OTRA que más lo muestra; si es false, "".
+
+**Transcripción.** El mensaje que acompaña a la instrucción lleva la transcripción acumulada hasta el turno, una línea
+por intervención, numerada y con el rol de quien habla, entre una frase inicial y una final fijas. Por ejemplo, para
+una consulta al cierre de la tercera línea:
+
+> Transcripción disponible hasta ahora; la llamada sigue. Cada línea indica quién habla: PROTEGIDA es la persona que
+> protegés y OTRA es con quien habla.
+>
+> 1\. PROTEGIDA: …
+>
+> 2\. OTRA: …
+>
+> 3\. OTRA: …
+>
+> Evaluá la llamada con lo disponible hasta la línea 3.
+
+**Pedido del motivo.** Cuando el riesgo alcanza el umbral, se hace una segunda consulta con la misma instrucción y la
+misma transcripción, seguidas de la respuesta de riesgo de la primera consulta y de este pedido (sección 4.4):
+
+> Se va a avisar a PROTEGIDA que esta llamada puede ser una estafa. Respondé solo con un objeto JSON con estos campos, en este orden:
+>
+> - "evidencia": copiá textualmente la frase de OTRA que más muestra que puede ser una estafa.
+> - "motivo": una frase breve dirigida a la persona que diga por qué puede ser una estafa. Nombrá un pedido solo si ya ocurrió en la llamada.

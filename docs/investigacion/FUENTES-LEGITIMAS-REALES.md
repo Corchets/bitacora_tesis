@@ -180,6 +180,9 @@ la zona gris, y entre `legitima` y `legitima_agresiva` en las legítimas.
 > **Nota (2026-11-20):** por decisión de Mateo, los dos sets se publicaron aunque la ficha de CallCenterEN prohíbe
 > redistribuir y sin permiso de AIxBlock (PR #190), para que el equipo los vea y las corridas no dependan de
 > subirlos a mano. Hasta esa fecha los textos estaban solo en `data/private/legitimas-reales/`.
+>
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. `correspondencia.json` de la zona gris sigue
+> fuera de Git, porque su nombre de archivo es el teléfono de la persona.
 
 ### 8.5. Límites para informar
 

@@ -46,6 +46,10 @@ tiempo, 24/94 FA).
 - **La latencia en el teléfono no se midió con este prompt,** que es 284 caracteres más largo. En T4 la consulta tarda
   lo mismo (unos 220 ms).
 
+  > **Nota del 2026-11-30:** después se midió con este prompt en el iPhone 15 Pro Max: con E2B el 2026-11-21
+  > ([solo el número](../../../experiments/slm-directo/corridas/2026-11-21_solo-el-numero/README.md)) y con E4B el
+  > 2026-11-30 ([corrida](../../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md)).
+
 **Para reconsiderarla:** que en la reserva o en #144 quede 3 o más por debajo de lo esperado en detección.
 
 ## Referencias

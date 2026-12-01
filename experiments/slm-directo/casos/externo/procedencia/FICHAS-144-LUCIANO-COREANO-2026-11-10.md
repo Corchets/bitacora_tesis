@@ -7,6 +7,9 @@ Se copian solo las fichas, sin cambiar el texto. **La traducción y las transcri
 publican:** la fuente pide no redistribuir derivados de las grabaciones del FSS (ver el
 [relevamiento](../../../../../docs/corpus/RELEVAMIENTO-CORPUS-EXTERNO.md)).
 
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. Las 33 traducciones están en
+> [`casos/externo/coreano/`](../coreano/texto/).
+
 | Caso | Fuente | SHA-256 de la transcripción | Segmentos |
 |---|---|---|---|
 | KO-01 | `vishing_540` | `f3d26853a4ee8d0e55159a262e9e7dc37fdab2c6d5f5e44246e7a501023f9a96` | 85 |

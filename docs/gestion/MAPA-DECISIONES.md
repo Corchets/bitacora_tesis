@@ -327,6 +327,11 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
   ([ADR 0010](../ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md)), después de la
   [corrida con la configuración de la evaluación final](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b/analisis.md).
   Se eligió con el test ya mirado, y falta medirlo en el teléfono.
+- **Nota posterior del 2026-11-30 (Mateo):** E4B se midió en el iPhone 15 Pro Max con Parakeet a la vez
+  ([corrida](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md)). Con las opciones por
+  defecto de `llama-server` la app se cayó ([H15](../hallazgos/H15-opciones-por-defecto-de-llama-server-tiran-la-app-con-e4b.md));
+  con `--cache-ram 0 --ctx-checkpoints 8` cumplió la regla escrita antes de medir. Mateo aceptó seguir con E4B con
+  esas opciones ([ADR 0011](../ingenieria/adr/0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md)).
 - **Salida:** ASR, detector y configuración elegidos según errores de transcripción,
   detección, falsas alarmas, tiempos y memoria, con límites del hardware medido.
 - **Línea base:** reglas solas, también como respaldo sin modelo de la demo.
@@ -461,6 +466,9 @@ D07 precisa cómo observar `T_R` y `T_C`; D08 fija la política que produce `T_A
 ### D13 — Título definitivo
 
 - **Pregunta:** ¿cuál es el título final de la tesis?
+- **Estado:** resuelta (Mateo, 2026-11-30). Título: «Detección local e incremental de vishing para llamadas en
+  español»; en inglés, «Local, incremental vishing detection for Spanish-language calls». Está en la carátula de
+  [`INFORME.md`](../tesis/INFORME.md).
 - **Bloqueada por:** D03 y la composición geográfica real del corpus.
 - **Salida:** título consistente con lo que el corpus efectivamente cubre.
 - **Regla:** no cerrarlo antes de tener el corpus. Un título que promete "español argentino" obliga

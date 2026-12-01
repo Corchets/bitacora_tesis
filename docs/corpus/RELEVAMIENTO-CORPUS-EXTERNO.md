@@ -314,6 +314,10 @@ mientras no esté claro que el derivado está permitido. Esto es más estricto q
 issue («al repo sube solo el texto adaptado»), porque el `DATA.md` de KorCCVi pide no distribuir
 derivados.
 
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. Lo que esta sección dice sobre no versionar el texto adaptado queda
+> superado; los derechos de cada fuente se conservan acá como procedencia. Ver
+> [§8.4](#84-inglés-y-portugués).
+
 ### 5.4. Formato: todas son conversaciones
 
 Pedido del equipo (2026-11-06): el detector tiene que recibir solo la conversación, como si
@@ -648,3 +652,6 @@ salientes.
 >
 > **Estado: propuesta sin discutir.** El equipo tiene que confirmar la publicación y decidir cómo
 > informa en #52 un test cuyas conversaciones y referencias son públicas desde antes de correrlo.
+
+> **Nota del 2026-11-30:** Mateo decidió el 2026-11-30 que las traducciones de KorCCVi y de CallCenterEN quedan en el repositorio público: las fuentes son públicas y las transcripciones no tienen nombres. Eso confirma la publicación de las 33 conversaciones
+> coreanas; lo de §5.3, §8.2 y §8.3 sobre guardarlas fuera de Git queda superado.
