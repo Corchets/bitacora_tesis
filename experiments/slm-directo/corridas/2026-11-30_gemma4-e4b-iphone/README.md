@@ -15,6 +15,8 @@ mide detección. La configuración del sistema y los ADR no cambian por esta cor
 
 > **Estado: propuesta sin discutir.** La pidió Mateo el 2026-11-30, después de la primera pasada. Las opciones de
 > `llama-server` que cambian son una decisión de medición; si se adoptan para el teléfono, eso se decide aparte.
+>
+> **Nota del 2026-11-30, después de medir:** Mateo aceptó adoptar esas opciones para el teléfono (ADR 0011).
 
 **Por qué:** la primera pasada (`asr-e4b`) se cayó con `std::bad_alloc` justo cuando empezó la segunda conversación
 ([análisis](analisis.md)). En la Mac, con el mismo `llama-server` y las mismas seis conversaciones
