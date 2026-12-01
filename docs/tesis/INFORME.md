@@ -45,6 +45,9 @@ memoria que reserva el motor de inferencia; en uno de gama media, ninguna varian
 pequeño ejecutado en el teléfono puede avisar antes del pedido en la mayoría de las estafas de los tipos estudiados;
 el límite principal está en las falsas alarmas con llamadas reales.
 
+**Palabras clave:** vishing, detección incremental, modelos de lenguaje pequeños, inferencia en el dispositivo,
+reconocimiento automático del habla, fraude telefónico.
+
 
 # Abstract
 
@@ -70,6 +73,9 @@ phone, with the speech recogniser running at the same time, the adopted model an
 after limiting the memory reserved by the inference engine; on a mid-range phone, no variant answered in time. A small
 model running on the phone can warn before the request in most scams of the types studied; the main limitation lies in
 false alarms on real calls.
+
+**Keywords:** vishing, incremental detection, small language models, on-device inference, automatic speech
+recognition, phone fraud.
 
 ## Índice de figuras {.unlisted .unnumbered}
 
@@ -319,9 +325,11 @@ verificación de identidad por biometría de voz, la detección de voces clonada
 y el fraude por mensajes de texto. También se excluye el uso de rasgos acústicos como tono o estrés para decidir si hay
 fraude. El audio se utiliza como entrada del reconocedor de voz.
 
-**Límites de la evaluación.** El reconocimiento de voz se midió por separado del detector. No se comparó, en las
-mismas llamadas, el aviso obtenido con la transcripción manual y con la automática, así que no se cuantificó cuánto
-afectan los errores del reconocedor a la detección. Los motivos que acompañan al aviso no se evaluaron de forma
+**Límites de la evaluación.** La evaluación del detector usó transcripciones de referencia, y el reconocimiento de voz
+se midió por separado. Los dos juntos se probaron en la computadora de la demostración, con llamadas por internet como
+las de Meet o WhatsApp Web (sección 4.8), donde el detector lee lo que transcribe el reconocedor. Fueron pocas
+llamadas: para cuantificar cuánto afectan los errores del reconocedor a la detección, haría falta comparar, en muchas
+más llamadas, el aviso obtenido con la transcripción manual y con la automática. Los motivos que acompañan al aviso no se evaluaron de forma
 sistemática. Tampoco hubo pruebas con usuarios, necesarias para saber si el aviso cambia la decisión de la persona.
 Este trabajo mide la oportunidad del aviso en los casos examinados. El capítulo 11 propone cómo medir lo restante.
 
@@ -2492,16 +2500,18 @@ secciones 9.2 y 9.3; las de demora y memoria, las de esta sección y de la 8.8.
 | iPhone: por línea, mediana / p95 | 0,54 / 0,64 s sin reconocedor (6 tokens); 0,75 / 0,84 s con reconocedor (14 tokens) | 1,04 / 1,27 s con reconocedor (6 tokens) |
 | iPhone: primer aviso sin esperar el motivo, mediana | 0,51 s sin reconocedor; 0,75 s con reconocedor | 2,77 s con reconocedor |
 | iPhone: consultas en 1,5 s o menos | 83/83 en las dos pasadas | 77/83 |
-| iPhone con reconocedor: memoria que el sistema le cuenta a la aplicación, pico | 1,39 GiB | 1,38 GiB |
+| iPhone con reconocedor: memoria que el sistema le cuenta a la aplicación, sin el archivo del modelo, pico | 1,39 GiB | 1,38 GiB |
 | iPhone con reconocedor: memoria libre antes del límite, mínimo | 1,92 GiB | 1,93 GiB |
 | Archivo del modelo | 3,50 GB | 5,49 GB |
 | Opciones del motor en el teléfono | Las de por defecto | Sin caché de prompts y con ocho copias del contexto; con las de por defecto, la aplicación se cerró |
 | Teléfono de gama media | Medido, fuera del criterio de latencia | No medido |
-| Computadora de 8 GB de la demostración | Entra junto con el reconocedor | No entra junto con el reconocedor (sección 4.8) |
 
 *Nota.* Las cifras de detección de E2B son las de la evaluación con la configuración congelada (Tabla 9.3). Las de
 demora y memoria en el iPhone salen de pasadas de días distintos y en condiciones distintas: E2B se midió con el
-reconocedor generando 14 tokens y sin el reconocedor generando 6, y E4B, con el reconocedor generando 6.
+reconocedor generando 14 tokens y sin el reconocedor generando 6, y E4B, con el reconocedor generando 6. La memoria que
+el sistema le cuenta a la aplicación es casi la misma con los dos modelos porque no incluye el archivo del modelo, que
+es donde más se diferencian, y porque E4B corrió con las opciones del motor que limitan la memoria y E2B con las de
+por defecto. Con las de por defecto, E4B llegó a 1,56 GiB antes de que la aplicación se cerrara (Tabla 8.10).
 
 **Ventajas de E4B.** Detecta más, sobre todo en los pedidos de código o de clave, que eran el punto débil de E2B, y la
 diferencia está fuera del margen entre pasadas (sección 9.2).
