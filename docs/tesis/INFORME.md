@@ -17,11 +17,11 @@ author:
 
 <!-- Logo institucional: https://www.unsta.edu.ar/wp-content/uploads/2026/09/UNSTA-vectores-03.png -->
 
+# Resumen
+
 > **Estado: propuesta sin discutir.** El título de la carátula es el de trabajo. Su formulación definitiva
 > sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
 > El resumen se revisará con los capítulos de resultados y conclusiones.
-
-# Resumen
 
 Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en

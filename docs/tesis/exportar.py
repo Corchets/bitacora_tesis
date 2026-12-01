@@ -71,6 +71,61 @@ INDICE_WORD = """```{=openxml}
 """
 MARCA_INDICES = "## Índice de figuras"
 
+AZUL_UNSTA = "#1f4e9c"
+
+
+def caratula_pdf(texto: str) -> str:
+    """Reemplaza el bloque YAML del comienzo por una carátula diseñada en typst, solo para el PDF.
+
+    Los datos salen del YAML de INFORME.md: el título, las líneas del subtítulo y los autores. El Word sigue usando la
+    carátula de pandoc."""
+    m = re.match(r"---\n(.*?)\n---\n", texto, flags=re.S)
+    if not m:
+        return texto
+    yaml = m.group(1)
+    titulo = re.search(r"^title: (.+)$", yaml, flags=re.M).group(1).strip()
+    autores = re.findall(r"^  - (.+)$", yaml, flags=re.M)
+    lineas = [l.strip().rstrip("\\").strip() for l in re.search(r"^subtitle: \|\n(.*?)(?=^\S)", yaml,
+                                                                    flags=re.M | re.S).group(1).splitlines()]
+    lineas = [l for l in lineas if l and not l.startswith("![")]
+    institucion = [l for l in lineas if not re.match(r"(Proyecto Final Integrador|Tutor|\d{4}$)", l)]
+    tutor = next((l.split("·", 1)[1].strip() for l in lineas if l.startswith("Tutor")), "")
+    anio = next((l for l in lineas if re.fullmatch(r"\d{4}", l)), "")
+    esc = lambda s: re.sub(r"([#*_$@<>\\\[\]`])", r"\\\1", s)
+    inst = " \\\n".join(esc(l) for l in institucion)
+    nombres = ", ".join(f"[{esc(a)}]" for a in autores)
+    caratula = f"""```{{=typst}}
+#page(margin: (x: 2.5cm, y: 2.2cm), header: none, footer: none)[
+  #set align(center)
+  #set par(justify: false)
+  #image("{AQUI / 'logo-unsta.png'}", width: 6.2cm)
+  #v(0.5cm)
+  #text(size: 11pt, fill: luma(60))[{inst}]
+  #v(1fr)
+  #line(length: 35%, stroke: 1.2pt + rgb("{AZUL_UNSTA}"))
+  #v(0.5cm)
+  #text(size: 10pt, tracking: 0.25em, weight: "bold", fill: rgb("{AZUL_UNSTA}"))[PROYECTO FINAL INTEGRADOR]
+  #v(0.7cm)
+  #block(width: 80%)[#text(size: 22pt, weight: "bold", hyphenate: false)[{esc(titulo)}]]
+  #v(0.7cm)
+  #line(length: 35%, stroke: 1.2pt + rgb("{AZUL_UNSTA}"))
+  #v(1fr)
+  #text(size: 9pt, tracking: 0.15em, fill: luma(90))[AUTORES]
+  #v(0.25cm)
+  #grid(columns: (auto, auto), column-gutter: 1.6cm, row-gutter: 0.35cm, align: center,
+    ..({nombres},).map(n => text(size: 12pt, n)))
+  #v(0.9cm)
+  #text(size: 9pt, tracking: 0.15em, fill: luma(90))[TUTOR]
+  #v(0.25cm)
+  #text(size: 12pt)[{esc(tutor)}]
+  #v(1fr)
+  #text(size: 11pt, fill: luma(60))[{esc(anio)}]
+]
+```
+
+"""
+    return caratula + texto[m.end():]
+
 SALTO_PAGINA_WORD = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
 
 MARCAS = ("> **Estado: propuesta sin discutir.**", "> **Corregir:**", "> **Falta fuente:**", "> **Nota de edición.**")
@@ -147,7 +202,8 @@ def main() -> None:
         fuente = Path(tmp) / "informe.md"
         if texto.count(MARCA_INDICES) != 1:
             sys.exit(f"No encuentro «{MARCA_INDICES}» en el informe: ahí va el índice general.")
-        fuente.write_text(rotulos_pegados(texto.replace(MARCA_INDICES, INDICE_PDF + MARCA_INDICES)), encoding="utf-8")
+        fuente.write_text(caratula_pdf(rotulos_pegados(texto.replace(MARCA_INDICES, INDICE_PDF + MARCA_INDICES))),
+                          encoding="utf-8")
         fuente_word = Path(tmp) / "informe-word.md"
         fuente_word.write_text(texto.replace(MARCA_INDICES, INDICE_WORD + MARCA_INDICES), encoding="utf-8")
         comun = [
