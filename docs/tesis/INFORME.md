@@ -45,6 +45,9 @@ memoria que reserva el motor de inferencia; en uno de gama media, ninguna varian
 pequeño ejecutado en el teléfono puede avisar antes del pedido en la mayoría de las estafas de los tipos estudiados;
 el límite principal está en las falsas alarmas con llamadas reales.
 
+**Palabras clave:** vishing, detección incremental, modelos de lenguaje pequeños, inferencia en el dispositivo,
+reconocimiento automático del habla, fraude telefónico.
+
 
 # Abstract
 
@@ -70,6 +73,9 @@ phone, with the speech recogniser running at the same time, the adopted model an
 after limiting the memory reserved by the inference engine; on a mid-range phone, no variant answered in time. A small
 model running on the phone can warn before the request in most scams of the types studied; the main limitation lies in
 false alarms on real calls.
+
+**Keywords:** vishing, incremental detection, small language models, on-device inference, automatic speech
+recognition, phone fraud.
 
 ## Índice de figuras {.unlisted .unnumbered}
 
@@ -321,8 +327,8 @@ fraude. El audio se utiliza como entrada del reconocedor de voz.
 
 **Límites de la evaluación.** El reconocimiento de voz se midió por separado del detector. No se comparó, en las
 mismas llamadas, el aviso obtenido con la transcripción manual y con la automática, así que no se cuantificó cuánto
-afectan los errores del reconocedor a la detección. Los motivos que acompañan al aviso no se evaluaron de forma
-sistemática. Tampoco hubo pruebas con usuarios, necesarias para saber si el aviso cambia la decisión de la persona.
+afectan los errores del reconocedor a la detección. Tampoco hubo pruebas con usuarios, necesarias para saber si el
+aviso cambia la decisión de la persona.
 Este trabajo mide la oportunidad del aviso en los casos examinados. El capítulo 11 propone cómo medir lo restante.
 
 ## 2.6. Criterio de éxito de la evaluación
@@ -2497,7 +2503,6 @@ secciones 9.2 y 9.3; las de demora y memoria, las de esta sección y de la 8.8.
 | Archivo del modelo | 3,50 GB | 5,49 GB |
 | Opciones del motor en el teléfono | Las de por defecto | Sin caché de prompts y con ocho copias del contexto; con las de por defecto, la aplicación se cerró |
 | Teléfono de gama media | Medido, fuera del criterio de latencia | No medido |
-| Computadora de 8 GB de la demostración | Entra junto con el reconocedor | No entra junto con el reconocedor (sección 4.8) |
 
 *Nota.* Las cifras de detección de E2B son las de la evaluación con la configuración congelada (Tabla 9.3). Las de
 demora y memoria en el iPhone salen de pasadas de días distintos y en condiciones distintas: E2B se midió con el
