@@ -51,7 +51,9 @@ estafas de test y avisa todas las coreanas reales, pero también avisa en el 27 
 reales. Los datos generados sobreestiman cuánto acierta con las legítimas (E19). Después, ningún prompt baja las
 falsas alarmas reales sin perder estafas, la misma configuración corrida en otro orden mueve hasta 6 casos, y una regla
 de pedido crítico sumada al modelo sube los avisos a tiempo como exploración (E20). En un iPhone 15 Pro Max el detector
-tarda 0,79 s por línea, entra junto con el ASR, y generando solo el número baja a 0,54 s (E21).
+tarda 0,79 s por línea, entra junto con el ASR, y generando solo el número baja a 0,54 s (E21). Gemma 4 E4B pasa la
+regla en Colab y se adopta; en el iPhone, con el ASR, se cae con las opciones por defecto de `llama-server` y anda sin
+la caché de prompts y con 8 checkpoints (E22).
 
 ## 2. Las etapas
 
@@ -351,6 +353,20 @@ para elegir; «test» es la reserva, que se miró una sola vez (E19).
 - **Registro:** [ADR 0009](../ingenieria/adr/0009-en-el-telefono-el-modelo-genera-solo-el-numero.md), CAP-03, CAP-07,
   CAP-08, CAP-09.
 
+### E22. Gemma 4 E4B: Colab y iPhone (2026-11-30)
+
+- **Pregunta:** ¿un modelo más grande de la misma familia cierra el hueco de los pedidos de código y de clave? ¿Anda en
+  el teléfono junto con el ASR?
+- **Evidencia:** [`2026-11-30_gemma4-e4b`](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b/analisis.md);
+  [`2026-11-30_gemma4-e4b-iphone`](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md).
+- **Dejó:** con la configuración de la evaluación final, test 88/100 contra 75 de E2B en la misma sesión, y pasa la
+  regla escrita antes de correr. En el iPhone, con Parakeet a la vez, las opciones por defecto de `llama-server` tiran
+  la app a los 3 min; con `--cache-ram 0 --ctx-checkpoints 8` hace las 83 consultas a 1,04 s por línea, con 1,38 GiB de
+  pico contado por iOS. El primer aviso tarda 2,6 a 3,0 s cuando cae al empezar una conversación.
+- **Registro:** [ADR 0010](../ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md),
+  [ADR 0011](../ingenieria/adr/0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md),
+  [H15](../hallazgos/H15-opciones-por-defecto-de-llama-server-tiran-la-app-con-e4b.md), INFORME §7.7, §8.8 y §9.5.
+
 ## 3. Nombres que engañan
 
 - **`win-*` del 2026-10-22 corrieron en Linux.** El `resumen.md` y el manifiesto dicen `Linux-7.2.5-3-omarchy`. Las
@@ -431,7 +447,7 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 
 | Qué | Dónde |
 |---|---|
-| Configuración final | [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md) con [0006](../ingenieria/adr/0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md), [0007](../ingenieria/adr/0007-consulta-al-cerrar-cada-turno-de-otra.md), [0008](../ingenieria/adr/0008-prompt-del-detector-c-consejos.md), [0009](../ingenieria/adr/0009-en-el-telefono-el-modelo-genera-solo-el-numero.md) y [0010](../ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md); prompt [`tarea_c_consejos.txt`](../../experiments/slm-directo/prompts/tarea_c_consejos.txt) con [`salida_json_c.txt`](../../experiments/slm-directo/prompts/salida_json_c.txt); ASR en el [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md) |
+| Configuración final | [ADR 0002](../ingenieria/adr/0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md) con [0006](../ingenieria/adr/0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md), [0007](../ingenieria/adr/0007-consulta-al-cerrar-cada-turno-de-otra.md), [0008](../ingenieria/adr/0008-prompt-del-detector-c-consejos.md), [0009](../ingenieria/adr/0009-en-el-telefono-el-modelo-genera-solo-el-numero.md), [0010](../ingenieria/adr/0010-el-detector-usa-gemma4-e4b.md) y [0011](../ingenieria/adr/0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md); prompt [`tarea_c_consejos.txt`](../../experiments/slm-directo/prompts/tarea_c_consejos.txt) con [`salida_json_c.txt`](../../experiments/slm-directo/prompts/salida_json_c.txt); ASR en el [ADR 0001](../ingenieria/adr/0001-parakeet-filtro-y-gemma4-e2b-con-tito-viejo.md) |
 | Evaluación final | [análisis](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/analisis.md), [cómo se preparó](../../experiments/slm-directo/corridas/2026-11-12_evaluacion-final/README.md), [lectura de los fallos](../evaluacion/CONCLUSIONES-EVALUACION-FINAL.md), [ficha de D08](../gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental) y [métricas](../evaluacion/METRICAS.md). La lectura de los fallos con texto (`LECTURA-FALLOS-TEST-RESERVADO.html`) quedó fuera de Git, en la copia de Mateo |
 | Conjunto de desarrollo | [`casos/`](../../experiments/slm-directo/casos/README.md) (`texto/` y `referencia/`, partición `desarrollo`), [listas](../../experiments/slm-directo/casos/listas/alcance-140.txt) (`alcance-140`, `desarrollo-150`), [manifiesto](../../experiments/slm-directo/casos/MANIFIESTO-DESARROLLO.md) y [catálogo de conversaciones](../../experiments/slm-directo/casos/CATALOGO-CONVERSACIONES.md) |
 | Test reservado | `casos/` con partición `test_reservado` (`CV2-T-*`), [legítimas entrantes de test](../../experiments/slm-directo/casos/legitimas-entrantes-test.jsonl), [alcance anotado a ciegas](../../experiments/slm-directo/casos/TEST-ALCANCE.md) |
@@ -439,6 +455,6 @@ de fuentes de CAP-08 §8.3.2 y la latencia de CAP-09.
 | Código del detector | [`detectores.py`](../../experiments/slm-directo/detectores.py), [`correr.py`](../../experiments/slm-directo/correr.py), [`conjuntos.py`](../../experiments/slm-directo/conjuntos.py); reglas en [`reglas.py`](../../experiments/slm-directo/reglas.py); guía en el [README de slm-directo](../../experiments/slm-directo/README.md) |
 | Demo en vivo | [`experiments/voip/`](../../experiments/voip/README.md) (usa la configuración final y el ASR), con [replay](../../experiments/replay/README.md) |
 | ASR | [`experiments/asr-local/`](../../experiments/asr-local/README.md) y el [plan de voz real](../../experiments/asr-local/PLAN-VOZ-REAL.md) |
-| Mediciones en teléfono | A56: [E13](../../experiments/slm-directo/corridas/2026-11-06-a56-diagnostico.md), [congelada](../../experiments/slm-directo/corridas/2026-11-10_a56-congelada-latencia/README.md), [#172](../../experiments/slm-directo/corridas/2026-11-11_a56-latencia-172/README.md). iPhone: [detector](../../experiments/slm-directo/corridas/2026-11-20_iphone-15-pro-max-latencia/README.md), [ASR y detector](../../experiments/slm-directo/corridas/2026-11-21_iphone-15-pro-max-asr-y-detector/README.md), [solo el número](../../experiments/slm-directo/corridas/2026-11-21_solo-el-numero/README.md) |
+| Mediciones en teléfono | A56: [E13](../../experiments/slm-directo/corridas/2026-11-06-a56-diagnostico.md), [congelada](../../experiments/slm-directo/corridas/2026-11-10_a56-congelada-latencia/README.md), [#172](../../experiments/slm-directo/corridas/2026-11-11_a56-latencia-172/README.md). iPhone: [detector](../../experiments/slm-directo/corridas/2026-11-20_iphone-15-pro-max-latencia/README.md), [ASR y detector](../../experiments/slm-directo/corridas/2026-11-21_iphone-15-pro-max-asr-y-detector/README.md), [solo el número](../../experiments/slm-directo/corridas/2026-11-21_solo-el-numero/README.md), [E4B con ASR](../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md) |
 | Decisiones y hallazgos | [MAPA-DECISIONES](../gestion/MAPA-DECISIONES.md), [ADR](../ingenieria/adr/), [hallazgos](../hallazgos/README.md) |
 | Estructura del informe | [esqueleto](ESQUELETO-INFORME.md) y los capítulos de esta carpeta |

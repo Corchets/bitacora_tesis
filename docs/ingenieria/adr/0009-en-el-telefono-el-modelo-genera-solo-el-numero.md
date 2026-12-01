@@ -10,6 +10,11 @@
 > decisión sigue vigente, porque generar solo el número no depende del modelo, pero las mediciones de este ADR son
 > con E2B. Con E4B no se midió en el teléfono.
 
+> **Nota posterior del 2026-11-30:** E4B se midió en el iPhone generando solo el número (6 tokens), con Parakeet a la
+> vez y las opciones de `llama-server` del [ADR 0011](0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md):
+> 1,04 s por línea de mediana ([corrida](../../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md)).
+> Que E4B avise igual con solo el número que con los 14 tokens no se comprobó.
+
 ## Contexto
 
 Con la salida cortada tras el riesgo ([ADR 0006](0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md)),

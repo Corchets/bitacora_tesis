@@ -8,6 +8,14 @@
   Ignacio Albarracín.
 - **Ámbito:** arquitectura
 
+> **Nota del 2026-11-30:** la medición pendiente en el teléfono se hizo el mismo día
+> ([corrida](../../../experiments/slm-directo/corridas/2026-11-30_gemma4-e4b-iphone/analisis.md)). En el iPhone 15 Pro
+> Max, con Parakeet a la vez, E4B se cayó con las opciones por defecto de `llama-server` y cumplió la regla escrita
+> antes de medir con `--cache-ram 0 --ctx-checkpoints 8`: 83/83 consultas, 1,04 s por línea de mediana y 1,38 GiB de
+> `footprint` pico. Esas opciones se fijan en el [ADR 0011](0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md).
+> Mateo aceptó seguir con E4B con esas opciones el mismo día. La regla de la corrida se leyó sobre la mediana; 6 de las
+> 83 consultas tardaron más de 1,5 s, cinco de ellas al empezar una conversación.
+
 Reemplaza al [ADR 0002](0002-detector-gemma4-e2b-solo-con-prompt-c-premisa.md) **solo en el modelo**. El prompt
 ([ADR 0008](0008-prompt-del-detector-c-consejos.md)), la salida cortada
 ([ADR 0006](0006-salida-cortada-tras-el-campo-que-decide-y-motivo-al-avisar.md)), cuándo se consulta

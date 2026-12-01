@@ -44,3 +44,4 @@ Es la capa entre la evidencia y la tesis:
 | [H12](H12-cambiar-el-prompt-mueve-el-corte-no-la-separacion.md) | 2026-11-20 | Cambiar el prompt mueve cuánto avisa el detector, no a quién: ninguno baja las falsas alarmas en llamadas reales sin perder estafas | resultado | vigente |
 | [H13](H13-la-misma-configuracion-corrida-de-otro-modo.md) | 2026-11-20 | La misma configuración, corrida en otro orden, cambia el riesgo en el 8 % de las consultas y hasta 6 casos de una cifra | método | vigente |
 | [H14](H14-gemini-avisa-antes-con-menos-falsas-alarmas-en-desarrollo.md) | 2026-11-23 | Gemini avisa más estafas antes del pedido y genera menos falsas alarmas en desarrollo | resultado | vigente |
+| [H15](H15-opciones-por-defecto-de-llama-server-tiran-la-app-con-e4b.md) | 2026-11-30 | Con un modelo más grande, las opciones por defecto de `llama-server` hacen caer la app en el teléfono, y en la Mac no se ve | causa | vigente |

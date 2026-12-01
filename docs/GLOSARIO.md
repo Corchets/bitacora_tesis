@@ -26,6 +26,8 @@ sentidos distintos, se define acá.
 | **Semilla** | Situación concreta que puede tener distintas interpretaciones. Separación de variantes y particiones pendiente de adoptar en [D08](gestion/MAPA-DECISIONES.md#d08--congelar-protocolo-experimental). |
 | **Hard negative** | Llamada legítima deliberadamente parecida a un fraude. Es lo que distingue un sistema útil de uno molesto. |
 | **Sin opinión** | Turno en el que el goteo no tiene evidencia para puntuar el riesgo. No es una estafa ni una llamada que parece legítima, y no cuenta como actualización de `T_A`. Propuesta del spike #29 (2026-09-23); no cierra D09. |
+| **Caché de prompts** | En `llama-server`, memoria donde el motor guarda el estado de una conversación anterior al empezar otra, por si vuelve. En el teléfono va apagada (`--cache-ram 0`, [ADR 0011](ingenieria/adr/0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md)). No es la caché del prefijo, que reutiliza la parte ya procesada de la misma conversación. |
+| **Checkpoint de contexto** | En `llama-server`, copia del estado de la atención con ventana deslizante que el motor guarda para poder retroceder en la conversación. Con Gemma 4 E4B pesa unos 20 MiB; por defecto se guardan hasta 32, y en el teléfono, hasta 8 (`--ctx-checkpoints 8`, [ADR 0011](ingenieria/adr/0011-en-el-telefono-llama-server-sin-cache-de-prompts-y-8-checkpoints.md)). |
 | **WER** | *Word Error Rate*. Métrica de calidad del ASR. |
 | **Real-time factor (RTF)** | Tiempo de procesamiento dividido por la duración del audio. RTF < 1 = procesa más rápido de lo que escucha. |
 | **Corrida** | Ejecución única del prototipo de laboratorio: entra, procesa un audio autorizado, escribe evidencia y termina. No es un servicio levantado ni la demo Android. |
