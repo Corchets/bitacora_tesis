@@ -25,21 +25,19 @@ Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece a
 riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
 una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
 
-Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
-consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
-alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
-seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
-en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
-reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
-observable, cuando correspondía.
+Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El
+detector consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento, y, cuando el
+puntaje alcanza el umbral, emite un aviso con un motivo breve. La evaluación final usó conversaciones escritas en
+español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas reales
+de dos orígenes. Se midió si el primer aviso llegaba antes del primer pedido riesgoso y del primer cumplimiento
+observable, y se comparó el detector con reglas de palabras clave y con una variante del detector.
 
 > **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
 
 En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
 avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
 configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
-la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
-asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
+la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó. Las reglas de palabras clave avisaron en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
 de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
 se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
 memoria de los componentes en teléfonos. En un teléfono de gama alta, con el reconocedor ejecutándose a la vez, el
@@ -55,17 +53,16 @@ study examined when an incremental detector can warn of a potential scam in a Sp
 issues warnings in legitimate calls.
 
 The prototype transcribes audio with Parakeet TDT 0.6B v3 and estimates risk with Gemma 4 E4B. At the end of each
-caller turn, the detector queries the model with the conversation so far. When the score reaches the threshold, it
-issues a warning and generates a reason. The final evaluation compared the selected configuration with keyword rules
-and with an alternative detector configuration. It used written Spanish-language conversations based on Argentine
-scenarios, held out during development, and translated transcripts of real calls from two sources. Where applicable,
-the first warning was located relative to the first risky request and the first observable instance of compliance.
+caller turn, the detector queries the model with the conversation so far and, when the score reaches the threshold,
+issues a warning with a short reason. The final evaluation used written Spanish-language conversations based on
+Argentine scenarios, held out during development, and translated transcripts of real calls from two sources. It
+measured whether the first warning came before the first risky request and the first observable instance of
+compliance, and compared the detector with keyword rules and with an alternative detector configuration.
 
 On the held-out set of synthetic conversations, which were not used during development, the detector warned in almost
 nine out of ten scams and raised false alarms in one out of four legitimate calls. The configuration was first
 evaluated with Gemma 4 E2B, which warned in about three out of four scams. The next model in the same family, with the
-rest of the configuration unchanged, warned in more scams and was adopted. As a baseline, a rule-based detector that warns when scam-related keywords appear warned in almost
-the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
+rest of the configuration unchanged, warned in more scams and was adopted. The keyword rules warned in almost the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
 false alarms than on synthetic ones. In separate tests, the path from audio to warning was demonstrated on an internet
 call, and the latency and memory use of the components were measured on smartphones. On a high-end phone, with the
 speech recogniser running at the same time, the adopted model answered in about one second per turn, slower than
@@ -133,23 +130,17 @@ trade-off between early warnings and false alarms under the test conditions.
 | API | Interfaz de programación de aplicaciones |
 | ASR | Reconocimiento automático del habla |
 | BCRA | Banco Central de la República Argentina |
-| CER | Tasa de error por carácter |
 | CPU | Unidad central de procesamiento |
-| ERDE | Error de detección temprana de riesgo |
 | F1 | Media armónica de la precisión y la sensibilidad |
 | GGUF | Formato de archivo de pesos para `llama.cpp` |
 | GPU | Unidad de procesamiento gráfico |
 | JSON | Notación de objetos de JavaScript, formato de datos estructurados |
-| LLM | Modelo de lenguaje grande |
 | LoRA | Adaptación de bajo rango, técnica de ajuste fino |
 | QLoRA | Adaptación de bajo rango sobre un modelo cuantizado |
 | RMS | Valor cuadrático medio del audio |
-| RTF | Factor de tiempo real, cociente entre el tiempo de cómputo y la duración del audio |
 | SLM | Modelo de lenguaje pequeño |
 | TDT | Transductor de token y duración |
 | TF-IDF | Frecuencia del término ponderada por la inversa de su frecuencia documental |
-| TTS | Síntesis de voz a partir de texto |
-| UNSTA | Universidad del Norte Santo Tomás de Aquino |
 | VAD | Detección de actividad de voz |
 | VoIP | Voz sobre protocolo de internet |
 | WER | Tasa de error por palabra |
@@ -179,8 +170,9 @@ operar en la cuenta durante la llamada (BCRA, s. f.-a).
 En la Argentina, las advertencias oficiales también describen engaños que se presentan como una emergencia familiar, el
 cobro de un beneficio previsional o la activación de una cuenta de WhatsApp (Ministerio Público Fiscal de la Nación,
 s. f.; ANSES, s. f.; Gobierno de la Nación Argentina, 2022). Bajo pretextos distintos, esas modalidades plantean el
-mismo problema para la persona que atiende. Tiene que decidir si lo que le piden es razonable con la información que
-puede verificar en ese momento.
+mismo problema para la persona que atiende. Tiene que decidir si lo que le piden es razonable con la información que puede verificar en ese momento. Las
+modalidades dirigidas a personas mayores forman parte de la motivación del trabajo (Ministerio Público Fiscal de la
+Nación, s. f.), aunque la advertencia está pensada para cualquier persona que reciba la llamada.
 
 ## 1.2. El problema
 
@@ -203,11 +195,10 @@ mostrar el aviso.
 
 ## 1.3. Antecedentes y pregunta del trabajo
 
-Google Scam Detection y la función de advertencia en equipos Samsung Galaxy compatibles son ejemplos de análisis
-local durante una llamada. Kauto, un proyecto uruguayo, explora el análisis en vivo con una aplicación y la posibilidad
-de avisar a un familiar. Estas propuestas muestran distintas formas de intervenir. Su documentación pública describe
-cómo se presenta el aviso, aunque aporta información limitada para comparar cuándo aparece frente a un pedido riesgoso
-y con qué frecuencia se activa en llamadas legítimas (Google, s. f.-b; Samsung Electronics, 2025; Kauto, s. f.-a).
+Google Scam Detection, la advertencia de los equipos Samsung Galaxy compatibles y el proyecto uruguayo Kauto analizan
+llamadas en curso (sección 3.9). Su documentación pública describe cómo se presenta el aviso, pero aporta poca
+información para comparar cuándo aparece frente a un pedido riesgoso y con qué frecuencia se activa en llamadas
+legítimas (Google, s. f.-b; Samsung Electronics, 2025; Kauto, s. f.-a).
 
 En investigación, se han estudiado modelos ajustados para clasificar transcripciones y métodos que actualizan el
 riesgo a medida que llega información. Las evaluaciones responden preguntas distintas según el idioma, los datos y el
@@ -220,32 +211,16 @@ qué costo tiene ejecutar los componentes en un teléfono.
 
 ## 1.4. Aporte experimental
 
-Se evaluaron tres decisiones del recorrido desde el audio hasta el aviso. En la entrada se compararon reconocedores de
-voz y formas de dividir el audio en segmentos. En la detección se probaron reglas de palabras clave, clasificadores de
-texto y modelos de lenguaje, solos o en combinación. Para emitir el aviso se compararon instrucciones, filtros previos
-que deciden cuándo consultar al modelo y distintas formas de obtener e interpretar el puntaje de riesgo. También se
-midió cómo cambia la demora al reutilizar cálculos entre consultas y reducir la longitud de la respuesta.
+El trabajo vincula los resultados de clasificación con el momento en que un aviso podría servir para intervenir. Para
+eso se reunió un corpus de conversaciones sintéticas en español con escenarios argentinos, que incluye estafas y
+llamadas legítimas difíciles, y se anotaron el primer pedido riesgoso y, cuando se observa, el primer cumplimiento.
+Con ese corpus, separado en un conjunto de desarrollo y una reserva, se compararon reconocedores de voz, familias de
+detector, instrucciones, formas de obtener el puntaje y de decidir cuándo consultar al modelo, y formas de reducir la
+demora de cada consulta. La configuración elegida se midió sobre la reserva y sobre transcripciones públicas de
+llamadas reales traducidas al español. Por separado, se midió en Android e iOS el costo de ejecutar los componentes y
+se demostró, en una llamada por internet, el recorrido desde el audio hasta el aviso.
 
-Para evaluar si un aviso podía ser oportuno, se reunieron conversaciones sintéticas en español con escenarios
-argentinos. El corpus incluye estafas y llamadas legítimas difíciles. Se anotaron el primer pedido riesgoso y el
-primer cumplimiento cuando se observan, de modo que se pueda medir el momento de la advertencia respecto de cada uno.
 
-La evaluación destinó un conjunto al desarrollo y reservó otro para medir la configuración seleccionada. Se utilizaron
-también transcripciones públicas de llamadas reales traducidas al español para examinar el comportamiento del
-detector frente a material de otro origen. La prueba con voz se realizó en un entorno controlado. En Android e iOS se
-midió el costo de ejecutar componentes del enfoque por separado de la evaluación de detección sobre transcripciones.
-
-El aporte consiste en vincular los resultados de clasificación con el momento en que podrían servir para intervenir.
-El corpus, el protocolo y las comparaciones permiten examinar en qué casos se obtiene ese margen, qué conversaciones
-legítimas generan un aviso y bajo qué condiciones se hicieron las mediciones. La demostración en una llamada por
-internet permite observar el recorrido desde el audio hasta la advertencia en el entorno de prueba.
-
-## 1.5. Destinatarios
-
-La advertencia está dirigida a quien recibe la llamada. Las modalidades de suplantación dirigidas a personas mayores
-forman parte de la motivación del trabajo y están documentadas por el Ministerio Público Fiscal de la Nación (s. f.).
-Las pruebas caracterizan el comportamiento del detector y sus condiciones de ejecución. El efecto de la advertencia
-sobre la conducta, tanto en personas mayores como en otros grupos, queda como pregunta para una evaluación con usuarios.
 
 ---
 
@@ -283,9 +258,8 @@ función nativa de telefonía, a cargo de un fabricante o del proveedor del sist
 2. **Anticipación.** ¿En qué punto de la conversación aparece el primer aviso respecto del primer pedido riesgoso y
    del primer cumplimiento observable? ¿En cuántas estafas el aviso precede a cada uno de esos eventos?
 
-La primera pregunta mide la capacidad de distinguir conversaciones fraudulentas y legítimas. La segunda examina si
-la detección ocurre cuando todavía existe una oportunidad de intervenir. Las comparaciones mantienen ambos resultados
-a la vista, porque un cambio que produce más avisos puede aumentar también las falsas alarmas.
+Las comparaciones informan ambas respuestas juntas, porque un cambio que produce más avisos puede aumentar también las
+falsas alarmas.
 
 ## 2.4. Alcance
 
@@ -317,37 +291,26 @@ cuatro situaciones. La Tabla 2.1 dice qué se hizo o qué se propone para cada u
 
 Ninguna de las propuestas se implementó ni se midió. Se retoman en el capítulo 11.
 
-**Procesamiento.** El detector estudiado está pensado para ejecutar en el teléfono la transcripción, la estimación del
-riesgo y la presentación del aviso. En ese recorrido, toda la inferencia es local. El audio y la transcripción permanecen
-en el dispositivo y se descartan al terminar el análisis. El sistema no consulta modelos remotos: uno se usó solo como
-referencia de comparación en un experimento (sección 8.10).
+**Procesamiento.** Toda la inferencia del detector es local: el audio y la transcripción permanecen en el teléfono y
+se descartan al terminar la llamada. Un modelo remoto se usó solo como referencia de comparación en un experimento
+(sección 8.10).
 
-**Detección y aviso.** Cada consulta usa lo transcripto hasta ese momento de la llamada actual. Al incorporar un turno de
-quien llama, el modelo actualiza la estimación. Si alcanza el umbral de aviso, se registra la primera advertencia de esa
-llamada. La demostración presenta un motivo breve para que la persona pueda entender qué tipo de pedido o maniobra
-originó el aviso.
+**Detección y aviso.** Cada consulta usa solo lo transcripto hasta ese momento de la llamada actual. Se registra el
+primer aviso de la llamada, acompañado de un motivo breve sobre el pedido o la maniobra que lo originó.
 
-**Entorno de prueba.** La demostración usa una llamada por internet en un entorno controlado que entrega por separado
-el audio de cada interlocutor. Las mediciones en teléfonos caracterizan la ejecución de los componentes. La evaluación
-principal de detección usa transcripciones y mide la anticipación en líneas de diálogo. Las pruebas de reconocimiento
-usan grabaciones con voz. Cada resultado se interpreta según el tipo de entrada y el equipo con que se obtuvo.
-
-**Integración nativa prevista.** El destino previsto es una función incorporada en la telefonía del equipo, como la
-aplicación Teléfono de Android o de iOS, o la que distribuye un fabricante en sus dispositivos. Con acceso al flujo
-de audio enviado y recibido, la integración podría identificar directamente qué voz corresponde a quien usa el
-teléfono y cuál viene del otro extremo. Así se obtendría la misma separación de interlocutores que en la
-demostración con voz sobre protocolo de internet (VoIP), esta vez desde los canales de la llamada. La dirección de
-la llamada y la agenda seguirían sirviendo para decidir cuándo se activa el detector. Los permisos de audio
-dependen de la plataforma (Android Developers, s. f.-b; Apple Developer Technical Support, 2026). El trabajo
-experimental aporta evidencia sobre la detección y su costo para una integración de este tipo.
+**Entorno de prueba e integración prevista.** La detección se evaluó sobre transcripciones, con la anticipación medida
+en líneas de diálogo; el reconocimiento de voz, con grabaciones, y la ejecución de los componentes, en teléfonos. Una
+demostración con una llamada de voz sobre protocolo de internet (VoIP), en un entorno controlado que entrega por
+separado el audio de cada interlocutor, recorrió el camino del audio al aviso. Cada resultado se interpreta según el
+tipo de entrada y el equipo con que se obtuvo. El destino previsto es una función de la aplicación Teléfono de Android
+o de iOS, o de la que distribuye un fabricante, que con acceso al audio enviado y recibido obtendría la misma
+separación de interlocutores desde los canales de la llamada.
 
 ## 2.5. Exclusiones y límites
 
-**Telefonía convencional.** Quedan fuera el despliegue de una aplicación pública y el acceso directo, desde una app de
-terceros, al audio de llamadas celulares gestionadas por la aplicación Teléfono. Android reserva ese acceso a
-aplicaciones privilegiadas. En iOS, el flujo de audio permanece bajo control de la aplicación que gestiona la llamada
-(Android Developers, s. f.-b; Apple Developer Technical Support, 2026). La demostración con una llamada por internet
-permite estudiar el recorrido del audio al aviso en el entorno controlado.
+**Telefonía convencional.** Quedan fuera el despliegue de una aplicación pública y el análisis de llamadas celulares
+comunes, cuyo audio el sistema operativo no entrega a una aplicación de terceros ni en Android ni en iOS (sección
+3.10).
 
 **Identidad, procedencia y canal.** La evidencia del detector se limita al contenido transcripto. Quedan fuera la
 verificación de identidad por biometría de voz, la detección de voces clonadas, la autenticidad o reputación del número
@@ -368,17 +331,11 @@ conversaciones. Los resultados se informan por conjunto, con intervalos de incer
 demostración complementa esas mediciones al mostrar el recorrido del audio al aviso en condiciones controladas.
 
 Se adoptó como referencia avisar en el **80 % de las estafas**, con a lo sumo **20 % de falsas alarmas** en llamadas
-legítimas. Se priorizó la detección sobre las falsas alarmas: en este problema, un aviso de más cuesta menos que una
-estafa sin aviso. Para la primera proporción se cuentan todas las estafas, incluidas las que terminan antes de un
-pedido explícito. Para medir la anticipación respecto de un evento se consideran los casos que tienen ese evento
-anotado. Por ejemplo, si la persona corta antes del pedido, la llamada cuenta al calcular cuántas estafas se
-detectaron. Si hay un pedido registrado y la persona se niega, se puede medir el margen respecto del pedido. El
-margen respecto del cumplimiento solo se calcula cuando este se observa.
-
-Estos valores sirven para interpretar el desempeño observado. El protocolo reservó la evaluación final para informar los
-resultados con la configuración ya fijada, sin exigir un valor de aprobación. En particular, se compara si el modelo
-reduce los avisos en llamadas legítimas que contienen expresiones sensibles y si conserva la capacidad de avisar
-cuando aparece una maniobra de fraude. Los resultados completos se presentan en el capítulo 9.
+legítimas. Se priorizó la detección: en este problema, un aviso de más cuesta menos que una estafa sin aviso. La
+proporción de estafas avisadas se calcula sobre todas las estafas, incluidas las que terminan antes de un pedido; los
+márgenes respecto del pedido y del cumplimiento, solo sobre las estafas que tienen ese evento anotado (sección 6.3.4).
+Estos valores sirven para interpretar el desempeño: el protocolo reservó la evaluación final para informar los
+resultados con la configuración ya fijada, sin exigir un valor de aprobación (capítulo 9).
 
 ---
 
@@ -424,13 +381,11 @@ Fiscal de la Nación, s. f.). Otros avisos oficiales describen pedidos de inform
 un premio o con un beneficio previsional (BCRA, s. f.-b; ANSES, s. f.). En el robo de cuentas de WhatsApp, el pedido
 apunta al código de activación (Gobierno de la Nación Argentina, 2022).
 
-Para el detector, un detalle importante es que pretextos distintos pueden llevar al mismo pedido. Una transferencia
-puede aparecer en la falsa gestión bancaria o en la supuesta emergencia familiar. También ocurre lo inverso. Quien se
-presenta como empleado del banco puede pedir un código, que se realice una transferencia o que se habilite el acceso
-remoto al teléfono. Esta variedad fundamenta dos decisiones de la evaluación. El corpus distingue la maniobra que
-enmarca la conversación del pedido que se intenta inducir, e incluye llamadas legítimas con vocabulario similar. Las
-advertencias oficiales permiten reconocer modalidades documentadas. La frecuencia de esas modalidades queda fuera de
-lo que permiten establecer.
+Para el detector importa que pretextos distintos llevan al mismo pedido y que un mismo pretexto lleva a pedidos
+distintos: una transferencia puede aparecer en la falsa gestión bancaria o en la supuesta emergencia familiar, y quien
+se presenta como empleado del banco puede pedir un código, una transferencia o el acceso remoto al teléfono. Por eso
+el corpus distingue la maniobra que enmarca la conversación del pedido que se intenta inducir, e incluye llamadas
+legítimas con vocabulario similar. Las advertencias oficiales documentan modalidades, no su frecuencia.
 
 ## 3.3. Reconocimiento automático del habla
 
@@ -467,17 +422,12 @@ disponibles van de lo más simple a lo más general.
 aparecen. Son rápidas, transparentes y no necesitan datos de entrenamiento. Su límite es conocido: no distinguen
 mencionar de pedir, así que avisan también en las conversaciones legítimas que usan esas palabras.
 
-**Clasificadores supervisados.** Aprenden de conversaciones etiquetadas como legítimas o fraudulentas. Una forma de
-representar cada transcripción es mediante la frecuencia del término ponderada por la frecuencia inversa del
-documento (TF-IDF, por *term frequency–inverse document frequency*). El peso combina cuántas veces aparece un
-término en esa transcripción y en cuántas transcripciones del corpus aparece. Por ejemplo, si «hola» aparece en
-casi todas las llamadas y «verificación» en unas pocas, la segunda palabra recibe más peso a igual frecuencia
-local (Manning et al., 2008).
-
-Con esos pesos se construye un vector que un clasificador, por ejemplo uno lineal, puede usar para estimar la clase.
-Cuando se ponderan palabras aisladas, el vector conserva el vocabulario y pierde su orden. Así, frases como «puede
-compartir el código» y «no puede compartir el código» pueden quedar muy cerca en esa representación, pese a sus
-sentidos opuestos.
+**Clasificadores supervisados.** Aprenden de conversaciones etiquetadas como legítimas o fraudulentas. Una
+representación habitual es TF-IDF (*term frequency–inverse document frequency*), que pondera cada término según
+cuántas veces aparece en la transcripción y en cuántas transcripciones del corpus aparece, de modo que las palabras
+comunes a casi todas las llamadas pesan poco (Manning et al., 2008). Con esos pesos, un clasificador lineal estima la
+clase. Si se ponderan palabras aisladas, la representación conserva el vocabulario y pierde el orden: «puede compartir
+el código» y «no puede compartir el código» quedan muy cerca pese a sus sentidos opuestos.
 
 **Codificadores preentrenados.** Los modelos de la familia Transformer (Vaswani et al., 2017) que se entrenan para
 representar texto, como BERT (Devlin et al., 2019) y RoBERTa (Liu et al., 2019), producen representaciones que
@@ -535,14 +485,10 @@ la probabilidad que el modelo asigna a un token de respuesta, como «sí» o «n
 preferencia del modelo por una respuesta y también requiere validación para usarla como estimación del riesgo
 (Xiong et al., 2024).
 
-**Ajuste fino.** El ajuste fino especializa un modelo preentrenado mediante ejemplos de una tarea. La adaptación de
-bajo rango (LoRA, por *low-rank adaptation*) mantiene fijos los pesos originales y entrena matrices pequeñas que
-modifican la salida de algunas capas. Esto reduce la cantidad de parámetros que deben actualizarse durante el
-entrenamiento. QLoRA reduce además el consumo de memoria al mantener cuantizados los pesos del modelo base durante
-ese proceso (Hu et al., 2022; Dettmers et al., 2023).
-
-El detector estudiado usó Gemma 4 E2B y Gemma 4 E4B sin ajuste fino. El capítulo 11 analiza cómo se podría evaluar esta
-técnica en una continuación del trabajo.
+**Ajuste fino.** Consiste en especializar un modelo preentrenado con ejemplos de la tarea. La adaptación de bajo rango
+(LoRA, por *low-rank adaptation*) entrena matrices pequeñas sobre los pesos fijos del modelo, y QLoRA lo hace además
+sobre pesos cuantizados (Hu et al., 2022; Dettmers et al., 2023). El detector estudiado no usa ajuste fino; el
+capítulo 11 analiza cómo podría evaluarse.
 
 ## 3.6. Clasificación temprana
 
@@ -551,11 +497,10 @@ Una clasificación puede acertar y, aun así, llegar después de que la persona 
 Esperar puede aportar evidencia para distinguir una estafa de una conversación legítima, pero reduce el tiempo
 disponible para intervenir.
 
-Losada y Crestani (2016) y Losada et al. (2017) propusieron una medida de error para la detección temprana de
-riesgo en textos (ERDE, por *early risk detection error*). La medida penaliza los errores y el retraso, expresado
-en cantidad de mensajes leídos. Mori et al. (2018) midieron la precocidad en series temporales como fracción de la
-serie observada. La cantidad de turnos desde el inicio de una llamada incluye saludos y otros tramos en los que
-todavía puede faltar evidencia de la estafa. La fracción observada, por su parte, requiere conocer la duración total.
+Losada y Crestani (2016) y Losada et al. (2017) propusieron, para la detección temprana de riesgo en textos, una
+medida que penaliza tanto el error como el retraso, contado en mensajes leídos; Mori et al. (2018) midieron la
+precocidad como fracción de la serie observada. En una llamada, contar turnos desde el inicio incluye saludos sin
+evidencia, y la fracción observada exige conocer la duración total, que no se sabe mientras la llamada transcurre.
 
 En este trabajo se mide la anticipación respecto de dos hechos observables en la conversación, el primer pedido
 riesgoso y el primer cumplimiento. Así se puede distinguir un aviso que llega antes de que la persona reciba el
@@ -610,12 +555,10 @@ de evidencia que aportan y el límite que eso impone a su uso.
 | TeleAntiFraud-28k (Ma et al., 2025). Pares de audio y texto en chino con material regenerado y sintético. | Comparaciones entre métodos que reciben texto y métodos que también reciben audio. | El proceso de generación altera las condiciones acústicas. Los resultados corresponden a otro idioma y otras modalidades. |
 | ES-Port (Vicomtech, 2018). Conversaciones de soporte técnico en español de España. | Ejemplos legítimos de un dominio de atención específico en español. | Solo cubre soporte técnico y carece de estafas con las que comparar las llamadas legítimas. |
 
-Las dos fuentes externas seleccionadas para este trabajo aportan evidencia complementaria. KorCCVi permite examinar
-si el detector avisa en estafas reales. La selección de CallCenterEN permite observar cuándo alerta en llamadas
-comerciales legítimas. Los resultados se leen por separado. Calcular una sola precisión con ambos conjuntos haría
-depender la proporción de avisos correctos de cuántos casos se eligieron de cada fuente. También hay un límite común:
-al traducir las transcripciones se conserva el intercambio, mientras que la voz, el ritmo y los errores de un
-reconocedor que escucha español quedan fuera de esa evaluación.
+De estas fuentes se usaron KorCCVi, para observar si el detector avisa en estafas reales, y una selección de
+CallCenterEN, para medir falsas alarmas en llamadas comerciales legítimas (sección 6.3.3). Sus resultados se leen por
+separado: una precisión calculada con ambos dependería de cuántos casos se tomaran de cada uno. Al traducirlas se
+conserva el intercambio, pero no la voz, el ritmo ni los errores de un reconocedor que escucha español.
 
 Los diálogos sintéticos, como los publicados en *scam-dialogue* (BothBosu, s. f.), son otra fuente de material.
 Permiten incluir situaciones difíciles que no aparecen en las llamadas reales disponibles. Por ejemplo, pueden
@@ -638,11 +581,9 @@ comunicaciones (D. Kim et al., 2025; J. Kim et al., 2022). Los detectores conver
 determinar si en el intercambio hay evidencia de un engaño, incluso cuando la llamada se desarrolla por el canal
 habitual.
 
-En la literatura académica, Ampel et al. (2026) informaron un F1 de 87,74 % para VishGPT. El F1 combina la precisión,
-o proporción de avisos correctos, con la sensibilidad, o proporción de estafas detectadas. Esta medida resume el
-desempeño de clasificación sobre los conjuntos usados en esa evaluación. Shen et al. (2025) examinaron además cuándo
-se emite el aviso mientras la llamada avanza. Para estudiar la ejecución local se necesita otra evidencia, como el
-tiempo por consulta y el uso de memoria en los dispositivos de prueba.
+En la literatura académica, Ampel et al. (2026) informaron para VishGPT un F1 de 87,74 %, una medida que combina la
+proporción de avisos correctos con la de estafas detectadas sobre los conjuntos de esa evaluación. Una cifra así no
+dice cuándo llega el aviso (sección 3.6) ni cuánto cuesta ejecutar el detector en un teléfono.
 
 La Tabla 3.2 compara antecedentes con funciones próximas a la evaluada en este trabajo. Distingue la señal que
 dispara el aviso, dónde se procesa y quién puede intervenir.
@@ -658,58 +599,38 @@ dispara el aviso, dónde se procesa y quién puede intervenir.
 | Kauto, primera versión anunciada para Google Play (Kauto, s. f.-a) | Consulta el número entrante contra una lista de reportes. | Avisa antes de atender cuando el número aparece denunciado. |
 | Kauto, piloto de análisis en vivo (Kauto, s. f.-a, s. f.-b) | Usa el altavoz y procesa el audio y el texto con proveedores externos. | Puede advertir durante la llamada y avisar a un familiar designado. |
 
-El momento y el destinatario del aviso cambian lo que puede hacer la persona. El aviso por número le permite decidir
-si atiende, con la información disponible antes de la llamada. La advertencia durante la conversación permite
-reconsiderar un pedido en función de lo que se dijo. Avisar a un familiar agrega la posibilidad de que otra persona
-se comunique con quien está atendiendo.
 
-### Google Scam Detection y Samsung
 
-La función de Google analiza el contenido de la llamada en el teléfono. Cuando estima que hay riesgo, avisa mediante
-una notificación, sonido y vibración. Requiere activación previa y emite un tono audible para informar a ambos
-interlocutores de que está habilitada. Google indica que el audio y la transcripción se procesan en el dispositivo
-sin conservarse ni enviarse fuera de él. La disponibilidad depende del equipo, del país y de la tarjeta SIM. La
-documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.-b; Google, 2025).
-Samsung también documentó una función integrada en la aplicación Teléfono de equipos Galaxy compatibles, con dos
-niveles de aviso durante la llamada (Samsung Electronics, 2025). En Corea del Sur, además, operadores móviles ofrecen
-servicios de detección en el teléfono (SK Telecom, s. f.; GSMA, 2025).
+La función de Google requiere activación previa. Google indica que el audio y la transcripción se procesan en el
+dispositivo sin conservarse ni enviarse fuera de él, y que la disponibilidad depende del equipo, del país y de la
+tarjeta SIM; la documentación consultada al 29 de noviembre de 2026 no incluye a la Argentina (Google, s. f.-b;
+Google, 2025). La de Samsung está integrada en la aplicación Teléfono de los equipos Galaxy compatibles (Samsung
+Electronics, 2025). En Corea del Sur, además, operadores móviles ofrecen servicios de detección en el teléfono (SK
+Telecom, s. f.; GSMA, 2025). La solicitud de patente *In-call scam detection* describe opciones de diseño que podrían
+acompañar una alerta, como un motivo basado en lo que se dijo o preguntas que ayuden a verificar la identidad del
+interlocutor (Farafonova et al., 2024).
 
-La solicitud de patente *In-call scam detection* describe opciones de diseño que podrían acompañar una alerta,
-como un motivo basado en lo que se dijo o preguntas que ayuden a verificar la identidad del interlocutor
-(Farafonova et al., 2024). La documentación del producto describe los avisos que recibe el usuario. La solicitud
-se usa como fuente de alternativas técnicas para entender esas decisiones.
+Kauto es un desarrollo uruguayo orientado especialmente a la protección de personas mayores. Al 29 de noviembre de
+2026, su sitio describía la escucha de la conversación como una función en piloto: la persona atiende con el altavoz,
+la aplicación analiza llamadas de números que no están en sus contactos y actualiza la estimación de riesgo a medida
+que avanza la conversación. Para transcribir y analizar declara el uso de Deepgram y de Anthropic, y su política
+indica que el audio se descarta y que, en llamadas sospechosas, el número, la categoría y fragmentos con datos
+sensibles ocultos pueden conservarse durante un máximo de 90 días (Kauto, s. f.-a, s. f.-b; Universidad ORT Uruguay,
+2026). La consulta del número contra una lista de reportes depende de denuncias previas; el análisis de la
+conversación puede estimar el riesgo aunque el número no tenga reportes.
 
-### Kauto
-
-Kauto es un desarrollo uruguayo orientado especialmente a la protección de personas mayores. En su piloto de
-detección en vivo, la persona atiende con el altavoz y la aplicación analiza llamadas de números que no están en
-sus contactos. La conversación se transcribe y el sistema actualiza la estimación de riesgo a medida que avanza.
-Además de advertir a quien atiende, la propuesta contempla avisar por WhatsApp o por teléfono a un familiar designado
-para que pueda intervenir (Kauto, s. f.-a; Universidad ORT Uruguay, 2026).
-
-Al 29 de noviembre de 2026, el sitio del proyecto describía la escucha de la conversación como una función en
-piloto. Para la primera versión de Google Play anunciaba una consulta del número entrante contra una lista de
-reportes, con aviso antes de atender. Esta distinción determina qué fraude podría detectarse en cada modalidad.
-La lista depende de reportes previos. El análisis de la conversación puede formar una estimación con lo que se dice
-en ese momento, incluso si el número carece de reportes (Kauto, s. f.-a).
-
-El piloto de Kauto y este trabajo comparten el análisis incremental y la intención de advertir durante una
-llamada. Difieren en la captura, el procesamiento y el destinatario del aviso. Kauto usa el altavoz y declara el
-uso de Deepgram para transcribir y de Anthropic para analizar. Su política indica que el audio se descarta y que,
-en llamadas sospechosas, el número, la categoría y fragmentos con datos sensibles ocultos pueden conservarse
-durante un máximo de 90 días. Este trabajo evalúa una arquitectura de procesamiento local,
-sin enviar el contenido a proveedores y con aviso a la persona que atiende. También registra cuándo aparece ese
-aviso respecto del pedido y del cumplimiento. La documentación pública consultada sobre Kauto no ofrece resultados
-con esas referencias temporales que permitan comparar el desempeño de ambos enfoques (Kauto, s. f.-a, s. f.-b).
+Este trabajo comparte con el piloto de Kauto el análisis incremental, pero procesa todo en el teléfono, avisa solo a
+quien atiende y registra cuándo aparece el aviso respecto del pedido y del cumplimiento. La documentación pública de
+Kauto no ofrece resultados con esas referencias temporales, de modo que no es posible comparar el desempeño de ambos
+enfoques.
 
 ## 3.10. Privacidad y marco normativo
 
 Analizar una llamada supone procesar lo que dicen ambos interlocutores. La Ley 25.326 establece principios de
 pertinencia y finalidad de los datos (art. 4), condiciones para el consentimiento y el deber de informar
 (arts. 5 y 6), obligaciones de seguridad y confidencialidad (arts. 9 y 10) y reglas para la cesión (art. 11).
-En el diseño evaluado, el reconocimiento y la detección se realizan en el dispositivo. El audio se procesa de
-forma transitoria y la transcripción se descarta al finalizar la llamada. Esto reduce los datos conservados
-y evita que el detector necesite enviar el contenido a un tercero.
+El diseño evaluado procesa la llamada en el dispositivo y descarta el audio y la transcripción al terminar (sección
+4.5), lo que reduce los datos conservados y evita enviar el contenido a un tercero.
 
 El Código Penal también regula el acceso y la interceptación indebidos de comunicaciones y el entorpecimiento de
 las telecomunicaciones (Ley 11.179, arts. 153, 153 bis y 197). La ejecución local aborda la exposición de los datos.
@@ -728,19 +649,13 @@ flujo telefónico de la aplicación del sistema.
 
 ## 3.11. El espacio que aborda este trabajo
 
-Los antecedentes muestran varias formas de intervenir durante una llamada y de distribuir el procesamiento. Este
-trabajo estudia qué evidencia puede aprovechar un detector que recibe la transcripción por partes y cuánta anticipación
-se obtiene con ese enfoque en conversaciones en español que incluyen escenarios argentinos. Anotar el pedido y el
-cumplimiento permite distinguir, por ejemplo, una advertencia que aparece cuando recién se menciona una operación de
-otra que llega después de que la persona ya la realizó. Ambas pueden contar como detecciones, pero ofrecen márgenes de
-intervención distintos.
-
-Para interpretar ese margen también hay que observar las conversaciones legítimas. Un detector que avisa ante cada
-mención de un código probablemente avise temprano en algunas estafas. Las llamadas legítimas permiten comprobar
-cuánto cuesta esa estrategia en interrupciones indebidas. Por eso la evaluación informa conjuntamente la detección,
-la anticipación y las falsas alarmas. Las mediciones de latencia y memoria en teléfonos muestran, por separado, qué
-recursos exige ejecutar los componentes en el dispositivo. El capítulo 6 detalla el procedimiento y los capítulos
-8 y 9 presentan las comparaciones y sus límites.
+Los productos descritos documentan cómo se presenta el aviso, pero no cuándo llega respecto del pedido ni con qué
+frecuencia aparece en llamadas legítimas. Este trabajo estudia esas dos cosas para un detector que recibe la
+transcripción por partes, en conversaciones en español con escenarios argentinos, y mide por separado qué recursos
+exige ejecutarlo en el teléfono. Por eso la evaluación informa juntas la detección, la anticipación y las falsas
+alarmas: un detector que avisa ante cada mención de un código puede avisar temprano en las estafas, y solo las
+llamadas legítimas muestran cuánto cuesta esa estrategia. El capítulo 6 detalla el procedimiento, y los capítulos 8 y
+9 presentan las comparaciones y sus límites.
 
 ---
 
