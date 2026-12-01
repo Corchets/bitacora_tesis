@@ -1,7 +1,7 @@
 # Análisis — Gemma 4 E4B en el iPhone 15 Pro Max, 2026-11-30
 
-> **Estado: propuesta sin discutir.** Qué hacer con el resultado (adoptar E4B, y con qué opciones de `llama-server`)
-> lo decide Mateo.
+> **Decidido el 2026-11-30:** Mateo aceptó adoptar E4B en el teléfono con `--cache-ram 0 --ctx-checkpoints 8`. Lo
+> registra el ADR 0011 (`docs/ingenieria/adr/`), junto con el ADR 0010 que adoptó E4B como modelo del detector.
 
 ## Resultado en una línea
 
