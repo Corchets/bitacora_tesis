@@ -1,9 +1,9 @@
 # Gemma 4 E4B en el iPhone 15 Pro Max — 2026-11-30
 
-> **Estado al 2026-11-30: primera pasada medida, no cumple la regla; segunda pasada preparada, sin medir.** La
-> primera (`asr-e4b`) abortó a los 3 min de audio (`std::bad_alloc` en `llama-server`), después de 20 de las 83
-> consultas: ver [`analisis.md`](analisis.md). La segunda (`asr-e4b-2`) cambia dos opciones de `llama-server`: ver
-> [Segunda prueba](#segunda-prueba-escrita-antes-de-medir). Lo demás (escrito antes de la primera) no se cambió, salvo
+> **Estado al 2026-11-30: medidas las dos pasadas.** La primera (`asr-e4b`, opciones por defecto) no cumple la regla:
+> abortó a los 3 min de audio (`std::bad_alloc` en `llama-server`), después de 20 de las 83 consultas. La segunda
+> (`asr-e4b-2`, `--cache-ram 0 --ctx-checkpoints 8`, ver [Segunda prueba](#segunda-prueba-escrita-antes-de-medir))
+> la cumple: 83/83, 1,04 s por línea. Ver [`analisis.md`](analisis.md). Lo demás (escrito antes de la primera) no se cambió, salvo
 > los pasos ya hechos y la nota de la IP.
 
 E4B pasó la regla de la [corrida en Colab](../2026-11-30_gemma4-e4b/analisis.md) (test: 88/100 estafas contra 75,

@@ -1,17 +1,24 @@
 # Análisis — Gemma 4 E4B en el iPhone 15 Pro Max, 2026-11-30
 
-> **Estado: propuesta sin discutir.** Es el análisis de la primera pasada (`asr-e4b`). Mateo pidió probar de nuevo; la
-> segunda pasada (`asr-e4b-2`) está preparada en el [README](README.md#segunda-prueba-escrita-antes-de-medir), sin
-> medir.
+> **Estado: propuesta sin discutir.** Qué hacer con el resultado (adoptar E4B, y con qué opciones de `llama-server`)
+> lo decide Mateo.
 
 ## Resultado en una línea
 
-**E4B no cumple la regla del [README](README.md#regla-de-lectura-escrita-antes-de-medir).** El teléfono cargó el
+**Con las opciones por defecto de `llama-server`, E4B no cumple la regla; sin la caché de prompts y con 8
+checkpoints, la cumple** ([regla](README.md#regla-de-lectura-escrita-antes-de-medir)). La segunda pasada (`asr-e4b-2`)
+hizo las 83 consultas con el reconocedor andando, a 1,04 s por línea de mediana, sin que la app se cayera. El costo
+de esas opciones: el primer aviso tarda 2,6 a 3,0 s cuando cae al empezar una conversación, porque se reprocesa el
+prompt del sistema.
+
+## Primera pasada (`asr-e4b`, opciones por defecto)
+
+**No cumple la regla.** El teléfono cargó el
 modelo y respondió las primeras 20 consultas con el reconocedor andando, pero a los 3 min de audio `llama-server` no
 pudo reservar memoria (`std::bad_alloc`), la app abortó y se cortó todo, reconocedor incluido. En las 18 líneas que
 alcanzó a medir, la mediana por línea fue 1,03 s, debajo del umbral propuesto de 1,5 s.
 
-## La pasada
+### La pasada
 
 `asr-e4b/`, lanzada a las 20:26 del 2026-11-30 con [`medir.sh`](medir.sh), por Wi-Fi. Teléfono desenchufado, sin
 Modo de bajo consumo, batería 55 % → 50 %, estado térmico `nominal` en las 66 muestras. El modelo cargó en 6,35 s
@@ -26,7 +33,7 @@ consultas válidas:
 | E2B `asr-y-detector` (2026-11-21, 14 tokens) | 83/83 | 0,75 / 0,84 / 1,15 | 0,66 / 0,70 | 0,15 / 0,50 (14) | 0,75 / 0,76 | 1,39 GiB | 2,62 GiB | 1,92 GiB | sí |
 | E2B `iphone-numero` (2026-11-21, sin reconocedor) | 83/83 | 0,54 / 0,64 / 0,72 | 0,49 / 0,57 | 0,22 / 0,28 (6) | 0,51 / 0,55 | 0,58 GiB | 3,18 GiB | 2,74 GiB | sí |
 
-## La regla
+### La regla
 
 | Condición | Valor | ¿Cumple? |
 |---|---|---|
@@ -35,7 +42,7 @@ consultas válidas:
 | La app sigue viva hasta el final | no | no |
 | El reconocedor termina el audio sin bloques con más de 1 s de atraso | no terminó | no |
 
-## Qué pasó
+### Qué pasó
 
 - **Las 20 consultas válidas** son la conversación CV2-D-V-BANCO-001 entera (18 líneas de OTRA) y la primera de
   CV2-D-V-BANCO-002. La consulta siguiente (BANCO-002, línea 4, a los 183 s de audio) dio `std::bad_alloc` en
@@ -90,6 +97,40 @@ el registro detallado (`-lv 5`) y el `footprint` del proceso cada segundo ([`mem
 - **Con E2B no se midió esto en la Mac.** Sus checkpoints deberían ser más chicos, porque tiene menos capas y la
   mitad de cabezas KV, pero no se comprobó.
 
+## Segunda pasada (`asr-e4b-2`, `--cache-ram 0 --ctx-checkpoints 8`)
+
+Lanzada a las 21:47 del 2026-11-30 con `sh medir.sh asr-e4b-2`, por Wi-Fi, con la app nueva (la que anota la memoria
+virtual). Teléfono desenchufado, batería 45 % → 40 %. Mateo lo había estado usando antes: empezó en `nominal`, pasó
+a `fair` y llegó a `serious` a los 8 min (69 muestras `nominal`, 27 `fair`, 85 `serious`).
+
+| Condición | Valor | ¿Cumple? |
+|---|---|---|
+| Mediana por línea ≤ 1,5 s | 1,04 s (n=79) | sí |
+| Las 83 consultas válidas | 83/83 | sí |
+| La app sigue viva hasta el final | sí | sí |
+| El reconocedor termina el audio sin bloques con más de 1 s de atraso | terminó; atraso máximo 0,77 s | sí |
+
+Las cifras completas, al lado de la primera pasada y de E2B, salen de `python3 -I resumir.py asr-e4b asr-e4b-2`
+([`resumen.json`](resumen.json)).
+
+- **Tiempos:** por línea 1,04 / 1,27 / 5,15 s (mediana / p95 / máximo); servidor 0,89 s de mediana; procesar 0,47 s y
+  generar 0,43 s con 6 tokens. Son los mismos que en las 18 líneas de la primera pasada (1,03 s), ahora sobre 79.
+- **El costo de las opciones está al empezar cada conversación.** En la primera o segunda línea de 5 de las 6
+  conversaciones ya no queda el estado del prompt del sistema y se reprocesan unos 550 tokens: esa consulta tarda
+  2,6 a 5,1 s. Tres de los cuatro primeros avisos caen ahí, y por eso el aviso sin esperar el motivo tarda 2,77 s de
+  mediana (E2B con reconocedor: 0,75 s). Con el motivo, el primer aviso llegó a tardar 13,6 s. Dos consultas salieron
+  más de 1 s tarde (2,6 s como máximo) porque la anterior, con motivo, no había terminado.
+- **El riesgo es idéntico al de la Mac con las mismas opciones** (`sin-cache-cp8` de `memoria_mac.sh`) en las 83
+  líneas, con los mismos cuatro primeros avisos.
+- **Memoria:** pico de `footprint` 1,38 GiB (en la primera pasada llegó a 1,56 GiB antes de caerse) y mínimo
+  disponible 1,93 GiB, casi lo mismo que E2B con reconocedor (1,39 y 1,92 GiB).
+- **El espacio de direcciones no parece haber sido el problema.** La app tiene 450 GiB de rango
+  (`espacio_virtual_kb`), y la memoria virtual que informa iOS (`virtual_kb`) es ese mismo rango, así que no sirve
+  para medir el uso. Un GGUF de 5,5 GB no se acerca a ese tope; queda como causa probable de la primera caída el pico
+  de memoria al guardar la conversación en la caché, aunque no está comprobado en el teléfono.
+- **No se probó `--cache-ram 0` solo**, sin limitar los checkpoints. En la Mac eso no reprocesa al empezar cada
+  conversación, pero la memoria crece unos 520 MiB en vez de 260.
+
 ## Comparación con E2B, con cuidado
 
 - **En las líneas que alcanzó, E4B tarda alrededor de 1,4 veces lo que E2B con reconocedor:** 1,03 contra 0,75 s por
@@ -111,8 +152,11 @@ del detector y sin caerse. El README ahora pide mirar la IP justo antes de medir
 
 ## Límites
 
-- **Una sola pasada,** y se cayó a los 3 min: no se sabe si la caída se repite siempre en el mismo punto, ni si
-  pasaría sin el reconocedor.
-- La latencia sale de 18 líneas de una sola conversación.
-- La comparación con E2B es con corridas de otro día, con otras condiciones (14 tokens, o sin reconocedor).
-- No se averiguó la causa del `bad_alloc`; la del espacio de direcciones es una hipótesis.
+- **Una pasada por configuración.** No se sabe si la caída con las opciones por defecto se repite siempre, ni si la
+  segunda pasada aguanta siempre: alcanza para diferencias grandes, no para estimar variabilidad.
+- **Las dos pasadas no corrieron en el mismo estado térmico:** la primera, toda en `nominal`; la segunda llegó a
+  `serious`, porque el teléfono venía de usarse. Las medianas dieron casi iguales (1,03 y 1,04 s).
+- La comparación con E2B es con corridas de otro día, con otras condiciones (14 tokens, o sin reconocedor). E2B no
+  se midió con `--cache-ram 0 --ctx-checkpoints 8`.
+- La causa del `bad_alloc` no se comprobó en el teléfono: el mecanismo de memoria se vio en la Mac.
+- Las opciones de `llama-server` son de la medición: adoptarlas para el teléfono es otra decisión.

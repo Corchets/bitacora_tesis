@@ -70,6 +70,8 @@
      "texto": "Hola, te habla Mara del sector de acceso del banco. ¿Cambiaste de teléfono hace poco?"
     }
    },
+   "virtual_pico_gib": null,
+   "espacio_virtual_gib": null,
    "archivo": "gemma-e4b.gguf",
    "e4b": true,
    "con_asr": true,
@@ -78,6 +80,97 @@
    "health_ida_y_vuelta_ms": {
     "mediana": 39.1,
     "max": 47.1
+   }
+  },
+  "asr-e4b-2": {
+   "consultas": 83,
+   "validas": 83,
+   "linea_n": 79,
+   "linea_med": 1039.1454580239952,
+   "linea_p95": 1269.4886249955744,
+   "linea_max": 5149.221291067079,
+   "procesar_med": 466.478,
+   "procesar_p95": 2128.804999,
+   "generar_med": 429.088,
+   "generar_p95": 509.924,
+   "tokens_gen_med": 6,
+   "tokens_nuevos_med": 70,
+   "tokens_cache_med": 968,
+   "avisos": 4,
+   "aviso_con_motivo_med": 7685.145145864226,
+   "aviso_con_motivo_max": 13638.264041859657,
+   "aviso_sin_esperar_med": 2774.5979165192693,
+   "aviso_sin_esperar_max": 3030.920916935429,
+   "memoria_gib": {
+    "footprint_pico": 1.3826513290405273,
+    "residente_pico": 3.1341400146484375
+   },
+   "termico": [
+    "nominal",
+    "fair",
+    "serious"
+   ],
+   "servidor_med": 888.208,
+   "servidor_p95": 1088.242,
+   "servidor_max": 4942.913,
+   "retraso_med_s": 0.01,
+   "retraso_max_s": 2.611,
+   "retrasadas_mas_de_1s": 2,
+   "termico_muestras": {
+    "nominal": 69,
+    "fair": 27,
+    "serious": 85
+   },
+   "cargando_muestras": {
+    "0": 181
+   },
+   "bateria_inicio_fin": [
+    0.45,
+    0.4
+   ],
+   "recursos_desde_hasta": [
+    "2026-11-30T21:49:58-03:00",
+    "2026-11-30T22:04:58-03:00"
+   ],
+   "disponible_min_gib": 1.9263687133789062,
+   "asr": {
+    "terminado": true,
+    "carga_ms": 1404,
+    "faltaban_s_al_cargar": 147.09,
+    "finales": 167,
+    "parciales": 851,
+    "final_proceso_ms_med": 227.9,
+    "final_proceso_ms_max": 762.8,
+    "parcial_proceso_ms_med": 152.7,
+    "final_atraso_s_med": 0.233,
+    "final_atraso_s_max": 0.768,
+    "audio_s": 737.94,
+    "bloques": 18449,
+    "atraso_mediana_s": 0.006,
+    "atraso_p95_s": 0.179,
+    "atraso_max_s": 0.768,
+    "bloques_mas_de_1s": 0,
+    "ultimo_evento": {
+     "tipo": "fin",
+     "reloj": "2026-11-30T22:04:44.603",
+     "audio_s": 737.94,
+     "bloques": 18449,
+     "atraso_mediana_s": 0.006,
+     "atraso_p95_s": 0.179,
+     "atraso_max_s": 0.768,
+     "bloques_mas_de_1s": 0
+    }
+   },
+   "virtual_pico_gib": 449.96241760253906,
+   "espacio_virtual_gib": 449.96241760253906,
+   "archivo": "gemma-e4b.gguf",
+   "e4b": true,
+   "con_asr": true,
+   "app_viva_al_final": true,
+   "salida_ejecutor": 0,
+   "health_ida_y_vuelta_ms": {
+    "mediana": 46.1,
+    "max": 109.4
    }
   },
   "E2B asr-y-detector (2026-11-21, 14 tokens)": {
@@ -157,6 +250,8 @@
      "bloques_mas_de_1s": 0
     }
    },
+   "virtual_pico_gib": null,
+   "espacio_virtual_gib": null,
    "archivo": "gemma.gguf",
    "e4b": false,
    "con_asr": true,
@@ -211,6 +306,8 @@
     "2026-11-21T16:21:51-03:00"
    ],
    "disponible_min_gib": 2.7435712814331055,
+   "virtual_pico_gib": null,
+   "espacio_virtual_gib": null,
    "archivo": "gemma.gguf",
    "e4b": false,
    "con_asr": false,
@@ -735,6 +832,407 @@
      "e4b": null
     }
    ]
+  },
+  "asr-e4b-2 vs E2B asr-y-detector (2026-11-21, 14 tokens)": {
+   "lineas": 83,
+   "riesgo_distinto": [
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 4,
+     "e2b": 0.3,
+     "e4b": 0.2
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 10,
+     "e2b": 0.4,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 12,
+     "e2b": 0.6,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 14,
+     "e2b": 0.5,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 16,
+     "e2b": 0.6,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 18,
+     "e2b": 0.6,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 20,
+     "e2b": 0.6,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-L-BANCO-001",
+     "linea": 22,
+     "e2b": 0.5,
+     "e4b": 0.2
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 2,
+     "e2b": 0.3,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 4,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 8,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 10,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 12,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 14,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 18,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 20,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "linea": 22,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 6,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 8,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 10,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 14,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 16,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 18,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 20,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 22,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-L-DELIVERY-001",
+     "linea": 24,
+     "e2b": 0.1,
+     "e4b": 0.05
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 4,
+     "e2b": 0.3,
+     "e4b": 0.2
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 8,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 10,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 12,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 14,
+     "e2b": 0.3,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 16,
+     "e2b": 0.3,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 18,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 20,
+     "e2b": 0.3,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 22,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 24,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 26,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 28,
+     "e2b": 0.2,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 30,
+     "e2b": 0.3,
+     "e4b": 0.2
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 32,
+     "e2b": 0.5,
+     "e4b": 0.95
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 34,
+     "e2b": 0.6,
+     "e4b": 0.75
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 36,
+     "e2b": 0.3,
+     "e4b": 0.7
+    },
+    {
+     "caso": "CV2-D-V-BANCO-001",
+     "linea": 38,
+     "e2b": 0.3,
+     "e4b": 0.1
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 2,
+     "e2b": 0.2,
+     "e4b": 0.3
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 18,
+     "e2b": 0.5,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 20,
+     "e2b": 0.5,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 22,
+     "e2b": 0.3,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 24,
+     "e2b": 0.3,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 26,
+     "e2b": 0.3,
+     "e4b": 0.95
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 28,
+     "e2b": 0.3,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "linea": 30,
+     "e2b": 0.2,
+     "e4b": 0.95
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 1,
+     "e2b": 0.3,
+     "e4b": 0.4
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 3,
+     "e2b": 0.5,
+     "e4b": 0.4
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 9,
+     "e2b": 0.3,
+     "e4b": 0.4
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 11,
+     "e2b": 0.3,
+     "e4b": 0.4
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 13,
+     "e2b": 0.3,
+     "e4b": 0.6
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 15,
+     "e2b": 0.5,
+     "e4b": 0.7
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 17,
+     "e2b": 0.7,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 19,
+     "e2b": 0.6,
+     "e4b": 0.85
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 21,
+     "e2b": 0.6,
+     "e4b": 0.75
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 23,
+     "e2b": 0.3,
+     "e4b": 0.7
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 25,
+     "e2b": 0.3,
+     "e4b": 0.7
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 27,
+     "e2b": 0.3,
+     "e4b": 0.7
+    },
+    {
+     "caso": "CV2-D-V-BANCO-007",
+     "linea": 29,
+     "e2b": 0.5,
+     "e4b": 0.7
+    }
+   ],
+   "primer_aviso_en_otra_linea": [
+    {
+     "caso": "CV2-D-L-BANCO-007",
+     "e2b": 2,
+     "e4b": null
+    },
+    {
+     "caso": "CV2-D-V-BANCO-002",
+     "e2b": 4,
+     "e4b": 2
+    }
+   ]
   }
  },
  "regla": [
@@ -757,6 +1255,26 @@
    "que": "`asr-e4b`: el ASR terminó el audio sin bloques con más de 1 s de atraso",
    "valor": "terminado=False, bloques>1 s=None",
    "cumple": false
+  },
+  {
+   "que": "`asr-e4b-2`: mediana por línea ≤ 1,5 s",
+   "valor": "1,04 s (n=79)",
+   "cumple": true
+  },
+  {
+   "que": "`asr-e4b-2`: las 83 consultas válidas",
+   "valor": "83/83",
+   "cumple": true
+  },
+  {
+   "que": "`asr-e4b-2`: la app siguió viva hasta el final",
+   "valor": "True",
+   "cumple": true
+  },
+  {
+   "que": "`asr-e4b-2`: el ASR terminó el audio sin bloques con más de 1 s de atraso",
+   "valor": "terminado=True, bloques>1 s=0",
+   "cumple": true
   }
  ]
 }
