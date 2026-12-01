@@ -21,10 +21,71 @@ author:
 > sigue abierta en el [mapa de decisiones](../gestion/MAPA-DECISIONES.md#d13--título-definitivo).
 > El resumen se revisará con los capítulos de resultados y conclusiones.
 
+# Resumen
+
+Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
+riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
+una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
+
+Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
+consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
+alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
+seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
+en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
+reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
+observable, cuando correspondía.
+
+> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
+
+En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
+avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
+configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
+la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó, aunque se eligió
+después de consultar la reserva. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
+asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
+de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
+se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
+memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
+resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
+
+
+# Abstract
+
+A vishing warning can help the person answering a call if it appears before they comply with a risky request. This
+study examined when an incremental detector can warn of a potential scam in a Spanish-language call and how often it
+issues warnings in legitimate calls.
+
+The prototype transcribes audio with Parakeet TDT 0.6B v3 and estimates risk with Gemma 4 E4B. At the end of each
+caller turn, the detector queries the model with the conversation so far. When the score reaches the threshold, it
+issues a warning and generates a reason. The final evaluation compared the selected configuration with keyword rules
+and with an alternative detector configuration. It used written Spanish-language conversations based on Argentine
+scenarios, held out during development, and translated transcripts of real calls from two sources. Where applicable,
+the first warning was located relative to the first risky request and the first observable instance of compliance.
+
+On the held-out set of synthetic conversations, which were not used during development, the detector warned in almost
+nine out of ten scams and raised false alarms in one out of four legitimate calls. The configuration was first
+evaluated with Gemma 4 E2B, which warned in about three out of four scams. The next model in the same family, with the
+rest of the configuration unchanged, warned in more scams and was adopted, although it was chosen after the held-out
+set had been used. As a baseline, a rule-based detector that warns when scam-related keywords appear warned in almost
+the same scams, but also in most legitimate calls. On transcripts of real call-centre calls, the detector raised more
+false alarms than on synthetic ones. In separate tests, the path from audio to warning was demonstrated on an internet
+call, and the latency and memory use of the components were measured on smartphones with Gemma 4 E2B; the adopted
+model was not measured on a phone. The results characterise the trade-off between early warnings and false alarms
+under the test conditions.
+
+# Agradecimientos
+
+> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
+
 ## Índice de figuras {.unlisted .unnumbered}
 
 - [Figura 4.1. Pipeline del sistema, desde el audio hasta el aviso](#42-vista-general).
 - [Figura 4.2. Una llamada en el tiempo](#43-recorrido-de-una-llamada-en-el-tiempo).
+- [Figura 4.3. Pestaña Llamada en vivo, antes de iniciar una llamada](#48-interfaz-del-prototipo).
+- [Figura 4.4. Pestaña Llamada en vivo, después de un aviso](#48-interfaz-del-prototipo).
+- [Figura 4.5. Vista de presentación de la misma llamada](#48-interfaz-del-prototipo).
+- [Figura 4.6. Pestaña Historial, con llamadas de prueba guardadas](#48-interfaz-del-prototipo).
+- [Figura 4.7. Pestaña Probar el ASR](#48-interfaz-del-prototipo).
 - [Figura 7.1. Etapas del proyecto](#capítulo-7-etapas-del-proyecto).
 - [Figura 8.1. Estafas avisadas y falsas alarmas de Qwen 3.5 según el tamaño del modelo](#83-tamaño-y-elección-del-modelo).
 - [Figura 8.2. Estafas avisadas, avisos a tiempo y falsas alarmas según el umbral de aviso](#87-cuándo-consultar-y-con-qué-umbral).
@@ -67,38 +128,6 @@ author:
 - [Tabla 9.6. El modelo, la regla de pedido crítico y su combinación, sobre las respuestas de la evaluación final con E2B](#97-pruebas-posteriores-a-la-evaluación).
 - [Tabla 10.1. Objetivos específicos, qué se hizo y en qué medida se cumplieron](#102-cumplimiento-de-los-objetivos).
 - [Tabla 11.1. Hoja de ruta de las mejoras, por horizonte y por dependencia](#117-hoja-de-ruta).
-
-# Resumen
-
-Una advertencia de vishing puede ayudar a quien atiende una llamada si aparece antes de que cumpla un pedido
-riesgoso. Este trabajo estudió en qué momento un detector incremental puede advertir sobre una posible estafa en
-una conversación en español y con qué frecuencia emite avisos en llamadas legítimas.
-
-Se desarrolló un prototipo que transcribe el audio con Parakeet TDT 0.6B v3 y estima el riesgo con Gemma 4 E4B. El detector
-consulta al modelo al cierre de cada turno de quien llama, con lo conversado hasta ese momento. Cuando el puntaje
-alcanza el umbral, emite un aviso y genera un motivo. En la evaluación final se comparó la configuración
-seleccionada con reglas de palabras clave y con una variante del detector. Se emplearon conversaciones escritas
-en español con escenarios argentinos, reservadas durante el desarrollo, y transcripciones traducidas de llamadas
-reales de dos orígenes. El primer aviso se ubicó respecto del primer pedido riesgoso y del primer cumplimiento
-observable, cuando correspondía.
-
-> **Estado: propuesta sin discutir.** Revisar en equipo la redacción de este párrafo.
-
-En el conjunto reservado, formado por conversaciones sintéticas que no se usaron durante el desarrollo, el detector
-avisó en casi nueve de cada diez estafas y emitió falsas alarmas en una de cada cuatro llamadas legítimas. La
-configuración se evaluó primero con Gemma 4 E2B, que avisó en unas tres de cada cuatro estafas. El modelo siguiente de
-la misma familia, con el resto de la configuración sin cambios, avisó en más estafas y se adoptó, aunque se eligió
-después de consultar la reserva. Como línea base se usó un detector de reglas que avisa cuando aparecen palabras clave
-asociadas a estafas: avisó en casi las mismas estafas, pero también en la mayoría de las legítimas. En transcripciones
-de llamadas reales de un centro de atención, el detector dio más falsas alarmas que en las sintéticas. Por separado,
-se demostró el recorrido desde el audio hasta el aviso en una llamada por internet y se midieron la latencia y la
-memoria de los componentes en teléfonos, con Gemma 4 E2B; el modelo adoptado no se midió en un teléfono. Los
-resultados caracterizan el compromiso entre anticipación y falsas alarmas en las condiciones de ensayo.
-
-
-# Agradecimientos
-
-> **Estado: propuesta sin discutir.** El equipo tiene que definir a quién se agradece y con qué texto.
 
 # Lista de siglas y símbolos
 
@@ -900,8 +929,9 @@ compara los tres.
 | Integración prevista | Ser el destino del sistema, como función de la aplicación de telefonía | El audio enviado y recibido de la llamada, provisto por el sistema operativo | En el teléfono | No se construyó |
 
 En los tres entornos, el armado de turnos, el prompt del detector y la política de aviso son los mismos. El modelo no
-siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que la demostración y las mediciones en
-teléfonos usan Gemma 4 E2B, el modelo con que se fijó la configuración (sección 4.4). Las demás diferencias están en
+siempre coincide: la evaluación final se hizo con Gemma 4 E4B, mientras que las mediciones en teléfonos usan Gemma
+4 E2B, el modelo con que se fijó la configuración (sección 4.4). La demostración usa E4B por defecto y permite elegir
+E2B en computadoras con menos memoria (sección 4.8). Las demás diferencias están en
 el origen del audio, ya descrito en la tabla, y en lo que ocurre cuando el detector está ocupado. Por ejemplo, puede
 cerrarse un turno de quien llama mientras el detector todavía evalúa el anterior. En la reproducción, esa consulta
 espera y se evalúa igual. El aviso se atrasa lo que duró la espera, y ese atraso queda medido. En la demostración, en
@@ -941,6 +971,80 @@ se evaluaron y no se adoptaron. La tabla indica por qué se descartó cada una y
 | Usar el mismo modelo de lenguaje como reconocedor de voz | Transcribió peor, perdió cifras dictadas y fue más lento que Parakeet TDT 0.6B v3. | Sección 8.1 |
 | Que el modelo escuche el audio directamente | Una llamada de varios minutos no entra en su contexto, y sin transcripción no hay motivo ni registro para medir. No se midió. | Capítulo 11 |
 | Un modelo de mayor escala consultado por API | La transcripción saldría del teléfono, el detector dependería de la red y cada consulta tendría un costo. Contradice el requisito de procesamiento local. | Sección 8.10 |
+
+## 4.8. Interfaz del prototipo
+
+La demostración tiene una interfaz web que se abre en el navegador de la computadora donde corre el servidor. Sirve
+para operar la llamada de prueba, seguir qué decide el detector en cada turno y mostrar el aviso como lo vería la
+persona protegida. Tiene tres pestañas, Llamada en vivo, Probar el ASR e Historial, y una vista de presentación. Las
+capturas de esta sección se tomaron con Gemma 4 E4B, el detector que la interfaz usa por defecto. También se puede
+elegir Gemma 4 E2B, más liviano, para computadoras con menos memoria, o las reglas de palabras clave como respaldo sin
+modelo.
+
+**Configuración de la llamada.** La Figura 4.3 muestra la pestaña Llamada en vivo antes de empezar. Arriba se elige de
+dónde sale el audio de cada interlocutor: una llamada de ejemplo grabada, la pestaña de Chrome con una videollamada de
+Meet o WhatsApp Web, una aplicación de escritorio o el micrófono de la computadora. También se eligen el reconocedor,
+el detector y el corte de silencio. A la derecha, el panel indica qué detector está en uso, el riesgo de la última
+consulta con su evolución en el tiempo y las demoras de cada etapa.
+
+**Figura 4.3**
+
+*Pestaña Llamada en vivo, antes de iniciar una llamada*
+
+![](captura-4-3-panel.png){width=100%}
+
+**Durante la llamada.** La Figura 4.4 muestra la misma pestaña después de un aviso, en la llamada de ejemplo de robo
+de la cuenta de WhatsApp. La franja roja es el aviso: dice que puede tratarse de una estafa y muestra el motivo que
+generó el modelo, la frase de quien llama que lo respalda y el momento de la llamada en que apareció. Debajo, la
+transcripción presenta cada frase con su canal. En las frases de quien llama se ve el riesgo de cada consulta y si se
+emitió el aviso. Después del primer aviso el detector no se vuelve a consultar, y las frases siguientes quedan marcadas
+como posteriores al aviso.
+
+**Figura 4.4**
+
+*Pestaña Llamada en vivo, después de un aviso*
+
+![](captura-4-4-llamada.png){width=100%}
+
+*Nota.* La captura se tomó en una computadora con 8 GB de memoria, donde Gemma 4 E4B y el reconocedor no entran juntos
+y cada consulta tardó más de dos minutos. Por eso el aviso figura a los 81,6 s de una llamada de 22 s. Las demoras de
+la imagen describen ese equipo y no la latencia del sistema, que se presenta en las secciones 8.8 y 9.5.
+
+**Vista de presentación.** La Figura 4.5 muestra la misma llamada como la vería alguien desde afuera: el teléfono de
+quien llama a la izquierda, el de la persona protegida a la derecha y el diálogo en el centro. El aviso aparece en el
+teléfono de la persona protegida, con el motivo, la cita y los botones para silenciarlo o cerrarlo. Es una
+aproximación a lo que mostraría la integración en el teléfono (sección 4.6), no la interfaz de un producto.
+
+**Figura 4.5**
+
+*Vista de presentación de la misma llamada*
+
+![](captura-4-5-presentacion.png){width=100%}
+
+**Historial.** La Figura 4.6 muestra la pestaña Historial. Cada llamada de prueba queda guardada con su duración, el
+detector y el modelo usados, el corte de silencio, el riesgo máximo y el momento del aviso. Desde ahí se pueden
+comparar dos llamadas o borrar pruebas, y cada llamada guardada se puede volver a medir con la reproducción
+(sección 4.6).
+
+**Figura 4.6**
+
+*Pestaña Historial, con llamadas de prueba guardadas*
+
+![](captura-4-6-historial.png){width=100%}
+
+*Nota.* Las dos llamadas de arriba se corrieron con Gemma 4 E4B y las dos de abajo con Gemma 4 E2B, en la misma
+computadora de 8 GB de la Figura 4.4.
+
+**Probar el reconocedor.** La Figura 4.7 muestra la pestaña Probar el ASR, que transcribe solo el micrófono, sin
+detector. Sirve para ajustar el corte de silencio y el umbral de volumen antes de una llamada. El medidor muestra el
+volumen de la voz frente al umbral y cuánto silencio falta para cerrar la frase, y el texto aparece en gris mientras
+se habla y queda fijo cuando la frase se cierra.
+
+**Figura 4.7**
+
+*Pestaña Probar el ASR*
+
+![](captura-4-7-probar-asr.png){width=100%}
 
 ---
 

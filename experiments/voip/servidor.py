@@ -110,11 +110,12 @@ def validar_corte(valor) -> str | float:
     return round(float(valor), 1)
 
 
-# Detectores que se pueden elegir desde el panel: Gemma 4 E2B directo, sin Tito (la configuración congelada de #143
-# con el prompt por defecto), más las reglas como respaldo sin modelo. Tito viejo queda solo por línea de comandos.
-# Tags completos: «gemma4:e2b» a secas baja otro artefacto según la plataforma (MLX en Mac), no el medido.
-DETECTOR_POR_DEFECTO = "gemma4:e2b-it-q4_K_M"
-DETECTORES_PANEL = ("gemma4:e2b-it-q4_K_M", "reglas")
+# Detectores que se pueden elegir desde el panel: Gemma 4 E4B, el modelo adoptado (ADR 0010), Gemma 4 E2B, el de la
+# configuración congelada de #143 (más liviano, para equipos con poca memoria), y las reglas como respaldo sin modelo.
+# Los dos modelos usan el mismo prompt y la misma configuración. Tito viejo queda solo por línea de comandos.
+# Tags completos: «gemma4:e4b» a secas baja otro artefacto según la plataforma (MLX en Mac), no el medido.
+DETECTOR_POR_DEFECTO = "gemma4:e4b-it-q4_K_M"
+DETECTORES_PANEL = ("gemma4:e4b-it-q4_K_M", "gemma4:e2b-it-q4_K_M", "reglas")
 DETECTORES_CON_MODELO = replay.DETECTORES_CON_MODELO
 # Configuración congelada de #143 (ADR 0006 y 0007): C cortado tras el riesgo, «riesgo ≥ 0,3», el motivo solo en el
 # primer aviso y solo OTRA. Desde la prueba de sensibilidad (corridas/2026-11-10_sensibilidad-c), con el párrafo del

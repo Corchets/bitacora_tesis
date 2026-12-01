@@ -150,7 +150,7 @@ class TestServidor(unittest.IsolatedAsyncioTestCase):
         async with connect(self.url + "/panel") as panel:
             await panel.send(json.dumps({**json.loads(self.inicio()), "detector": "qwen3.5:0.8b-q8_0"}))
             self.assertIn("Detector desconocido", (await self.evento(panel, "error"))["mensaje"])
-            await panel.send(json.dumps({**json.loads(self.inicio()), "detector": "gemma4:e4b-it-q4_K_M"}))
+            await panel.send(json.dumps({**json.loads(self.inicio()), "detector": "gemma4:e4b"}))
             self.assertIn("Detector desconocido", (await self.evento(panel, "error"))["mensaje"])
             with patch("servidor.replay.construir_detector", side_effect=replay_mod.correr.FalloAlCalentar("no responde")):
                 await panel.send(json.dumps({**json.loads(self.inicio()), "detector": "gemma4:e2b-it-q4_K_M"}))
