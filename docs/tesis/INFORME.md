@@ -1041,7 +1041,7 @@ puntaje. La Tabla 5.3 resume los que se usaron.
 | Motor | Qué es | Dónde se usó | Por qué |
 |---|---|---|---|
 | Ollama (Ollama, s. f.) | Servidor local que descarga, carga y consulta modelos de lenguaje | Computadoras de desarrollo, demostración y evaluación final | Permite fijar el modelo por su huella digital, la semilla y la temperatura, y reutiliza entre consultas el prefijo ya procesado de la conversación (caché del prefijo) |
-| `llama.cpp` (ggml-org, s. f.) | Biblioteca en C y C++ que ejecuta modelos en formato GGUF | Teléfonos Android e iOS | Compila para ambos sistemas sin depender de un servidor y permite medir el costo en el propio equipo |
+| `llama.cpp` (ggml-org, s. f.-a) | Biblioteca en C y C++ que ejecuta modelos en formato GGUF | Teléfonos Android e iOS | Compila para ambos sistemas sin depender de un servidor y permite medir el costo en el propio equipo |
 | Metal (Apple, s. f.) | Interfaz de Apple para cálculo en la GPU | iPhone, a través de `llama.cpp` | Aceleró la consulta unas 2,5 veces respecto de la CPU del mismo equipo |
 
 
@@ -2864,8 +2864,7 @@ reales vienen de otros países y están traducidos. No hubo estafas reales argen
 pueden extender a la población argentina. El segundo está en las llamadas de empresas que ofrecen algo o piden datos: en las de la empresa de
 telecomunicaciones, el detector avisó en la mitad, y un aviso que aparece con frecuencia sin motivo pierde
 credibilidad (secciones 9.3 y 9.10). Cuántos avisos de más vería una persona depende de cuántas llamadas así recibe, y
-eso no se midió. El tercero es el hardware. El detector necesita un teléfono de gama alta con aceleración gráfica: en el de gama media
-que se probó, ninguna variante respondió dentro del criterio de latencia (secciones 8.8 y 9.5). En el de gama alta,
+eso no se midió. El tercero es el hardware. Con la configuración actual, el detector necesita un teléfono de gama alta con aceleración gráfica: en el de gama media que se probó, que ejecutó el modelo solo en la CPU, ninguna variante respondió dentro del criterio de latencia (secciones 8.8 y 9.5). La sección 11.5 propone cómo bajar ese requisito. En el de gama alta,
 E4B entró en memoria junto con el reconocedor solo después de cambiar dos opciones del motor, y algunas consultas al
 empezar la conversación superaron el criterio. Se midió en un único teléfono y en una sola pasada: en uno con menos
 memoria podría no entrar.
@@ -3091,6 +3090,56 @@ funciones de Google y de Samsung integradas en la aplicación Teléfono (secció
 el recorrido completo con el audio del canal de voz. El riesgo es que el avance dependa de un tercero y que la
 integración comercial relaje el procesamiento local que justifica el diseño.
 
+### Llegar a la gama media
+
+Hoy el sistema funciona en un teléfono de gama alta con aceleración gráfica. En el de gama media que se probó, un
+Samsung Galaxy A56, ni siquiera E2B respondió dentro del criterio: generando solo el número, tardó 2,85 s de mediana
+por consulta (sección 8.8). Ese requisito no lo fija el problema, sino la configuración actual, y hay varias formas de
+bajarlo. Ninguna se probó. Cada una se mediría en el teléfono, con el reconocedor a la vez y el criterio de la sección
+4.1, y las que cambian el modelo o el motor, también con una evaluación como la del capítulo 9, porque el motor y sus
+parámetros mueven el riesgo (sección 8.9).
+
+**Usar la aceleración del teléfono.** En el A56, el modelo corrió solo en la CPU. En el iPhone, la GPU aceleró la
+consulta unas 2,5 veces respecto de la CPU del mismo equipo (sección 5.4). El soporte de `llama.cpp` para la GPU de
+teléfonos Android está pensado para las GPU Adreno de Qualcomm, y entre las verificadas figura la de un procesador de
+gama media, el Snapdragon 7s Gen 3; la del A56, de Samsung, no está entre ellas (ggml-org, s. f.-b). LiteRT-LM, el
+motor de Google para ejecutar modelos de lenguaje en el dispositivo, funciona en Android con aceleración por GPU y por
+NPU, la unidad de procesamiento neuronal de los teléfonos, y ofrece Gemma 4 E4B en su formato (Google AI Edge, s. f.).
+Es lo primero que convendría probar, porque no cambia el modelo ni la instrucción.
+
+**Un modelo según el teléfono.** Google siguió ese camino en su detector de estafas: en la prueba inicial usó Gemini
+Nano en los Pixel 9 y modelos más chicos en los Pixel 6 y posteriores (Google, 2025). En este trabajo, E2B detectó
+menos que E4B, 73 contra 88 de 100 estafas de la reserva, pero responde más rápido y anduvo con las opciones por
+defecto del motor (sección 9.5). Elegir el modelo según el teléfono exige saber en cuáles entra cada uno, que es la
+medición de la sección 11.6. Un modelo nuevo más chico podría reemplazar a los dos si pasa primero por el teléfono y
+después por el protocolo del capítulo 9, como se propone en la sección 11.2.
+
+**Achicar el modelo.** Hay dos caminos. Uno es cuantizar con menos bits que los cuatro actuales, lo que reduce el
+archivo y la memoria. El efecto sobre la calidad hay que medirlo (sección 3.5), y en este detector pesa más, porque
+muchas respuestas quedan cerca del umbral (sección 8.9). El otro es el ajuste fino de la sección 11.2 aplicado a un
+modelo más chico, para que se acerque a la detección de uno más grande; las respuestas de E4B o del modelo remoto de
+la sección 8.10 podrían servir como ejemplos.
+
+**Un solo modelo, o el reconocedor del sistema.** Con E2B, el reconocedor sumó unos 0,8 GiB a la memoria que el
+sistema le cuenta a la aplicación: 1,39 GiB con los dos, contra 0,58 GiB con el detector solo (Tabla 8.10). Un modelo
+que transcriba y detecte evitaría cargar dos. E2B no alcanzó como reconocedor (sección 8.1), pero un modelo futuro que
+transcriba como Parakeet y responda dentro del criterio podría hacerlo (sección 11.3). En una integración con un
+fabricante hay otra vía: la función de Google ya transcribe la llamada en el teléfono (sección 3.9), y el detector
+podría leer esa transcripción en lugar de cargar su propio reconocedor, después de medir cómo transcribe los términos
+críticos.
+
+**Procesar menos por llamada.** Al empezar cada conversación, el modelo procesa la instrucción, de unos 550 tokens, y
+después cada turno nuevo. Conservar el estado ya procesado de la instrucción, recortar el contexto de las llamadas
+largas y consultar solo ante algo sensible (sección 11.2) bajan el trabajo por llamada. Acortar la instrucción también
+lo bajaría, pero las instrucciones más cortas que se probaron avisaron peor (sección 9.7).
+
+**Medir cuánto atrasa una respuesta más lenta.** El criterio de 1,5 s es de prefactibilidad: lo que importa es si el
+aviso llega antes del pedido. Cuando el detector está ocupado y se cierra otro turno, la demostración descarta la
+consulta pendiente y la siguiente lee la transcripción más reciente (sección 4.6). Se podría simular sobre la reserva,
+dándole a cada línea una duración según su largo y a cada consulta la demora medida en el A56, y contar cuántos avisos
+pasan a llegar después del pedido. Si fueran pocos, el criterio podría relajarse para la gama media sin perder avisos
+a tiempo.
+
 ### Preguntas sugeridas a la persona
 
 Un detector que solo escucha tiene que elegir entre avisar temprano con poca evidencia o tarde con más. Una solicitud
@@ -3168,9 +3217,11 @@ terceros: un fabricante, una entidad o un operador.
 | Corto | Correr la reserva con el motor del teléfono y una segunda pasada | Las conversaciones y el código de la evaluación | Nada |
 | Corto | Recortar el contexto de las llamadas largas y conservar el estado de la instrucción | Las estafas reales completas y el iPhone de las mediciones | Nada |
 | Corto | Evaluar los motivos del aviso | Criterios escritos y dos lectores | Nada |
+| Corto | Probar la gama media con aceleración y simular cuánto atrasa una respuesta más lenta | Un teléfono de gama media con GPU compatible y las demoras ya medidas en el A56 | Nada. Dice si la gama media es alcanzable con el modelo actual |
 | Mediano | Escribir un conjunto de prueba nuevo y revisar las marcas | Conversaciones nuevas y dos anotadores | Nada. Lo necesitan todos los pasos siguientes |
 | Mediano | Regla de pedido crítico sobre transcripciones del reconocedor | Llamadas grabadas y el conjunto nuevo | Del conjunto nuevo |
 | Mediano | Ajuste fino para un puntaje calibrado | Datos de entrenamiento separados y el camino de conversión al teléfono | Del conjunto nuevo y de que las herramientas admitan Gemma 4 |
+| Mediano | Un modelo más chico o más cuantizado para los teléfonos con menos recursos | Ajuste fino o cuantización, y la medición en más teléfonos | Del conjunto nuevo |
 | Mediano | Compuerta de lo sensible | Frases de llamada etiquetadas por contenido sensible | Del conjunto nuevo y de la medición de batería |
 | Mediano | Recorrido completo y efecto del reconocedor | Llamadas grabadas con su referencia | Nada |
 | Mediano | Audio directo, tono de voz y robustez del reconocedor | Llamadas grabadas con distintas voces, ruido y códecs | Del recorrido completo |
@@ -3260,8 +3311,11 @@ patente de EE. UU. N.º US 2024/0388655 A1). Google LLC. https://patents.google.
 Gemma Team, Google DeepMind. (2026). *Gemma 4 model card*. Recuperado el 6 de noviembre de 2026, de
 https://ai.google.dev/gemma/docs/core/model_card_4 [3, 5, 11]
 
-ggml-org. (s. f.). *llama.cpp* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
+ggml-org. (s. f.-a). *llama.cpp* [Repositorio de software]. GitHub. Recuperado el 29 de noviembre de 2026, de
 https://github.com/ggml-org/llama.cpp [5]
+
+ggml-org. (s. f.-b). *llama.cpp for OpenCL* [Documentación]. GitHub. Recuperado el 1 de diciembre de 2026, de
+https://github.com/ggml-org/llama.cpp/blob/master/docs/backend/OPENCL.md [11]
 
 Gobierno de la Nación Argentina. (2022). *Recomendaciones para evitar fraudes en WhatsApp*.
 https://www.argentina.gob.ar/sites/default/files/2022/07/recomendaciones_evitar_fraudes_whatsapp.pdf [1, 3]
@@ -3279,7 +3333,10 @@ Google. (s. f.-d). *Protect yourself from likely scam calls*. Ayuda de Android. 
 de https://support.google.com/android/answer/17080867 [11]
 
 Google. (2025, 4 de marzo). New AI-powered scam detection features to help protect you on Android. *The Keyword*.
-https://blog.google/security/new-ai-powered-scam-detection-features/ [3]
+https://blog.google/security/new-ai-powered-scam-detection-features/ [3, 11]
+
+Google AI Edge. (s. f.). *LiteRT-LM* [Repositorio de software]. GitHub. Recuperado el 1 de diciembre de 2026, de
+https://github.com/google-ai-edge/LiteRT-LM [11]
 
 Google DeepMind. (2026, 2 de septiembre). *Gemini 3.8 Flash* [Ficha de modelo]. Recuperado el 30 de noviembre de 2026,
 de https://deepmind.google/models/model-cards/gemini-3-8-flash/ [8]
