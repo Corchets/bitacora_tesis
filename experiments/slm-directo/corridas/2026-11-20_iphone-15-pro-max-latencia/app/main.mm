@@ -42,27 +42,33 @@ static const char * termico() {
 }
 
 // footprint es lo que iOS cuenta contra el límite de memoria de la app (jetsam); residente incluye además las páginas
-// del GGUF mapeado, y es lo más parecido al VmHWM de Android.
+// del GGUF mapeado, y es lo más parecido al VmHWM de Android. Desde el 2026-11-30 anota también la memoria virtual
+// del proceso (virtual_kb) y, en la cabecera, el rango de direcciones que tiene la app (espacio_virtual_kb).
 static void * muestrear(void *) {
     FILE * f = fopen("recursos.log", "w");
     NSISO8601DateFormatter * fecha = [NSISO8601DateFormatter new];
     fecha.timeZone = NSTimeZone.localTimeZone;
     if (f) {
-        fprintf(f, "# memoria_fisica_kb=%llu nucleos=%lu sistema=%s\n", NSProcessInfo.processInfo.physicalMemory / 1024,
+        task_vm_info_data_t v = {};
+        mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
+        task_info(mach_task_self(), TASK_VM_INFO, (task_info_t) &v, &n);
+        fprintf(f, "# memoria_fisica_kb=%llu nucleos=%lu sistema=%s espacio_virtual_kb=%llu\n",
+                NSProcessInfo.processInfo.physicalMemory / 1024,
                 (unsigned long) NSProcessInfo.processInfo.processorCount,
-                NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String);
+                NSProcessInfo.processInfo.operatingSystemVersionString.UTF8String,
+                (unsigned long long) (v.max_address - v.min_address) / 1024);
     }
     while (f) {
         task_vm_info_data_t v = {};
         mach_msg_type_number_t n = TASK_VM_INFO_COUNT;
         task_info(mach_task_self(), TASK_VM_INFO, (task_info_t) &v, &n);
         fprintf(f, "%s footprint_kb=%llu footprint_pico_kb=%lld residente_kb=%llu residente_pico_kb=%llu "
-                   "disponible_kb=%zu termico=%s bateria=%.2f cargando=%d bajo_consumo=%d\n",
+                   "disponible_kb=%zu termico=%s bateria=%.2f cargando=%d bajo_consumo=%d virtual_kb=%llu\n",
                 [fecha stringFromDate:NSDate.date].UTF8String, v.phys_footprint / 1024,
                 (long long) v.ledger_phys_footprint_peak / 1024, v.resident_size / 1024, v.resident_size_peak / 1024,
                 os_proc_available_memory() / 1024, termico(), UIDevice.currentDevice.batteryLevel,
                 UIDevice.currentDevice.batteryState != UIDeviceBatteryStateUnplugged,
-                NSProcessInfo.processInfo.lowPowerModeEnabled);
+                NSProcessInfo.processInfo.lowPowerModeEnabled, v.virtual_size / 1024);
         fflush(f);
         sleep(5);
     }
